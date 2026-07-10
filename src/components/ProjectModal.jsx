@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 
 function GitHubIcon() {
   return (
@@ -9,18 +9,24 @@ function GitHubIcon() {
 }
 
 export default function ProjectModal({ project, onClose }) {
+  const [zoomed, setZoomed] = useState(null)
+
   // Lock body scroll while modal is open
   useEffect(() => {
     document.body.style.overflow = 'hidden'
     return () => { document.body.style.overflow = '' }
   }, [])
 
-  // Close on Escape
+  // Escape closes the zoomed image first, then the modal
   useEffect(() => {
-    const onKey = (e) => { if (e.key === 'Escape') onClose() }
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return
+      if (zoomed) setZoomed(null)
+      else onClose()
+    }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
+  }, [onClose, zoomed])
 
   const { modal } = project
 
@@ -89,7 +95,8 @@ export default function ProjectModal({ project, onClose }) {
                 <img
                   src={step.image}
                   alt={step.caption}
-                  className="w-full rounded-lg border border-dark-500 object-cover"
+                  onClick={() => setZoomed(step.image)}
+                  className="w-full rounded-lg border border-dark-500 object-cover cursor-zoom-in transition-opacity hover:opacity-90"
                   loading="lazy"
                 />
               </div>
@@ -112,6 +119,21 @@ export default function ProjectModal({ project, onClose }) {
           )}
         </div>
       </div>
+
+      {/* Zoomed image lightbox */}
+      {zoomed && (
+        <div
+          className="fixed inset-0 z-[70] flex items-center justify-center p-4 sm:p-8 cursor-zoom-out"
+          style={{ backgroundColor: 'rgba(0,0,0,0.9)' }}
+          onClick={(e) => { e.stopPropagation(); setZoomed(null) }}
+        >
+          <img
+            src={zoomed}
+            alt=""
+            className="max-w-full max-h-full rounded-lg border border-dark-500 object-contain"
+          />
+        </div>
+      )}
     </div>
   )
 }

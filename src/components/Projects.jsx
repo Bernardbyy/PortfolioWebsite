@@ -11,10 +11,15 @@ import resumeJdInput from '../assets/projects/resume/jd-input.png'
 import resumeCandidateAnalysis from '../assets/projects/resume/candidate-analysis.png'
 import resumeMatchOutput from '../assets/projects/resume/match-output.png'
 
-import leadFullUi from '../assets/projects/lead-gen/full-ui.png'
-import leadLanding from '../assets/projects/lead-gen/landing.png'
-import leadResultsTable from '../assets/projects/lead-gen/results-table.png'
-import leadGoogleSheet from '../assets/projects/lead-gen/google-sheet.png'
+import leadSearch from '../assets/projects/lead-gen/lead-search.png'
+import leadCompanyScraping from '../assets/projects/lead-gen/company-scraping.png'
+import leadContacts from '../assets/projects/lead-gen/contacts-import.png'
+import leadKanban from '../assets/projects/lead-gen/kanban-funnel.png'
+import leadEmailCampaign from '../assets/projects/lead-gen/email-campaign.png'
+import leadEmailThread from '../assets/projects/lead-gen/email-thread.png'
+import leadDashboard from '../assets/projects/lead-gen/analytics-dashboard.png'
+import leadAiAssistant from '../assets/projects/lead-gen/ai-assistant.png'
+import leadSla from '../assets/projects/lead-gen/sla-settings.png'
 
 const projects = [
   {
@@ -95,26 +100,50 @@ const projects = [
   },
   {
     industry: 'Sales & Lead Generation',
-    title: 'Local Business Lead Generator',
-    problem: 'Finding and collecting business leads manually — searching Google, then copying names, phone numbers, addresses, and ratings into a spreadsheet — was taking hours per session.',
-    result: 'A web tool that searches Google Places by business type and location, then automatically exports structured lead data (name, phone, website, address, rating, hours) into a new Google Sheets tab. Results also downloadable as CSV.',
-    metric: 'Hours of manual research → one search',
-    thumbnail: leadFullUi,
+    title: 'End-to-End Sales CRM & Lead Engine',
+    problem: 'Sales teams were stitching together separate tools — one to find leads, another to send outreach, a spreadsheet to track it all — with no single view of the pipeline and hours lost to manual data entry.',
+    result: 'A full custom CRM that finds businesses via Google Places, scrapes their contact emails, runs Gmail outreach campaigns, and tracks every lead through a drag-and-drop funnel — with an AI assistant to query it all in plain English.',
+    metric: 'Entire pipeline in one platform',
+    thumbnail: leadDashboard,
     thumbnailGradient: null,
     modal: {
       github: null,
       walkthrough: [
         {
-          caption: 'Enter a search query — business type and location — and set how many leads to fetch (up to 100)',
-          image: leadLanding,
+          caption: 'Search any business type and location — the tool pulls matching companies straight from Google Places, complete with phone, website, and ratings.',
+          image: leadSearch,
         },
         {
-          caption: 'Results appear instantly in a clean table — name, phone, website, address, rating, and opening hours all in one place',
-          image: leadResultsTable,
+          caption: 'A scraping engine visits each company website and extracts contact emails automatically, turning raw listings into a ready-to-contact list.',
+          image: leadCompanyScraping,
         },
         {
-          caption: 'Every search automatically creates a new tab in Google Sheets — structured, timestamped, and ready to use without any copy-pasting',
-          image: leadGoogleSheet,
+          caption: 'Import existing leads from a CSV — everything lands in one contact database alongside the freshly found ones.',
+          image: leadContacts,
+        },
+        {
+          caption: 'Track every lead through a drag-and-drop funnel — New → Contacted → Replied → Closed — with live SLA indicators on each card.',
+          image: leadKanban,
+        },
+        {
+          caption: 'Build an email template and launch a bulk outreach campaign, sending from your own Gmail account with multi-account support.',
+          image: leadEmailCampaign,
+        },
+        {
+          caption: 'Every reply threads back into the CRM, so the full conversation with each lead stays in one place.',
+          image: leadEmailThread,
+        },
+        {
+          caption: 'A real-time dashboard shows pipeline health at a glance — leads found, scrape coverage, and funnel status across pie, bar, and timeline charts.',
+          image: leadDashboard,
+        },
+        {
+          caption: 'Ask the built-in AI assistant anything about your CRM data in plain English — it answers with clean tables and point-form summaries.',
+          image: leadAiAssistant,
+        },
+        {
+          caption: 'Set response-time SLAs so the board flags leads that need a follow-up before they go cold.',
+          image: leadSla,
         },
       ],
     },
