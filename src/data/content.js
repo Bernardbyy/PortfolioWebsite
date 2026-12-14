@@ -12,6 +12,8 @@ import b8 from '../assets/site/boondly/08-ai-assistant.jpg'
 import b9 from '../assets/site/boondly/09-response-sla-settings.jpg'
 import tarumtLogo from '../assets/site/edu/tarumt-crest.png'
 import psdcLogo from '../assets/site/edu/psdc-logo.png'
+import phorTayLogo from '../assets/site/edu/phor-tay.png'
+import shihChungLogo from '../assets/site/edu/shih-chung.png'
 import gentingLogo from '../assets/site/work/genting.png'
 import gentechLogo from '../assets/site/work/gentech.png'
 import innov8tifLogo from '../assets/site/work/innov8tif.png'
@@ -101,8 +103,8 @@ export const EXPERIENCE = [
 export const EDUCATION = [
   { short: 'BSc', title: 'Bachelor in Data Science (Honours), with Distinction', sub: 'TAR UMT Penang · 2025', logo: tarumtLogo, bg: '#FFFFFF', size: '62%' },
   { short: 'Dip', title: 'Diploma in Mechatronics Engineering', sub: 'Penang Skills Development Centre · 2021', logo: psdcLogo, bg: '#FFFFFF', size: '80%' },
-  { short: 'PT', title: 'Sijil Pelajaran Malaysia (SPM)', sub: 'Phor Tay High School', bg: '#7A2E2E' },
-  { short: 'SC', title: 'Primary education', sub: 'SJK(C) Shih Chung Cawangan', bg: '#2E5A7A' },
+  { short: 'PT', title: 'Sijil Pelajaran Malaysia (SPM)', sub: 'SMJK (C) Phor Tay', logo: phorTayLogo, bg: '#FFFFFF', size: '74%' },
+  { short: 'SC', title: 'Primary education', sub: 'SJK(C) Shih Chung', logo: shihChungLogo, bg: '#FFFFFF', size: '74%' },
 ]
 
 // Toolkit rows on the home page, in order. Each tool: name, logo file in src/assets/site/tools,
