@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import headshot from './assets/site/headshot.jpg'
 import banner from './assets/site/banner-kinabalu-peak.jpg'
+import trailFull from './assets/site/trail-full.jpg'
 import {
   CATS, PROJECTS, FEATURED, TOOLKIT, EXPERIENCE, EDUCATION,
   EMAIL, GITHUB, LINKEDIN, RESUME_FILE,
@@ -27,6 +28,29 @@ const byId = (id) => PROJECTS.find((p) => p.id === id)
 const ids = PROJECTS.map((p) => p.id)
 const coverOf = (p) => (p.shots ? p.shots[0].src : p.img || '')
 const H2 = "font-family: 'Space Grotesk', sans-serif; font-size: 24px; line-height: 32px; margin: 0"
+
+// Left sidebar: the sections it jumps to, the projects under "Recently played", and what he's building now.
+const ICON = {
+  home: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z',
+  projects: 'M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM8 16v-3M12 16v-5M16 16v-2',
+  toolkit: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+  experience: 'M3 8a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM8 7V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M3 13h18',
+  education: 'M2 9l10-5 10 5-10 5zM6 11v5c3 2.5 9 2.5 12 0v-5M22 9v6',
+  clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',
+  github: 'M9 19c-4 1.5-4-2-6-2.5M15 21v-3.5a3 3 0 0 0-.8-2.3c2.7-.3 5.5-1.3 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6 0C6.5 2.5 5.5 2.8 5.5 2.8a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.2c0 4.6 2.8 5.6 5.5 6a3 3 0 0 0-.8 2.3V21',
+  linkedin: 'M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7',
+  mail: 'M3 6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM3 7l9 6 9-6',
+  resume: 'M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM14 3v4h4M8 12h8M8 16h8M8 8h3',
+}
+const Icon = ({ d, size = 22, color = 'currentColor' }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: '0 0 auto' }}><path d={d} /></svg>
+)
+const SECTIONS = [
+  ['home', 'Home'], ['projects', 'Projects'], ['toolkit', 'Toolkit'], ['experience', 'Experience'], ['education', 'Education'],
+]
+const RECENT = ['meetingai', 'boondly', 'jev', 'reporting', 'helpdesk']
+const BUILDING = 'AI agents @ E-Genting'
+const SIDELINK = 'display: flex; align-items: center; gap: 14px; min-height: 40px; padding: 0 12px; border-radius: 6px; color: #C9CACE; font-size: 15px; font-weight: 500; text-decoration: none; border: 0; background: transparent; width: 100%; text-align: left'
 // One fixed size for every card in a row, so a long name or a missing picture can't change it.
 const CARD = 'flex: 0 0 196px; width: 196px; min-width: 196px; max-width: 196px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-start; align-self: flex-start; padding: 12px; border: 0; border-radius: 8px; background: transparent; color: #F3F3F1; text-align: left'
 const GRIDCARD = 'min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-start; padding: 12px; border: 0; border-radius: 8px; background: transparent; color: #F3F3F1; text-align: left'
@@ -112,7 +136,9 @@ function PlayIcon({ playing, size }) {
 export default function App() {
   const [nav, setNav] = useState(() => ({ cur: 'meetingai', ...parseHash(window.location.hash), i: 0 }))
   const [maxI, setMaxI] = useState(0)
-  const [lib, setLib] = useState('')
+  const [photoOpen, setPhotoOpen] = useState(false)
+  const [active, setActive] = useState('home')
+  const pendingScroll = useRef('')
   const [chatOpen, setChatOpen] = useState(true)
   const [resumeNote, setResumeNote] = useState(false)
   const [shot, setShot] = useState(0)
@@ -204,7 +230,49 @@ export default function App() {
     if (nav.cat) return PROJECTS.filter((p) => p.cat === nav.cat)
     return PROJECTS
   }, [q, nav.cat])
-  const libP = PROJECTS.filter((p) => (lib === 'pub' ? p.pub : lib === 'priv' ? !p.pub : true))
+
+  // Sidebar: jump to a section of the home page, and light up the one in view.
+  const scrollToSec = (key) => {
+    const m = mainRef.current
+    if (!m) return
+    if (key === 'home') { m.scrollTo({ top: 0, behavior: 'smooth' }); return }
+    const el = document.getElementById('sec-' + key)
+    if (el) m.scrollTo({ top: el.getBoundingClientRect().top - m.getBoundingClientRect().top + m.scrollTop - 8, behavior: 'smooth' })
+  }
+  const jump = (key) => {
+    setActive(key)
+    if (nav.view !== 'home') { pendingScroll.current = key; go({ view: 'home', cat: '', q: '' }); return }
+    scrollToSec(key)
+  }
+  useEffect(() => {
+    if (nav.view === 'home' && pendingScroll.current) {
+      const key = pendingScroll.current
+      pendingScroll.current = ''
+      requestAnimationFrame(() => scrollToSec(key))
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nav.view])
+  const onMainScroll = () => {
+    const m = mainRef.current
+    if (!m || nav.view !== 'home') return
+    if (m.scrollTop + m.clientHeight >= m.scrollHeight - 4) { setActive(SECTIONS[SECTIONS.length - 1][0]); return }
+    const top = m.getBoundingClientRect().top
+    let cur = 'home'
+    for (const [key] of SECTIONS.slice(1)) {
+      const el = document.getElementById('sec-' + key)
+      if (el && el.getBoundingClientRect().top - top <= 120) cur = key
+    }
+    setActive(cur)
+  }
+  const navActive = nav.view === 'home' ? active : nav.view === 'tools' ? 'toolkit' : 'projects'
+
+  // The full photo opens over the page; Esc or a click outside closes it.
+  useEffect(() => {
+    if (!photoOpen) return undefined
+    const onKey = (e) => { if (e.key === 'Escape') setPhotoOpen(false) }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [photoOpen])
 
   const progress = cp.video ? (time.d ? (time.t / time.d) * 100 : 0) : shots.length && (playing || si) ? ((si + 1) / shots.length) * 100 : 0
   const playNote = !isDetail ? '' : cp.pub
@@ -237,7 +305,9 @@ export default function App() {
   return (
     <div className="shell">
       <header style={S('display: flex; align-items: center; gap: 8px; padding: 0 8px 0 16px; min-width: 0')}>
-        <img src={headshot} alt="Bernard Boon" style={S('width: 32px; height: 32px; border-radius: 16px; object-fit: cover; flex: 0 0 auto')} />
+        <button onClick={() => setPhotoOpen(true)} aria-label="Open Bernard's photo" style={S('flex: 0 0 auto; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 16px; overflow: hidden; background: transparent')}>
+          <img src={headshot} alt="" style={S('width: 32px; height: 32px; object-fit: cover; display: block')} />
+        </button>
         <button onClick={() => nav.i > 0 && window.history.back()} aria-label="Go back" style={S('flex: 0 0 auto; ' + ICONBTN + '; opacity: ' + (nav.i > 0 ? 1 : 0.4))}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F3F3F1" strokeWidth="2" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
         </button>
@@ -268,48 +338,86 @@ export default function App() {
       </header>
 
       <div className={chatOpen ? 'app' : 'app nochat'}>
-        {/* LEFT: library */}
-        <aside className="side-left" aria-label="Bernard's library" style={S('background: #121316; border-radius: 8px; display: flex; flex-direction: column; min-height: 0; overflow: hidden')}>
-          <div style={S('padding: 16px 16px 8px')}>
-            <div style={S('display: flex; align-items: center; min-height: 32px; font-weight: 700; font-size: 16px')}>Bernard's library</div>
-            <div style={S('display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px')}>
-              {[['pub', 'Public'], ['priv', 'Private']].map(([k, name]) => (
-                <Chip key={k} sel={lib === k} onClick={() => setLib(lib === k ? '' : k)}>{name}</Chip>
-              ))}
+        {/* LEFT: navigation */}
+        <aside className="side-left" aria-label="Site navigation" style={S('background: #121316; border-radius: 8px; display: flex; flex-direction: column; min-height: 0; overflow-y: auto; padding: 8px')}>
+          <div style={S('display: flex; align-items: center; gap: 12px; padding: 10px 8px 14px')}>
+            <button onClick={() => setPhotoOpen(true)} aria-label="Open Bernard's photo" style={S('flex: 0 0 auto; width: 52px; height: 52px; padding: 0; border: 2px solid #2A2B30; border-radius: 26px; overflow: hidden; background: transparent')}>
+              <img src={headshot} alt="" style={S('width: 100%; height: 100%; object-fit: cover; display: block')} />
+            </button>
+            <div style={S('min-width: 0')}>
+              <div className="one" style={S('font-size: 17px; font-weight: 700')}>Bernard Boon</div>
+              <div className="one" style={S('font-size: 14px; color: #A9AAAF; margin-top: 2px')}>AI Engineer</div>
             </div>
           </div>
-          <div style={S('margin: 8px; padding: 16px; border-radius: 8px; background: #1E4D43')}>
-              <div style={S('font-weight: 700; font-size: 14px')}>Open to AI engineering roles</div>
-              <div style={S('font-size: 13px; color: #DDF7EF; margin-top: 4px; line-height: 1.4')}>Agents, guardrails and private AI, based in Malaysia.</div>
-              <a href={'mailto:' + EMAIL} style={S('display: inline-flex; align-items: center; height: 34px; padding: 0 14px; margin-top: 10px; border-radius: 17px; background: #F3F3F1; color: #08090B; font-weight: 700; font-size: 13px; text-decoration: none')}>Get in touch</a>
-          </div>
-          <div style={S('display: flex; align-items: center; justify-content: space-between; min-height: 40px; padding: 0 16px; color: #A9AAAF; font-size: 14px')}><span>{libP.length} projects</span><span>Recents</span></div>
-          <div style={S('flex: 1 1 auto; overflow-y: auto; padding: 0 8px 8px')}>
-            {libP.map((p) => {
-              const sel = p.id === nav.cur && isDetail
+          <div style={S('height: 1px; background: #24252A; margin: 0 8px')} />
+
+          <nav aria-label="Sections" style={S('padding: 12px 0')}>
+            <div style={S('padding: 0 12px 8px; font-size: 14px; font-weight: 700; color: #A9AAAF')}>Your Library</div>
+            {SECTIONS.map(([key, label]) => {
+              const on = navActive === key
               return (
-                <button key={p.id} onClick={() => open(p.id)} className="row" style={S('display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 8px; border: 0; border-radius: 6px; text-align: left; color: #F3F3F1; background: ' + (sel ? '#1F2A28' : 'transparent'))}>
-                  <span style={S("flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 4px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 15px; color: #FFFFFF; background: " + CATS[p.cat].color)}>{p.ini}</span>
+                <button key={key} onClick={() => jump(key)} aria-current={on ? 'true' : undefined} className="row" style={S('position: relative; display: flex; align-items: center; gap: 14px; width: 100%; min-height: 48px; padding: 0 12px; border: 0; border-radius: 6px; text-align: left; font-size: 16px; font-weight: ' + (on ? 700 : 500) + '; color: ' + (on ? '#F3F3F1' : '#C9CACE') + '; background: ' + (on ? '#1F2025' : 'transparent'))}>
+                  {on && <span aria-hidden="true" style={S('position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 2px; background: #3FD0B0')} />}
+                  <Icon d={ICON[key]} color={on ? '#3FD0B0' : '#C9CACE'} />
+                  {label}
+                </button>
+              )
+            })}
+          </nav>
+          <div style={S('height: 1px; background: #24252A; margin: 0 8px')} />
+
+          <div style={S('padding: 12px 0')}>
+            <div style={S('display: flex; align-items: center; gap: 8px; padding: 0 12px 8px; font-size: 14px; font-weight: 700; color: #A9AAAF')}><Icon d={ICON.clock} size={16} color="#A9AAAF" />Recently played</div>
+            {RECENT.map(byId).map((p) => {
+              const sel = p.id === nav.cur && isDetail
+              const img = coverOf(p)
+              return (
+                <button key={p.id} onClick={() => open(p.id)} className="row" style={S('display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 6px 8px; border: 0; border-radius: 6px; text-align: left; color: #F3F3F1; background: ' + (sel ? '#1F2A28' : 'transparent'))}>
+                  <span style={S("flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 4px; overflow: hidden; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 14px; color: #FFFFFF; background: " + CATS[p.cat].color)}>
+                    {img ? <img src={img} alt="" loading="lazy" style={S('width: 100%; height: 100%; object-fit: cover; object-position: top left; display: block')} /> : p.ini}
+                  </span>
                   <span style={S('flex: 1 1 auto; min-width: 0')}>
-                    <span className="one" style={S('display: block; font-size: 16px; font-weight: 500; color: ' + (sel ? '#3FD0B0' : '#F3F3F1'))}>{p.title}</span>
-                    <span className="one" style={S('display: block; font-size: 14px; color: #A9AAAF; margin-top: 2px')}>{(p.pub ? 'Public · ' : 'Private · ') + CATS[p.cat].short}</span>
+                    <span className="one" style={S('display: block; font-size: 15px; font-weight: 500; color: ' + (sel ? '#3FD0B0' : '#F3F3F1'))}>{p.title}</span>
+                    <span className="one" style={S('display: block; font-size: 13px; color: #A9AAAF; margin-top: 2px')}>{(p.pub ? 'Public · ' : 'Private · ') + CATS[p.cat].short}</span>
                   </span>
                 </button>
               )
             })}
           </div>
+
+          <div style={S('flex: 1 1 auto; min-height: 8px')} />
+          <div style={S('margin: 4px 4px 8px; padding: 12px 14px; border-radius: 10px; border: 1px solid #2A2B30; background: #17181B')}>
+            <div style={S('font-size: 12px; font-weight: 700; color: #3FD0B0; letter-spacing: 0.02em')}>Currently building</div>
+            <div style={S('display: flex; align-items: center; gap: 10px; margin-top: 6px')}>
+              <span aria-hidden="true" style={S('flex: 0 0 auto; width: 8px; height: 8px; border-radius: 4px; background: #3FD0B0; box-shadow: 0 0 0 4px rgba(63,208,176,0.15)')} />
+              <span style={S("font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 700")}>{BUILDING}</span>
+            </div>
+          </div>
+          <div style={S('margin: 0 4px 8px; padding: 16px; border-radius: 10px; background: #1E4D43')}>
+            <div style={S('font-weight: 700; font-size: 14px')}>Open to AI engineering roles</div>
+            <div style={S('font-size: 13px; color: #DDF7EF; margin-top: 4px; line-height: 1.4')}>Agents, guardrails and private AI, based in Malaysia.</div>
+            <a href={'mailto:' + EMAIL} style={S('display: inline-flex; align-items: center; height: 34px; padding: 0 14px; margin-top: 10px; border-radius: 17px; background: #F3F3F1; color: #08090B; font-weight: 700; font-size: 13px; text-decoration: none')}>Get in touch</a>
+          </div>
+          <div style={S('padding: 0 0 4px')}>
+            <a href={GITHUB} target="_blank" rel="noreferrer" className="row" style={S(SIDELINK)}><Icon d={ICON.github} size={20} />GitHub</a>
+            <a href={LINKEDIN} target="_blank" rel="noreferrer" className="row" style={S(SIDELINK)}><Icon d={ICON.linkedin} size={20} />LinkedIn</a>
+            <a href={'mailto:' + EMAIL} className="row" style={S(SIDELINK)}><Icon d={ICON.mail} size={20} />Email me</a>
+            <a href={resumeHref || '#/'} onClick={(e) => { onResume(e); if (!resumeHref) jump('experience') }} download={resumeHref ? '' : undefined} className="row" style={S(SIDELINK)}><Icon d={ICON.resume} size={20} />View resume</a>
+          </div>
         </aside>
 
         {/* CENTER */}
-        <main ref={mainRef} style={S('background: #121316; border-radius: 8px; overflow-y: auto; min-height: 0')}>
+        <main ref={mainRef} onScroll={onMainScroll} style={S('background: #121316; border-radius: 8px; overflow-y: auto; min-height: 0')}>
           {nav.view === 'home' && (
             <div className="pad">
               {catChips}
-              <div style={S('position: relative; margin-top: 24px; min-height: 200px; border-radius: 8px; overflow: hidden; display: flex; align-items: flex-end; background: #1A2A27')}>
+              <div id="sec-home" style={S('position: relative; margin-top: 24px; min-height: 200px; border-radius: 8px; overflow: hidden; display: flex; align-items: flex-end; background: #1A2A27')}>
                 <img src={banner} alt="" style={S('position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 40%')} />
                 <div aria-hidden="true" style={S('position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8,9,11,0.88) 0%, rgba(8,9,11,0.55) 45%, rgba(8,9,11,0) 75%)')} />
                 <div style={S('position: relative; display: flex; align-items: center; gap: 20px; padding: 24px; flex-wrap: wrap')}>
-                  <img src={headshot} alt="Bernard smiling on a mountain trail" style={S('width: 96px; height: 96px; border-radius: 48px; object-fit: cover; box-shadow: 0 4px 24px rgba(0,0,0,0.5); flex: 0 0 auto')} />
+                  <button onClick={() => setPhotoOpen(true)} aria-label="Open the full photo of Bernard on a mountain trail" title="See the full photo" style={S('flex: 0 0 auto; width: 96px; height: 96px; padding: 0; border: 0; border-radius: 48px; overflow: hidden; background: transparent; box-shadow: 0 4px 24px rgba(0,0,0,0.5); cursor: zoom-in')}>
+                    <img src={headshot} alt="" style={S('width: 100%; height: 100%; object-fit: cover; display: block')} />
+                  </button>
                   <div style={S('min-width: 0; max-width: 560px')}>
                     <div style={S('font-size: 14px; font-weight: 700; color: #F3F3F1')}>Profile</div>
                     <h1 style={S("font-family: 'Space Grotesk', sans-serif; font-size: 44px; line-height: 1; margin: 6px 0 10px")}>Bernard Boon</h1>
@@ -320,7 +428,7 @@ export default function App() {
               </div>
 
               <div style={S('display: flex; flex-direction: column; gap: 40px; margin-top: 40px')}>
-                <section aria-label="Featured projects">
+                <section id="sec-projects" aria-label="Featured projects">
                   <div style={S('display: flex; align-items: baseline; justify-content: space-between; gap: 12px')}>
                     <h2 style={S(H2)}>Featured projects</h2>
                     <button onClick={() => go({ view: 'all', cat: '', q: '' })} style={S('border: 0; background: transparent; color: #A9AAAF; font-size: 14px; font-weight: 700; min-height: 32px')}>Show all</button>
@@ -331,7 +439,7 @@ export default function App() {
                 </section>
 
                 {TOOLKIT.map((g) => (
-                  <section key={g.key} aria-label={g.title}>
+                  <section key={g.key} id={g.key === TOOLKIT[0].key ? 'sec-toolkit' : undefined} aria-label={g.title}>
                     <div style={S('display: flex; align-items: baseline; justify-content: space-between; gap: 12px')}>
                       <h2 style={S(H2)}>{g.title}</h2>
                       <button onClick={() => go({ view: 'tools', cat: g.key, q: '' })} style={S('border: 0; background: transparent; color: #A9AAAF; font-size: 14px; font-weight: 700; min-height: 32px; white-space: nowrap')}>Show all</button>
@@ -342,7 +450,7 @@ export default function App() {
                   </section>
                 ))}
 
-                <section aria-label="Experience">
+                <section id="sec-experience" aria-label="Experience">
                   <div style={S('display: flex; align-items: baseline; justify-content: space-between; gap: 12px')}>
                     <h2 style={S(H2)}>Experience</h2>
                     <a href={resumeHref || '#/'} onClick={onResume} download={resumeHref ? '' : undefined} style={S('color: #A9AAAF; font-size: 14px; font-weight: 700; text-decoration: none; min-height: 32px; display: inline-flex; align-items: center')}>Download resume</a>
@@ -365,7 +473,7 @@ export default function App() {
                   </div>
                 </section>
 
-                <section aria-label="Education">
+                <section id="sec-education" aria-label="Education">
                   <h2 style={S(H2)}>Education</h2>
                   <div className="scrollx">
                     {EDUCATION.map((b) => (
@@ -562,6 +670,13 @@ export default function App() {
           </button>
         </div>
       </footer>
+
+      {photoOpen && (
+        <div role="dialog" aria-modal="true" aria-label="Photo of Bernard on a mountain trail" onClick={() => setPhotoOpen(false)} style={S('position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(0,0,0,0.86); cursor: zoom-out')}>
+          <img src={trailFull} alt="Bernard smiling on a mountain trail" onClick={(e) => e.stopPropagation()} style={S('max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; box-shadow: 0 8px 48px rgba(0,0,0,0.6); cursor: default')} />
+          <button onClick={() => setPhotoOpen(false)} aria-label="Close photo" autoFocus style={S('position: absolute; top: 16px; right: 16px; width: 44px; height: 44px; border: 0; border-radius: 22px; background: #1F2023; color: #F3F3F1; font-size: 22px; line-height: 1')}>×</button>
+        </div>
+      )}
     </div>
   )
 }
