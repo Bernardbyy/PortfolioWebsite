@@ -45,6 +45,8 @@ const ICON = {
 const Icon = ({ d, size = 22, color = 'currentColor' }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: '0 0 auto' }}><path d={d} /></svg>
 )
+// Say hello and Get in touch open a WhatsApp chat.
+const WHATSAPP = 'https://wa.me/60183759772'
 const SECTIONS = [
   ['home', 'Home'], ['projects', 'Projects'], ['toolkit', 'Toolkit'], ['experience', 'Experience'], ['education', 'Education'],
 ]
@@ -99,10 +101,11 @@ function Cover({ p, size, font }) {
 function ProjectCard({ p, grid, onOpen }) {
   const img = coverOf(p)
   return (
-    <button onClick={onOpen} className="card" style={S(grid ? GRIDCARD : CARD)}>
+    <button onClick={onOpen} className="card glow" style={S(grid ? GRIDCARD : CARD)}>
       <span style={S('position: relative; display: block; flex: 0 0 auto; width: 100%; aspect-ratio: 1 / 1; border-radius: 8px; overflow: hidden; background: ' + CATS[p.cat].color)}>
         {img && <img src={img} alt="" loading="lazy" style={S('position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top left')} />}
         <span style={S('position: absolute; top: 10px; right: 10px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #FFFFFF; background: #0008; border-radius: 6px; padding: 3px 7px')}>{p.pub ? 'PUBLIC' : 'PRIVATE'}</span>
+        <span className="playbtn" aria-hidden="true"><PlayIcon size={22} /></span>
         {!img && <span className="clamp3" style={S("position: absolute; left: 12px; right: 12px; bottom: 10px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: " + (grid ? 22 : 24) + 'px; line-height: 1.05; color: #FFFFFF')}>{p.title}</span>}
       </span>
       <span className="one" style={S('display: block; font-size: 16px; font-weight: 500; margin-top: 8px')}>{p.title}</span>
@@ -357,7 +360,7 @@ export default function App() {
         <a href={LINKEDIN} target="_blank" rel="noreferrer" aria-label="LinkedIn" className="hov hide-sm" style={S('display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 22px; flex: 0 0 auto')}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F3F3F1" strokeWidth="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" /><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7" /></svg>
         </a>
-        <a href={'mailto:' + EMAIL} className="hide-sm" style={S('display: inline-flex; align-items: center; height: 40px; padding: 0 18px; border-radius: 20px; background: #F3F3F1; color: #08090B; font-weight: 700; font-size: 14px; text-decoration: none; flex: 0 0 auto')}>Say hello</a>
+        <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className="hide-sm" style={S('display: inline-flex; align-items: center; height: 40px; padding: 0 18px; border-radius: 20px; background: #F3F3F1; color: #08090B; font-weight: 700; font-size: 14px; text-decoration: none; flex: 0 0 auto')}>Say hello</a>
       </header>
 
       <div className={chatOpen ? 'app' : 'app nochat'}>
@@ -419,7 +422,7 @@ export default function App() {
           <div style={S('margin: 0 4px 8px; padding: 16px; border-radius: 10px; background: #1E4D43')}>
             <div style={S('font-weight: 700; font-size: 14px')}>Open to AI engineering roles</div>
             <div style={S('font-size: 13px; color: #DDF7EF; margin-top: 4px; line-height: 1.4')}>Agents, guardrails and private AI, based in Malaysia.</div>
-            <a href={'mailto:' + EMAIL} style={S('display: inline-flex; align-items: center; height: 34px; padding: 0 14px; margin-top: 10px; border-radius: 17px; background: #F3F3F1; color: #08090B; font-weight: 700; font-size: 13px; text-decoration: none')}>Get in touch</a>
+            <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" style={S('display: inline-flex; align-items: center; height: 34px; padding: 0 14px; margin-top: 10px; border-radius: 17px; background: #F3F3F1; color: #08090B; font-weight: 700; font-size: 13px; text-decoration: none')}>Get in touch</a>
           </div>
           <div style={S('padding: 0 0 4px')}>
             <a href={GITHUB} target="_blank" rel="noreferrer" className="row" style={S(SIDELINK)}><Icon d={ICON.github} size={20} />GitHub</a>
@@ -481,12 +484,13 @@ export default function App() {
                   {resumeNote && !resumeHref && <p style={S('margin: 0; color: #F2C27A; font-size: 13px')}>The resume download is coming soon. For now, <a href={'mailto:' + EMAIL}>email me</a> and I’ll send it over.</p>}
                   <div className="scrollx">
                     {EXPERIENCE.map((x) => (
-                      <div key={x.org} style={S('flex: 0 0 196px; width: 196px; padding: 12px; box-sizing: border-box')}>
+                      <div key={x.org} className="card glow" style={S('flex: 0 0 196px; width: 196px; padding: 12px; box-sizing: border-box; border-radius: 8px')}>
                         {x.logo
-                          ? <div style={S('display: flex; align-items: center; justify-content: center; width: 172px; height: 172px; overflow: hidden; border-radius: 8px; box-sizing: border-box; background: ' + x.bg)}>
+                          ? <div style={S('position: relative; display: flex; align-items: center; justify-content: center; width: 172px; height: 172px; overflow: hidden; border-radius: 8px; box-sizing: border-box; background: ' + x.bg)}>
                               <img src={x.logo} alt={x.org + ' logo'} loading="lazy" style={S('width: ' + x.size + '; height: ' + x.size + '; object-fit: contain; display: block')} />
+                              <span className="playbtn" aria-hidden="true"><PlayIcon size={22} /></span>
                             </div>
-                          : <div style={S("display: flex; align-items: center; justify-content: center; width: 172px; height: 172px; overflow: hidden; border-radius: 8px; box-sizing: border-box; background: #1A2A27; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 44px; color: #3FD0B0")}>{x.ini}</div>}
+                          : <div style={S("position: relative; display: flex; align-items: center; justify-content: center; width: 172px; height: 172px; overflow: hidden; border-radius: 8px; box-sizing: border-box; background: #1A2A27; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 44px; color: #3FD0B0")}>{x.ini}<span className="playbtn" aria-hidden="true"><PlayIcon size={22} /></span></div>}
                         <div className="one" title={x.org} style={S('font-size: 16px; font-weight: 500; margin-top: 8px; height: 22px')}>{x.org}</div>
                         <div className="one" title={x.role} style={S('font-size: 14px; color: #E6E6E3; margin-top: 4px; height: 20px')}>{x.role}</div>
                         <div className="one" style={S('font-size: 14px; color: #A9AAAF; margin-top: 4px; height: 20px')}>{x.when}</div>
@@ -500,11 +504,12 @@ export default function App() {
                   <h2 style={S(H2)}>Education</h2>
                   <div className="scrollx">
                     {EDUCATION.map((b) => (
-                      <div key={b.title} style={S('flex: 0 0 196px; width: 196px; padding: 12px; box-sizing: border-box')}>
-                        <div style={S("display: flex; align-items: center; justify-content: center; width: 172px; height: 172px; overflow: hidden; border-radius: 8px; box-sizing: border-box; color: #FFFFFF; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 40px; background: " + (b.bg || '#2A2340'))}>
+                      <div key={b.title} className="card glow" style={S('flex: 0 0 196px; width: 196px; padding: 12px; box-sizing: border-box; border-radius: 8px')}>
+                        <div style={S("position: relative; display: flex; align-items: center; justify-content: center; width: 172px; height: 172px; overflow: hidden; border-radius: 8px; box-sizing: border-box; color: #FFFFFF; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 40px; background: " + (b.bg || '#2A2340'))}>
                           {b.logo
                             ? <img src={b.logo} alt={b.sub.split(' · ')[0] + ' logo'} style={S('width: ' + (b.size || '70%') + '; height: ' + (b.size || '70%') + '; object-fit: contain; display: block')} />
                             : b.short}
+                          <span className="playbtn" aria-hidden="true"><PlayIcon size={22} /></span>
                         </div>
                         <div className="clamp2" style={S('font-size: 16px; font-weight: 500; margin-top: 8px; height: 2.6em; line-height: 1.3')}>{b.title}</div>
                         <div className="clamp2" style={S('font-size: 14px; color: #A9AAAF; margin-top: 4px')}>{b.sub}</div>

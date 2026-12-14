@@ -44,6 +44,15 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   100% { background-color: rgba(63, 208, 176, 0); box-shadow: 0 0 0 12px rgba(63, 208, 176, 0), 0 0 32px 12px rgba(63, 208, 176, 0); }
 }
 .card:hover { background: #1C1D22 !important; }
+/* Hover glow on project, experience and education cards: the card lightens, a soft green light rises from the bottom, and a play button shows on the cover. */
+.glow { position: relative; isolation: isolate; }
+.glow::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: 8px; pointer-events: none; opacity: 0; transition: opacity 0.25s ease;
+  background: linear-gradient(to top, rgba(30, 215, 96, 0.16) 0%, rgba(30, 215, 96, 0.05) 45%, rgba(30, 215, 96, 0) 75%);
+  box-shadow: inset -1px -1px 0 rgba(30, 215, 96, 0.35), 0 8px 28px rgba(30, 215, 96, 0.08); }
+.glow:hover::before, .glow:focus-visible::before { opacity: 1; }
+.card.glow:hover, .card.glow:focus-visible { background: #1F2025 !important; }
+.playbtn { position: absolute; right: 8px; bottom: 8px; width: 48px; height: 48px; border-radius: 50%; background: #1ED760; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 16px rgba(0, 0, 0, 0.35); opacity: 0; transform: translateY(8px); transition: opacity 0.25s ease, transform 0.25s ease; pointer-events: none; z-index: 1; }
+.glow:hover .playbtn, .glow:focus-visible .playbtn { opacity: 1; transform: translateY(0); }
 .scrollx { display: flex; overflow-x: auto; padding-bottom: 8px; margin: 4px -12px 0; scroll-snap-type: x proximity; }
 .scrollx > * { scroll-snap-align: start; }
 /* Round logo for the toolkit rows, like the app's artist circles. */
@@ -68,4 +77,4 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   .band { padding: 32px 16px 20px; }
   .big { font-size: 40px; }
 }
-@media (prefers-reduced-motion: reduce) { .flash { animation: none; } .card, .disc img { transition: none; } .card:hover .disc img { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .flash { animation: none; } .card, .disc img, .glow::before, .playbtn { transition: none; } .card:hover .disc img { transform: none; } }
