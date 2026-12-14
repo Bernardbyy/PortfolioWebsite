@@ -1,21 +1,550 @@
-import Navbar from './components/Navbar'
-import Hero from './components/Hero'
-import About from './components/About'
-import Projects from './components/Projects'
-import Contact from './components/Contact'
-import Footer from './components/Footer'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import headshot from './assets/site/headshot.jpg'
+import banner from './assets/site/banner-kinabalu-peak.jpg'
+import {
+  CATS, PROJECTS, FEATURED, NUMBERS, SKILLS, EXPERIENCE, EDUCATION,
+  EMAIL, GITHUB, LINKEDIN, RESUME_FILE,
+} from './data/content.js'
+
+// Turns a CSS string into a React style object, so styles read like CSS.
+const cache = new Map()
+function S(css) {
+  if (cache.has(css)) return cache.get(css)
+  const out = {}
+  css.split(';').forEach((decl) => {
+    const i = decl.indexOf(':')
+    if (i < 0) return
+    const k = decl.slice(0, i).trim()
+    const v = decl.slice(i + 1).trim()
+    if (!k) return
+    out[k.startsWith('--') ? k : k.replace(/-([a-z])/g, (_, c) => c.toUpperCase())] = v
+  })
+  cache.set(css, out)
+  return out
+}
+
+const byId = (id) => PROJECTS.find((p) => p.id === id)
+const ids = PROJECTS.map((p) => p.id)
+const coverOf = (p) => (p.shots ? p.shots[0].src : p.img || '')
+const H2 = "font-family: 'Space Grotesk', sans-serif; font-size: 24px; line-height: 32px; margin: 0"
+const CARD = 'flex: 0 0 196px; padding: 12px; border: 0; border-radius: 8px; background: transparent; color: #F3F3F1; text-align: left'
+const ICONBTN = 'width: 32px; height: 32px; border-radius: 16px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center'
+const resumeHref = RESUME_FILE ? import.meta.env.BASE_URL + RESUME_FILE : ''
+
+// ---- Address bar: #/ home, #/all, #/all/agents, #/search/<words>, #/p/<id> ----
+function parseHash(hash) {
+  const parts = (hash || '').replace(/^#\/?/, '').split('/').map((x) => { try { return decodeURIComponent(x) } catch { return x } })
+  if (parts[0] === 'p' && byId(parts[1])) return { view: 'detail', cur: parts[1], cat: '', q: '' }
+  if (parts[0] === 'all') return { view: 'all', cat: CATS[parts[1]] ? parts[1] : '', q: '' }
+  if (parts[0] === 'search') return { view: 'all', cat: '', q: parts.slice(1).join('/') }
+  return { view: 'home', cat: '', q: '' }
+}
+function toHash(n) {
+  if (n.view === 'detail') return '#/p/' + n.cur
+  if (n.view === 'all' && n.q) return '#/search/' + encodeURIComponent(n.q)
+  if (n.view === 'all') return '#/all' + (n.cat ? '/' + n.cat : '')
+  return '#/'
+}
+const fmt = (t) => {
+  if (!isFinite(t)) return '0:00'
+  const s = Math.floor(t)
+  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')
+}
+
+function Chip({ sel, onClick, children }) {
+  return (
+    <button onClick={onClick} style={S('min-height: 32px; padding: 0 12px; border-radius: 16px; font-size: 14px; font-weight: 500; border: 0; background: ' + (sel ? '#F3F3F1' : '#24252A') + '; color: ' + (sel ? '#08090B' : '#F3F3F1'))}>
+      {children}
+    </button>
+  )
+}
+
+function Cover({ p, size, font }) {
+  const img = coverOf(p)
+  return (
+    <span style={S('flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; width: ' + size + 'px; height: ' + size + 'px; border-radius: ' + (size > 100 ? 8 : 4) + 'px; background: ' + CATS[p.cat].color + "; color: #FFFFFF; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: " + font + 'px' + (size > 100 ? '; box-shadow: 0 4px 60px #00000080' : ''))}>
+      {img ? <img src={img} alt="" style={S('width: 100%; height: 100%; object-fit: cover; object-position: top left; display: block')} /> : <span>{p.ini}</span>}
+    </span>
+  )
+}
+
+function ProjectCard({ p, grid, onOpen }) {
+  const img = coverOf(p)
+  return (
+    <button onClick={onOpen} className="card" style={S(grid ? 'padding: 12px; border: 0; border-radius: 8px; background: transparent; color: #F3F3F1; text-align: left; min-width: 0' : CARD)}>
+      <span style={S('position: relative; display: block; aspect-ratio: 1 / 1; border-radius: 8px; overflow: hidden; background: ' + CATS[p.cat].color)}>
+        {img && <img src={img} alt="" loading="lazy" style={S('position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top left')} />}
+        <span style={S('position: absolute; top: 10px; right: 10px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #FFFFFF; background: #0008; border-radius: 6px; padding: 3px 7px')}>{p.pub ? 'PUBLIC' : 'PRIVATE'}</span>
+        {!img && <span style={S("position: absolute; left: 12px; right: 12px; bottom: 10px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: " + (grid ? 22 : 24) + 'px; line-height: 1.05; color: #FFFFFF')}>{p.title}</span>}
+      </span>
+      <span className="one" style={S('display: block; font-size: 16px; font-weight: 500; margin-top: 8px')}>{p.title}</span>
+      <span className="clamp2" style={S('display: block; font-size: 14px; color: #A9AAAF; margin-top: 4px; line-height: 1.4')}>{(p.pub ? 'Public · ' : 'Private · ') + CATS[p.cat].name}</span>
+    </button>
+  )
+}
+
+function PlayIcon({ playing, size }) {
+  return playing
+    ? <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3v14H7zM14 5h3v14h-3z" fill="#08090B" /></svg>
+    : <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="#08090B" /></svg>
+}
 
 export default function App() {
+  const [nav, setNav] = useState(() => ({ cur: 'meetingai', ...parseHash(window.location.hash), i: 0 }))
+  const [maxI, setMaxI] = useState(0)
+  const [lib, setLib] = useState('')
+  const [promo, setPromo] = useState(true)
+  const [chatOpen, setChatOpen] = useState(true)
+  const [resumeNote, setResumeNote] = useState(false)
+  const [shot, setShot] = useState(0)
+  const [playing, setPlaying] = useState(false)
+  const [time, setTime] = useState({ t: 0, d: 0 })
+  const videoRef = useRef(null)
+  const mainRef = useRef(null)
+  const wantPlay = useRef(false)
+
+  // Keep the browser's back and forward buttons in step with the site's own.
+  useEffect(() => {
+    window.history.replaceState({ ...nav, i: 0 }, '', toHash(nav))
+    const onPop = (e) => {
+      const st = e.state || { ...parseHash(window.location.hash), i: 0 }
+      setNav((n) => ({ ...n, ...st }))
+      setPlaying(false)
+    }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const go = (v, replace) => {
+    const next = { ...nav, ...v }
+    if (replace) {
+      window.history.replaceState(next, '', toHash(next))
+    } else {
+      next.i = nav.i + 1
+      window.history.pushState(next, '', toHash(next))
+      setMaxI(next.i)
+    }
+    setNav(next)
+  }
+  const open = (id, play) => {
+    if (id !== nav.cur) setShot(0)
+    setPlaying(false)
+    setTime({ t: 0, d: 0 })
+    wantPlay.current = !!play
+    go({ view: 'detail', cur: id, cat: '', q: '' })
+  }
+  const step = (d) => open(ids[(ids.indexOf(nav.cur) + d + ids.length) % ids.length])
+  const search = (v) => go({ view: 'all', q: v, cat: '' })
+
+  useEffect(() => { if (mainRef.current) mainRef.current.scrollTop = 0 }, [nav.view, nav.cur, nav.cat])
+
+  const cp = byId(nav.cur)
+  const cc = CATS[cp.cat]
+  const shots = cp.shots || []
+  const si = shots.length ? Math.min(shot, shots.length - 1) : 0
+  const isDetail = nav.view === 'detail'
+
+  useEffect(() => {
+    document.title = isDetail ? cp.title + ' · Bernard Boon' : 'Bernard Boon · AI Engineer'
+  }, [isDetail, cp.title])
+
+  // A video starts when Play was pressed from somewhere else.
+  useEffect(() => {
+    if (isDetail && wantPlay.current && videoRef.current) {
+      wantPlay.current = false
+      videoRef.current.play().catch(() => {})
+    }
+  }, [isDetail, nav.cur])
+
+  // Screenshots step on their own while "playing".
+  useEffect(() => {
+    if (!playing || cp.video || !shots.length) return undefined
+    const t = setInterval(() => setShot((k) => (k + 1) % shots.length), 3000)
+    return () => clearInterval(t)
+  }, [playing, cp.video, shots.length])
+
+  const togglePlay = () => {
+    if (!isDetail) {
+      const startShots = cp.pub && !cp.video
+      open(nav.cur, true)
+      if (startShots) setPlaying(true)
+      return
+    }
+    if (cp.video && videoRef.current) {
+      const v = videoRef.current
+      if (v.paused) v.play().catch(() => {}); else v.pause()
+      return
+    }
+    setPlaying((x) => !x)
+  }
+
+  const q = (nav.q || '').trim().toLowerCase()
+  const hits = useMemo(() => {
+    if (q) return PROJECTS.filter((p) => ((p.pub ? 'public ' : 'private ') + p.title + ' ' + p.line + ' ' + p.stack.join(' ') + ' ' + CATS[p.cat].name).toLowerCase().includes(q))
+    if (nav.cat) return PROJECTS.filter((p) => p.cat === nav.cat)
+    return PROJECTS
+  }, [q, nav.cat])
+  const libP = PROJECTS.filter((p) => (lib === 'pub' ? p.pub : lib === 'priv' ? !p.pub : true))
+
+  const progress = cp.video ? (time.d ? (time.t / time.d) * 100 : 0) : shots.length && (playing || si) ? ((si + 1) / shots.length) * 100 : 0
+  const playNote = !isDetail ? '' : cp.pub
+    ? (cp.video ? '' : 'Press play to step through the screenshots, or use the arrows')
+    : 'Private project: the demo is shown live in interviews'
+
+  const onResume = (e) => {
+    if (resumeHref) return
+    e.preventDefault()
+    setResumeNote(true)
+    if (nav.view !== 'home') go({ view: 'home', cat: '', q: '' })
+  }
+
+  const catChips = (
+    <div style={S('display: flex; flex-wrap: wrap; gap: 8px')}>
+      <Chip sel={!nav.cat && !q} onClick={() => go({ view: nav.view === 'home' ? 'home' : 'all', cat: '', q: '' })}>All</Chip>
+      {Object.keys(CATS).map((k) => (
+        <Chip key={k} sel={nav.cat === k && !q} onClick={() => go({ view: 'all', cat: k, q: '' })}>{CATS[k].short}</Chip>
+      ))}
+    </div>
+  )
+
+  const chips = [
+    { label: 'Tell me about MeetingAI', go: () => open('meetingai') },
+    { label: 'What has he built with agents?', go: () => go({ view: 'all', cat: 'agents', q: '' }) },
+    { label: 'Which projects are public?', go: () => search('public') },
+    { label: 'Show the computer vision work', go: () => go({ view: 'all', cat: 'vision', q: '' }) },
+  ]
+
   return (
-    <div className="bg-dark-900 min-h-screen text-slate-100 font-sans">
-      <Navbar />
-      <main>
-        <Hero />
-        <About />
-        <Projects />
-        <Contact />
-      </main>
-      <Footer />
+    <div className="shell">
+      <header style={S('display: flex; align-items: center; gap: 8px; padding: 0 8px 0 16px; min-width: 0')}>
+        <img src={headshot} alt="Bernard Boon" style={S('width: 32px; height: 32px; border-radius: 16px; object-fit: cover; flex: 0 0 auto')} />
+        <button onClick={() => nav.i > 0 && window.history.back()} aria-label="Go back" style={S('flex: 0 0 auto; ' + ICONBTN + '; opacity: ' + (nav.i > 0 ? 1 : 0.4))}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F3F3F1" strokeWidth="2" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+        </button>
+        <button onClick={() => nav.i < maxI && window.history.forward()} aria-label="Go forward" className="hide-sm" style={S('flex: 0 0 auto; ' + ICONBTN + '; opacity: ' + (nav.i < maxI ? 1 : 0.4))}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F3F3F1" strokeWidth="2" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+        </button>
+        <div style={S('flex: 1 1 0')} />
+        <button onClick={() => go({ view: 'home', cat: '', q: '' })} aria-label="Home" className="hov" style={S('flex: 0 0 auto; width: 48px; height: 48px; border-radius: 24px; border: 0; background: #1F2023; display: flex; align-items: center; justify-content: center')}>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F3F3F1" strokeWidth="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" /></svg>
+        </button>
+        <label style={S('flex: 0 1 474px; min-width: 0; display: flex; align-items: center; gap: 12px; background: #1F2023; border-radius: 24px; padding: 0 12px; height: 48px')}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A9AAAF" strokeWidth="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
+          <input
+            type="search" aria-label="Search projects and tools" value={nav.q || ''}
+            onChange={(e) => { const v = e.target.value; go({ q: v, cat: '', view: v.trim() ? 'all' : 'home' }, nav.view === 'all' && !!nav.q) }}
+            placeholder="What do you want to see? Try LangGraph or privacy"
+            style={S('flex: 1; min-width: 0; background: transparent; border: 0; outline: none; color: #F3F3F1; font-size: 15px; font-family: inherit')}
+          />
+        </label>
+        <div style={S('flex: 1 1 0')} />
+        <a href={GITHUB} target="_blank" rel="noreferrer" aria-label="GitHub" className="hov hide-sm" style={S('display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 22px; flex: 0 0 auto')}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F3F3F1" strokeWidth="1.8" aria-hidden="true"><path d="M9 19c-4 1.5-4-2-6-2.5M15 21v-3.5a3 3 0 0 0-.8-2.3c2.7-.3 5.5-1.3 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6 0C6.5 2.5 5.5 2.8 5.5 2.8a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.2c0 4.6 2.8 5.6 5.5 6a3 3 0 0 0-.8 2.3V21" /></svg>
+        </a>
+        <a href={LINKEDIN} target="_blank" rel="noreferrer" aria-label="LinkedIn" className="hov hide-sm" style={S('display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 22px; flex: 0 0 auto')}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F3F3F1" strokeWidth="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" /><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7" /></svg>
+        </a>
+        <a href={'mailto:' + EMAIL} className="hide-sm" style={S('display: inline-flex; align-items: center; height: 40px; padding: 0 18px; border-radius: 20px; background: #F3F3F1; color: #08090B; font-weight: 700; font-size: 14px; text-decoration: none; flex: 0 0 auto')}>Say hello</a>
+      </header>
+
+      <div className={chatOpen ? 'app' : 'app nochat'}>
+        {/* LEFT: library */}
+        <aside className="side-left" aria-label="Bernard's library" style={S('background: #121316; border-radius: 8px; display: flex; flex-direction: column; min-height: 0; overflow: hidden')}>
+          <div style={S('padding: 16px 16px 8px')}>
+            <div style={S('display: flex; align-items: center; min-height: 32px; font-weight: 700; font-size: 16px')}>Bernard's library</div>
+            <div style={S('display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px')}>
+              {[['pub', 'Public'], ['priv', 'Private']].map(([k, name]) => (
+                <Chip key={k} sel={lib === k} onClick={() => setLib(lib === k ? '' : k)}>{name}</Chip>
+              ))}
+            </div>
+          </div>
+          {promo && (
+            <div style={S('margin: 8px; padding: 16px; border-radius: 8px; background: #1E4D43; position: relative')}>
+              <button onClick={() => setPromo(false)} aria-label="Close" style={S('position: absolute; top: 4px; right: 4px; width: 36px; height: 36px; border: 0; border-radius: 18px; background: transparent; color: #DDF7EF; font-size: 18px')}>×</button>
+              <div style={S('font-weight: 700; font-size: 14px; padding-right: 28px')}>Open to AI engineering roles</div>
+              <div style={S('font-size: 13px; color: #DDF7EF; margin-top: 4px; line-height: 1.4')}>Agents, guardrails and private AI, based in Malaysia.</div>
+              <a href={'mailto:' + EMAIL} style={S('display: inline-flex; align-items: center; height: 34px; padding: 0 14px; margin-top: 10px; border-radius: 17px; background: #F3F3F1; color: #08090B; font-weight: 700; font-size: 13px; text-decoration: none')}>Get in touch</a>
+            </div>
+          )}
+          <div style={S('display: flex; align-items: center; justify-content: space-between; min-height: 40px; padding: 0 16px; color: #A9AAAF; font-size: 14px')}><span>{libP.length} projects</span><span>Recents</span></div>
+          <div style={S('flex: 1 1 auto; overflow-y: auto; padding: 0 8px 8px')}>
+            {libP.map((p) => {
+              const sel = p.id === nav.cur && isDetail
+              return (
+                <button key={p.id} onClick={() => open(p.id)} className="row" style={S('display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 8px; border: 0; border-radius: 6px; text-align: left; color: #F3F3F1; background: ' + (sel ? '#1F2A28' : 'transparent'))}>
+                  <span style={S("flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 4px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 15px; color: #FFFFFF; background: " + CATS[p.cat].color)}>{p.ini}</span>
+                  <span style={S('flex: 1 1 auto; min-width: 0')}>
+                    <span className="one" style={S('display: block; font-size: 16px; font-weight: 500; color: ' + (sel ? '#3FD0B0' : '#F3F3F1'))}>{p.title}</span>
+                    <span className="one" style={S('display: block; font-size: 14px; color: #A9AAAF; margin-top: 2px')}>{(p.pub ? 'Public · ' : 'Private · ') + CATS[p.cat].short}</span>
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        </aside>
+
+        {/* CENTER */}
+        <main ref={mainRef} style={S('background: #121316; border-radius: 8px; overflow-y: auto; min-height: 0')}>
+          {nav.view === 'home' && (
+            <div className="pad">
+              {catChips}
+              <div style={S('position: relative; margin-top: 24px; min-height: 200px; border-radius: 8px; overflow: hidden; display: flex; align-items: flex-end; background: #1A2A27')}>
+                <img src={banner} alt="" style={S('position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 40%')} />
+                <div aria-hidden="true" style={S('position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8,9,11,0.88) 0%, rgba(8,9,11,0.55) 45%, rgba(8,9,11,0) 75%)')} />
+                <div style={S('position: relative; display: flex; align-items: center; gap: 20px; padding: 24px; flex-wrap: wrap')}>
+                  <img src={headshot} alt="Bernard smiling on a mountain trail" style={S('width: 96px; height: 96px; border-radius: 48px; object-fit: cover; box-shadow: 0 4px 24px rgba(0,0,0,0.5); flex: 0 0 auto')} />
+                  <div style={S('min-width: 0; max-width: 560px')}>
+                    <div style={S('font-size: 14px; font-weight: 700; color: #F3F3F1')}>Profile</div>
+                    <h1 style={S("font-family: 'Space Grotesk', sans-serif; font-size: 44px; line-height: 1; margin: 6px 0 10px")}>Bernard Boon</h1>
+                    <p style={S('margin: 0; font-size: 15px; color: #E4E5E8; line-height: 1.5')}>AI Engineer in Malaysia. I build AI agents that fit into real business workflows, <span style={S('color: #3FD0B0')}>privately and safely</span>.</p>
+                    <p style={S('margin: 6px 0 0; font-size: 13px; color: #C9CACE')}>Banner: the peak of Mount Kinabalu, Sabah</p>
+                  </div>
+                </div>
+              </div>
+
+              <div style={S('display: flex; flex-direction: column; gap: 40px; margin-top: 40px')}>
+                <section aria-label="Featured projects">
+                  <div style={S('display: flex; align-items: baseline; justify-content: space-between; gap: 12px')}>
+                    <h2 style={S(H2)}>Featured projects</h2>
+                    <button onClick={() => go({ view: 'all', cat: '', q: '' })} style={S('border: 0; background: transparent; color: #A9AAAF; font-size: 14px; font-weight: 700; min-height: 32px')}>Show all</button>
+                  </div>
+                  <div className="scrollx">
+                    {FEATURED.map(byId).map((p) => <ProjectCard key={p.id} p={p} onOpen={() => open(p.id)} />)}
+                  </div>
+                </section>
+
+                <section aria-label="By the numbers">
+                  <h2 style={S(H2)}>By the numbers</h2>
+                  <div className="scrollx">
+                    {NUMBERS.map((m) => (
+                      <button key={m.value} onClick={() => open(m.id)} className="card" style={S(CARD)}>
+                        <span style={S('display: flex; flex-direction: column; justify-content: flex-end; aspect-ratio: 1 / 1; border-radius: 8px; background: #1A2A27; padding: 14px; box-sizing: border-box')}>
+                          <span style={S("font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 30px; line-height: 1.05; color: #3FD0B0")}>{m.value}</span>
+                          <span style={S('font-size: 13px; margin-top: 8px; line-height: 1.4; color: #E6E6E3')}>{m.label}</span>
+                        </span>
+                        <span className="one" style={S('display: block; font-size: 16px; font-weight: 500; margin-top: 8px')}>{byId(m.id).title}</span>
+                      </button>
+                    ))}
+                  </div>
+                </section>
+
+                <section aria-label="Toolkit">
+                  <div style={S('display: flex; align-items: baseline; justify-content: space-between; gap: 12px')}>
+                    <h2 style={S(H2)}>Toolkit</h2>
+                    <span style={S('color: #A9AAAF; font-size: 14px')} className="hide-sm">Tap a tool to see where I used it</span>
+                  </div>
+                  <div className="scrollx">
+                    {SKILLS.map((n, i) => {
+                      const count = PROJECTS.filter((p) => p.stack.join(' ').toLowerCase().includes(n.toLowerCase())).length
+                      return (
+                        <button key={n} onClick={() => search(n)} className="card" style={S(CARD)}>
+                          <span style={S("display: flex; align-items: center; justify-content: center; aspect-ratio: 1 / 1; border-radius: 50%; color: #FFFFFF; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px; text-align: center; padding: 10px; box-sizing: border-box; background: " + ['#2E6F8E', '#6B4FA0', '#A0522D', '#2F7D5B', '#8E3B5A', '#5A6B2E'][i % 6])}>{n === 'Microsoft Presidio' ? 'Presidio' : n}</span>
+                          <span className="one" style={S('display: block; font-size: 16px; font-weight: 500; margin-top: 8px')}>{n}</span>
+                          <span style={S('display: block; font-size: 14px; color: #A9AAAF; margin-top: 4px')}>{count === 1 ? 'Used in 1 project' : 'Used in ' + count + ' projects'}</span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                </section>
+
+                <section aria-label="Experience">
+                  <div style={S('display: flex; align-items: baseline; justify-content: space-between; gap: 12px')}>
+                    <h2 style={S(H2)}>Experience</h2>
+                    <a href={resumeHref || '#/'} onClick={onResume} download={resumeHref ? '' : undefined} style={S('color: #A9AAAF; font-size: 14px; font-weight: 700; text-decoration: none; min-height: 32px; display: inline-flex; align-items: center')}>Download resume</a>
+                  </div>
+                  {resumeNote && !resumeHref && <p style={S('margin: 0; color: #F2C27A; font-size: 13px')}>The resume download is coming soon. For now, <a href={'mailto:' + EMAIL}>email me</a> and I’ll send it over.</p>}
+                  <div className="scrollx">
+                    {EXPERIENCE.map((x) => (
+                      <div key={x.org} style={S('flex: 0 0 220px; padding: 12px')}>
+                        <div style={S('display: flex; flex-direction: column; justify-content: space-between; aspect-ratio: 1 / 1; border-radius: 8px; padding: 14px; box-sizing: border-box; background: #1A2A27; color: #FFFFFF; font-size: 15px; font-weight: 700')}>
+                          <span style={S("font-family: 'Space Grotesk', sans-serif; font-size: 36px; color: #3FD0B0")}>{x.ini}</span><span>{x.org}</span>
+                        </div>
+                        <div className="one" style={S('font-size: 16px; font-weight: 500; margin-top: 8px')}>{x.role}</div>
+                        <div style={S('font-size: 14px; color: #A9AAAF; margin-top: 4px')}>{x.when}</div>
+                        <div className="clamp4" title={x.what} style={S('font-size: 13px; color: #A9AAAF; margin-top: 6px; line-height: 1.4')}>{x.what}</div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+
+                <section aria-label="Education">
+                  <h2 style={S(H2)}>Education</h2>
+                  <div className="scrollx">
+                    {EDUCATION.map((b) => (
+                      <div key={b.short} style={S('flex: 0 0 196px; padding: 12px')}>
+                        <div style={S("display: flex; align-items: center; justify-content: center; aspect-ratio: 1 / 1; border-radius: 8px; background: #2A2340; box-sizing: border-box; color: #FFFFFF; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 40px")}>{b.short}</div>
+                        <div className="clamp2" style={S('font-size: 16px; font-weight: 500; margin-top: 8px')}>{b.title}</div>
+                        <div style={S('font-size: 14px; color: #A9AAAF; margin-top: 4px')}>{b.sub}</div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              </div>
+            </div>
+          )}
+
+          {nav.view === 'all' && (
+            <div className="pad">
+              {catChips}
+              <h1 style={S("font-family: 'Space Grotesk', sans-serif; font-size: 32px; margin: 32px 0 4px")}>{q ? 'Results for “' + nav.q.trim() + '”' : nav.cat ? CATS[nav.cat].name : 'All projects'}</h1>
+              <p style={S('margin: 0; color: #A9AAAF; font-size: 14px')}>{q || nav.cat ? hits.length + (hits.length === 1 ? ' project' : ' projects') : '3 public with screens and demos, 7 built for employers and shown live in interviews'}</p>
+              <div style={S('display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); margin: 16px -12px 0')}>
+                {hits.map((p) => <ProjectCard key={p.id} p={p} grid onOpen={() => open(p.id)} />)}
+              </div>
+              {hits.length === 0 && <p style={S('color: #A9AAAF; font-size: 15px')}>Nothing matches that yet. Try agents, privacy, vision or a tool like Whisper.</p>}
+            </div>
+          )}
+
+          {isDetail && (
+            <div>
+              <div className="band" style={S('background: ' + cc.color)}>
+                <div style={S('display: flex; flex-wrap: wrap; align-items: flex-end; gap: 24px')}>
+                  <span className="hide-sm"><Cover p={cp} size={232} font={64} /></span>
+                  <div style={S('flex: 1 1 320px; min-width: 0')}>
+                    <div style={S('font-size: 13px; font-weight: 600; color: #F0F0EE')}>{cp.pub ? 'Public project' : 'Private project · built for an employer'}</div>
+                    <h1 className="big" style={S("font-family: 'Space Grotesk', sans-serif; line-height: 1; margin: 8px 0 16px")}>{cp.title}</h1>
+                    <p style={S('margin: 0; font-size: 15px; color: #F0F0EE; line-height: 1.5')}>{cp.line}</p>
+                    <p style={S('margin: 8px 0 0; font-size: 13px; color: #E6E6E3')}>{cc.name + ' · ' + cp.stack.length + ' tools'}</p>
+                  </div>
+                </div>
+              </div>
+              <div className="pad" style={S('padding-top: 24px')}>
+                <div style={S('display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px')}>
+                  {cp.pub && (
+                    <button onClick={togglePlay} aria-label={playing ? 'Pause' : 'Play'} style={S('width: 56px; height: 56px; border-radius: 28px; border: 0; background: #3FD0B0; display: flex; align-items: center; justify-content: center')}>
+                      <PlayIcon playing={playing} size={22} />
+                    </button>
+                  )}
+                  {cp.repo && <a href={cp.repo} target="_blank" rel="noreferrer" style={S('display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid #45464C; color: #F3F3F1; font-weight: 600; font-size: 14px; text-decoration: none')}>View the code on GitHub</a>}
+                  <div style={S('flex: 1')} />
+                  <button onClick={() => step(-1)} className="hov" style={S('height: 40px; padding: 0 14px; border-radius: 20px; border: 0; background: #1E1F23; color: #F3F3F1; font-size: 14px')}>Previous project</button>
+                  <button onClick={() => step(1)} className="hov" style={S('height: 40px; padding: 0 14px; border-radius: 20px; border: 0; background: #1E1F23; color: #F3F3F1; font-size: 14px')}>Next project</button>
+                </div>
+                {playNote && <p style={S('margin: 10px 0 0; font-size: 13px; color: #A9AAAF')}>{playNote}</p>}
+
+                {cp.pub ? (
+                  <div style={S('margin-top: 18px')}>
+                    {cp.video && (
+                      <>
+                        <video
+                          key={cp.id} ref={videoRef} src={cp.video} poster={cp.img} controls playsInline preload="metadata"
+                          onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)}
+                          onTimeUpdate={(e) => setTime({ t: e.target.currentTime, d: e.target.duration })}
+                          onLoadedMetadata={(e) => setTime({ t: 0, d: e.target.duration })}
+                          style={S('width: 100%; max-width: 1000px; max-height: 560px; border-radius: 8px; display: block; background: #000000; margin-bottom: 8px')}
+                        />
+                        <p style={S('font-size: 13px; color: #A9AAAF; margin: 0 0 24px')}>Short demo video, from the project's public repo</p>
+                      </>
+                    )}
+                    {(shots.length ? shots[si].src : cp.img) && (
+                      <>
+                        <img src={shots.length ? shots[si].src : cp.img} alt={shots.length ? shots[si].alt : cp.imgAlt} style={S('width: 100%; max-width: 1000px; border-radius: 10px; display: block; background: #0B0F1C')} />
+                        <p style={S('font-size: 13px; color: #A9AAAF; margin: 6px 0 0')}>{shots.length ? (si + 1) + ' of ' + shots.length + ': ' + shots[si].alt : cp.imgCaption}</p>
+                        {shots.length > 1 && (
+                          <div style={S('display: flex; align-items: center; gap: 8px; margin-top: 10px; max-width: 1000px')}>
+                            <button onClick={() => setShot((si - 1 + shots.length) % shots.length)} className="hov" aria-label="Previous screenshot" style={S('flex: 0 0 44px; height: 44px; border-radius: 22px; border: 0; background: #1E1F23; color: #F3F3F1; font-size: 18px')}>‹</button>
+                            <div style={S('display: flex; gap: 8px; overflow-x: auto; flex: 1 1 auto; padding-bottom: 4px')}>
+                              {shots.map((x, k) => (
+                                <button key={x.label} onClick={() => setShot(k)} aria-label={x.label} title={x.label} style={S('flex: 0 0 120px; padding: 0; border-radius: 8px; overflow: hidden; background: #0B0F1C; border: 2px solid ' + (k === si ? '#3FD0B0' : 'transparent'))}>
+                                  <img src={x.src} alt="" loading="lazy" style={S('width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: top left; display: block')} />
+                                </button>
+                              ))}
+                            </div>
+                            <button onClick={() => setShot((si + 1) % shots.length)} className="hov" aria-label="Next screenshot" style={S('flex: 0 0 44px; height: 44px; border-radius: 22px; border: 0; background: #1E1F23; color: #F3F3F1; font-size: 18px')}>›</button>
+                          </div>
+                        )}
+                      </>
+                    )}
+                    <div style={S('display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 16px; max-width: 1000px')}>
+                      <div style={S('background: #1A1B1F; border-radius: 10px; padding: 14px')}><div className="kicker">The problem</div><p style={S('margin: 6px 0 0; font-size: 14px; line-height: 1.5')}>{cp.problem}</p></div>
+                      <div style={S('background: #1A1B1F; border-radius: 10px; padding: 14px')}><div className="kicker" style={S('color: #3FD0B0')}>What I built</div><p style={S('margin: 6px 0 0; font-size: 14px; line-height: 1.5')}>{cp.solution}</p></div>
+                      {cp.result && <div style={S('background: #1A1B1F; border-radius: 10px; padding: 14px')}><div className="kicker">Result</div><p style={S('margin: 6px 0 0; font-size: 14px; line-height: 1.5')}>{cp.result}</p></div>}
+                    </div>
+                  </div>
+                ) : (
+                  <div style={S('margin-top: 18px; max-width: 720px; background: #1A1B1F; border-radius: 10px; padding: 16px; display: flex; gap: 14px; align-items: flex-start')}>
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#C9CACE" strokeWidth="2" aria-hidden="true" style={S('flex: 0 0 auto')}><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+                    <div>
+                      <div style={S('font-weight: 600; font-size: 15px')}>Built for an employer, so the code and screens stay private</div>
+                      <p style={S('margin: 6px 0 0; color: #C9CACE; font-size: 14px; line-height: 1.5')}>Happy to walk through it live in an interview, with screenshots and a demo.</p>
+                    </div>
+                  </div>
+                )}
+                <h2 style={S('font-size: 16px; margin: 24px 0 10px')}>Built with</h2>
+                <div style={S('display: flex; flex-wrap: wrap; gap: 8px')}>
+                  {cp.stack.map((x) => (
+                    <button key={x} onClick={() => search(x)} className="hov" style={S('min-height: 36px; padding: 0 14px; border-radius: 18px; border: 0; background: #1E1F23; color: #F3F3F1; font-size: 13px')}>{x}</button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+        </main>
+
+        {/* RIGHT: the chatbot comes in phase 2 */}
+        {chatOpen && (
+          <aside className="side-right" aria-label="Ask my AI, coming soon" style={S('background: #121316; border-radius: 8px; padding: 16px; overflow-y: auto; min-height: 0; flex-direction: column; display: flex')}>
+            <div style={S('display: flex; align-items: center; justify-content: space-between; gap: 8px')}>
+              <div style={S('font-weight: 700; font-size: 16px')}>Ask my AI</div>
+              <span style={S('font-size: 12px; font-weight: 700; color: #08090B; background: #F2A541; border-radius: 10px; padding: 3px 8px')}>Coming soon</span>
+            </div>
+            <div style={S('flex: 1 1 auto')} />
+            <div style={S('font-weight: 700; font-size: 24px; line-height: 1.2; text-align: center; margin-top: 12px')}>Ask me anything about Bernard</div>
+            <p style={S('text-align: center; color: #A9AAAF; font-size: 13px; line-height: 1.5; margin: 6px 0 0')}>For now, pick a question and I'll take you there.</p>
+            <div style={S('display: flex; flex-direction: column; gap: 8px; margin-top: 14px')}>
+              {chips.map((ch) => (
+                <button key={ch.label} onClick={ch.go} className="hov" style={S('min-height: 44px; text-align: left; padding: 8px 14px; border-radius: 22px; border: 1px solid #3A3B40; background: transparent; color: #F3F3F1; font-size: 14px')}>{ch.label}</button>
+              ))}
+            </div>
+            <div style={S('flex: 1 1 auto')} />
+            <label style={S('display: flex; flex-direction: column; gap: 6px; margin-top: 14px')}>
+              <span style={S('font-size: 12px; color: #A9AAAF')}>Message</span>
+              <input disabled placeholder="Chat is coming soon" style={S('height: 44px; border-radius: 22px; border: 1px solid #3A3B40; background: #0D0E10; color: #8E8F94; padding: 0 14px; font-size: 14px; font-family: inherit')} />
+            </label>
+          </aside>
+        )}
+      </div>
+
+      {/* BOTTOM: player bar steps through projects */}
+      <footer aria-label="Now playing" className="player">
+        <button onClick={() => open(nav.cur)} className="hov" style={S('display: flex; align-items: center; gap: 12px; min-width: 0; padding: 6px; border: 0; border-radius: 8px; background: transparent; color: #F3F3F1; text-align: left')}>
+          <Cover p={cp} size={56} font={16} />
+          <span style={S('min-width: 0')}>
+            <span className="one" style={S('display: block; font-weight: 600; font-size: 14px')}>{cp.title}</span>
+            <span className="one" style={S('display: block; font-size: 12px; color: #A9AAAF')}>{cc.name}</span>
+          </span>
+        </button>
+        <div style={S('display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0')}>
+          <div style={S('display: flex; align-items: center; gap: 16px')}>
+            <button onClick={() => open(ids[Math.floor(Math.random() * ids.length)])} aria-label="Open a random project" className="hov hide-sm" style={S(ICONBTN)}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C9CACE" strokeWidth="2" aria-hidden="true"><path d="M3 6h4l10 12h4M3 18h4l3-3.6M14 9.6L17 6h4M18 3l3 3-3 3M18 15l3 3-3 3" /></svg>
+            </button>
+            <button onClick={() => step(-1)} aria-label="Previous project" className="hov" style={S(ICONBTN)}>
+              <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 5L9 12l10 7z" fill="#C9CACE" stroke="#C9CACE" strokeWidth="2" /></svg>
+            </button>
+            <button onClick={togglePlay} aria-label={playing ? 'Pause' : 'Play'} style={S(ICONBTN + '; background: #F3F3F1')}>
+              <PlayIcon playing={playing} size={18} />
+            </button>
+            <button onClick={() => step(1)} aria-label="Next project" className="hov" style={S(ICONBTN)}>
+              <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M5 5l10 7-10 7z" fill="#C9CACE" stroke="#C9CACE" strokeWidth="2" /></svg>
+            </button>
+          </div>
+          <div className="hide-sm" style={S('display: flex; align-items: center; gap: 8px; width: 100%; max-width: 722px; font-size: 12px; color: #A9AAAF')}>
+            <span>{cp.video && isDetail ? fmt(time.t) : '0:00'}</span>
+            <div style={S('flex: 1; height: 4px; border-radius: 2px; background: #3A3B40')}><div style={S('height: 4px; border-radius: 2px; background: #3FD0B0; width: ' + (isDetail ? progress : 0) + '%')} /></div>
+            <span>{cp.pub ? cp.dur : 'Live'}</span>
+          </div>
+        </div>
+        <div className="hide-sm" style={S('display: flex; align-items: center; justify-content: flex-end; gap: 4px')}>
+          <a href={resumeHref || '#/'} onClick={onResume} download={resumeHref ? '' : undefined} aria-label="Download resume" className="hov hide-sm" style={S('width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center')}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C9CACE" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v8M8.5 11.5L12 15l3.5-3.5" /></svg>
+          </a>
+          <button onClick={() => setChatOpen(!chatOpen)} aria-label={chatOpen ? 'Hide Ask my AI' : 'Show Ask my AI'} className="hide-md" style={S('width: 44px; height: 44px; border-radius: 22px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center')}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={chatOpen ? '#3FD0B0' : '#C9CACE'} strokeWidth="2" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" /></svg>
+          </button>
+        </div>
+      </footer>
     </div>
   )
 }

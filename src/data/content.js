@@ -1,0 +1,99 @@
+// Everything the site shows. Edit text here; the layout lives in App.jsx.
+import meetingaiImg from '../assets/site/meetingai.jpg'
+import jevImg from '../assets/site/jevexperiment-speed.jpg'
+import b1 from '../assets/site/boondly/01-analytics-dashboard.jpg'
+import b2 from '../assets/site/boondly/02-contacts-import.jpg'
+import b3 from '../assets/site/boondly/03-lead-search.jpg'
+import b4 from '../assets/site/boondly/04-companies.jpg'
+import b5 from '../assets/site/boondly/05-kanban-board.jpg'
+import b6 from '../assets/site/boondly/06-email-template.jpg'
+import b7 from '../assets/site/boondly/07-email-thread.jpg'
+import b8 from '../assets/site/boondly/08-ai-assistant.jpg'
+import b9 from '../assets/site/boondly/09-response-sla-settings.jpg'
+
+const base = import.meta.env.BASE_URL
+
+export const EMAIL = 'bernardbyy@gmail.com'
+export const GITHUB = 'https://github.com/Bernardbyy'
+export const LINKEDIN = 'https://www.linkedin.com/in/boon-yong-yeow/'
+// Put the resume PDF in public/ with this name and the Download resume buttons start working.
+export const RESUME_FILE = '' // e.g. 'Bernard-Boon-Resume.pdf'
+
+export const CATS = {
+  agents: { name: 'AI Agents and Assistants', short: 'Agents', color: '#2E6F8E' },
+  privacy: { name: 'Enterprise Privacy and Platform', short: 'Privacy', color: '#6B4FA0' },
+  vision: { name: 'Computer Vision', short: 'Vision', color: '#A0522D' },
+  extra: { name: 'Extra', short: 'Extra', color: '#2F7D5B' },
+}
+
+// The projects that lead the Featured row.
+export const FEATURED = ['meetingai', 'boondly', 'jev', 'reporting', 'helpdesk', 'docsanitizer', 'landmark']
+
+export const PROJECTS = [
+  { id: 'reporting', title: 'AI Reporting Agents', ini: 'RA', cat: 'agents', pub: false, line: 'A team of agents that answers business questions in chat with tables and charts, behind input and output guardrails.', stack: ['Python', 'FastAPI', 'LangGraph', 'OpenAI'] },
+  { id: 'helpdesk', title: 'Manual HelpDesk', ini: 'HD', cat: 'agents', pub: false, line: 'A support assistant that answers only from the product manual and cites every section it used: 98 to 100% retrieval hit rate on a 50-question test.', stack: ['Python', 'FastAPI', 'Claude', 'Next.js', 'LangGraph', 'RAG'] },
+  { id: 'propertylead', title: 'Property Lead Agent', ini: 'PL', cat: 'agents', pub: false, line: 'Replies to property leads in seconds, takes their details and books a showroom visit with a human agent.', stack: ['LangGraph', 'LangSmith', 'Gemini', 'ChatGPT'] },
+  {
+    id: 'meetingai', title: 'MeetingAI', ini: 'MA', cat: 'agents', pub: true, dur: '0:32',
+    video: base + 'videos/meetingai-promo.mp4', repo: 'https://github.com/Bernardbyy/MeetingAI',
+    img: meetingaiImg, imgAlt: 'The MeetingAI window: a record button, a five-step pipeline from Recording to Minutes ready, and a Stays on this machine badge', imgCaption: 'The real app, run on sample data',
+    line: 'Meeting minutes, written on your own laptop.',
+    problem: 'Nobody wants to take the minutes, and cloud note-takers send meeting audio to someone else’s servers.',
+    solution: 'A Windows app that records both sides of a call, transcribes it live and writes the minutes with three local AI models. Nothing leaves the laptop.',
+    stack: ['Python', 'Whisper', 'Ollama', 'pyannote'],
+  },
+  { id: 'docsanitizer', title: 'DocSanitizer', ini: 'DS', cat: 'privacy', pub: false, line: 'Finds and masks personal data in documents before they reach public AI tools, keeping the original file format.', stack: ['Python', 'Microsoft Presidio'] },
+  { id: 'platform', title: 'Enterprise AI Platform', ini: 'AP', cat: 'privacy', pub: false, line: 'Architecture for a governed AI platform on Azure, with Entra ID sign-in, API Management metering, Key Vault secrets and full tracing.', stack: ['Azure', 'Azure OpenAI', 'API Management', 'Azure AI Search'] },
+  { id: 'landmark', title: 'Document Landmark Detection', ini: 'LD', cat: 'vision', pub: false, line: 'Replaced template matching for ID documents across 7 document types: inference went from 808 ms to 99 ms, with 45% fewer false rejections.', stack: ['Python', 'PyTorch', 'YOLOv11', 'Docker', 'Falcon'] },
+  { id: 'floorplan', title: 'Floor-plan Editor', ini: 'FP', cat: 'vision', pub: false, line: 'Turns a CAD floor plan into labelled slot banks and tables, with auto-drafting from templates.', stack: ['Python', 'OpenCV', 'PyMuPDF', 'NumPy', 'JavaScript'] },
+  {
+    id: 'jev', title: 'JevExperiment', ini: 'JE', cat: 'extra', pub: true, dur: '0:23',
+    video: base + 'videos/jevexperiment-promo.mp4', repo: 'https://github.com/Bernardbyy/JevExperiment',
+    img: jevImg, imgAlt: 'Findings slide on speed: decision models answer in 0.10 to 0.44 seconds against 1.0 to 1.4 seconds for the LLMs, with a bar chart of latency per model', imgCaption: 'From the findings deck in the public repo',
+    line: 'Are small LLMs the right tool for a chatbot guardrail?',
+    problem: 'A support chatbot needs an input guardrail that is accurate, fast and cheap, and most teams reach for a small LLM by default.',
+    solution: 'A benchmark of three decision models against three small LLMs on 100 hand-labelled messages in Malaysian English.',
+    result: 'The decision models answered in 0.10 to 0.44 seconds, against 1.0 to 1.4 seconds for the LLMs.',
+    stack: ['Python', 'TypeSafe', 'Cloudflare', 'Claude', 'Gemini', 'OpenAI', 'OpenRouter'],
+  },
+  {
+    id: 'boondly', title: 'Boondly CRM', ini: 'BC', cat: 'extra', pub: true, dur: '9 shots',
+    shots: [
+      { src: b1, label: 'Analytics dashboard', alt: 'The dashboard: lead counts, reply rates and pipeline by group' },
+      { src: b2, label: 'Contacts import', alt: 'Contacts imported from a CSV, with company, contact person and email' },
+      { src: b3, label: 'Lead search', alt: 'Lead search by business type and area through the Places API' },
+      { src: b4, label: 'Companies', alt: 'Companies found, grouped by whether their emails were found' },
+      { src: b5, label: 'Kanban board', alt: 'Leads on a kanban board from New to Closed, with overdue flags' },
+      { src: b6, label: 'Email template', alt: 'An email template with fields filled in per lead' },
+      { src: b7, label: 'Email thread', alt: 'A lead’s email thread, sent and replied in the app' },
+      { src: b8, label: 'AI assistant', alt: 'The AI assistant answering which leads are overdue' },
+      { src: b9, label: 'Reply-time settings', alt: 'Settings for how fast each stage needs a reply' },
+    ],
+    line: 'Find leads, reach out and track replies in one place.',
+    problem: 'Small sales teams find leads by hand, copy contacts into sheets and lose track of who replied.',
+    solution: 'A CRM that finds businesses through the Places API, pulls their emails and runs Gmail campaigns, with an AI assistant you can ask about the data.',
+    stack: ['FastAPI', 'React', 'LangGraph', 'Places API', 'Gmail API'],
+  },
+]
+
+export const NUMBERS = [
+  { value: '98–100%', label: 'retrieval hit rate on a 50-question test', id: 'helpdesk' },
+  { value: '808 → 99 ms', label: 'inference time per ID document', id: 'landmark' },
+  { value: '45%', label: 'fewer false rejections', id: 'landmark' },
+  { value: '0.10–0.44 s', label: 'guardrail decisions, against 1.0 to 1.4 s for small LLMs', id: 'jev' },
+]
+
+export const SKILLS = ['LangGraph', 'OpenAI', 'Claude', 'RAG', 'Whisper', 'Ollama', 'FastAPI', 'Python', 'Next.js', 'Azure', 'Microsoft Presidio', 'YOLOv11', 'PyTorch', 'OpenCV', 'Docker', 'Cloudflare']
+
+export const EXPERIENCE = [
+  { org: 'E-Genting Sdn. Bhd.', ini: 'EG', role: 'Junior AI Engineer', when: 'Feb 2026 – now', what: 'Built 2 production AI reporting agents (LangGraph, FastAPI) that answer executives’ business questions in chat, with tables and charts.' },
+  { org: 'GenTech Sdn. Bhd.', ini: 'GT', role: 'AI Engineer', when: 'Sep 2025 – Feb 2026', what: 'Built conversational and multi-agent AI for real estate and business automation: lead qualification, scheduling and sales, with n8n, LangGraph and LangSmith.' },
+  { org: 'Innov8tif Solutions Sdn. Bhd.', ini: 'I8', role: 'AI Engineer Intern', when: 'Nov 2024 – May 2025', what: 'Shipped YOLOv11 document landmark detection, 8.2x faster across 7 document types, plus a screen-spoof detector with XGBoost.' },
+  { org: 'Robot2U Robotics', ini: 'R2', role: 'LEGO EV3 Robotics Trainer, part time', when: 'Jan 2021 – May 2024', what: 'Taught students the basics of robotics with LEGO Mindstorms EV3, mixing theory with hands-on sessions.' },
+  { org: 'Inari', ini: 'IN', role: 'Test Equipment Technician Intern', when: 'Jul – Dec 2021', what: 'Ran daily calibration checks on automated test equipment and fixed it when checks failed.' },
+]
+
+export const EDUCATION = [
+  { short: 'BSc', title: 'Bachelor in Data Science (Honours), with Distinction', sub: 'TAR UMT · 2025' },
+  { short: 'Dip', title: 'Diploma in Mechatronics Engineering', sub: 'Penang Skills Development Centre · 2021' },
+]
