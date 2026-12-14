@@ -1,0 +1,219 @@
+// Motion helpers: things open out of what was clicked, and scroll areas bounce at their edges.
+import { flushSync } from 'react-dom'
+
+export const reduced = () =>
+  typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+// The last clickable thing that was clicked, recorded before any click handler runs.
+export const origin = { el: null, rect: null, t: 0 }
+const CLICKABLE = 'button, a, [role="button"]'
+
+export function trackOrigins() {
+  const on = (e) => {
+    const el = e.target && e.target.closest ? e.target.closest(CLICKABLE) : null
+    if (!el) return
+    origin.el = el
+    origin.rect = el.getBoundingClientRect()
+    origin.t = performance.now()
+  }
+  document.addEventListener('click', on, true)
+  return () => document.removeEventListener('click', on, true)
+}
+
+export const recentOrigin = () => (origin.el && performance.now() - origin.t < 800 ? origin : null)
+
+// A name for a clickable thing that stays the same when the page is drawn again, so Back can find it.
+export const keyOf = (el) =>
+  !el ? '' : el.dataset.o || el.getAttribute('aria-label') || (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 80)
+
+export function findByKey(key) {
+  if (!key) return null
+  const h = window.innerHeight
+  let first = null
+  for (const el of document.querySelectorAll(CLICKABLE)) {
+    if (keyOf(el) !== key) continue
+    const r = el.getBoundingClientRect()
+    if (!r.width || !r.height) continue
+    if (r.bottom > 0 && r.top < h) return el
+    if (!first) first = el
+  }
+  return first
+}
+
+const EASE_OUT = 'cubic-bezier(0.2, 0.8, 0.2, 1)'
+const EASE_IN = 'cubic-bezier(0.4, 0, 0.8, 0.3)'
+
+// Moves and scales an element so it starts on top of a rectangle and grows into place
+// (or, with back, shrinks into that rectangle). Transform and opacity only.
+export function flipFrom(el, from, { back = false, duration = back ? 260 : 360 } = {}) {
+  if (!el || !from || reduced() || !el.animate) return Promise.resolve()
+  const to = el.getBoundingClientRect()
+  if (!to.width || !to.height) return Promise.resolve()
+  const s = Math.max(Math.max(from.width / to.width, from.height / to.height), 0.02)
+  const dx = from.left + from.width / 2 - (to.left + to.width / 2)
+  const dy = from.top + from.height / 2 - (to.top + to.height / 2)
+  const small = { transform: `translate(${dx}px, ${dy}px) scale(${s})`, opacity: 0.25 }
+  const full = { transform: 'translate(0px, 0px) scale(1)', opacity: 1 }
+  const a = el.animate(back ? [full, small] : [small, full], {
+    duration, easing: back ? EASE_IN : EASE_OUT, fill: back ? 'forwards' : 'none',
+  })
+  return a.finished.catch(() => {})
+}
+
+// A panel grows out of (or shrinks back into) the point that opened it.
+export function growFrom(el, from, { back = false, duration = back ? 200 : 280 } = {}) {
+  if (!el || !from || reduced() || !el.animate) return Promise.resolve()
+  const r = el.getBoundingClientRect()
+  const o = `${from.left + from.width / 2 - r.left}px ${from.top + from.height / 2 - r.top}px`
+  const closed = { transform: 'scale(0.86)', opacity: 0, transformOrigin: o }
+  const shown = { transform: 'scale(1)', opacity: 1, transformOrigin: o }
+  const a = el.animate(back ? [shown, closed] : [closed, shown], {
+    duration, easing: back ? EASE_IN : EASE_OUT, fill: back ? 'forwards' : 'none',
+  })
+  return a.finished.catch(() => {})
+}
+
+// Page changes inside the main panel: the new page grows out of what was clicked,
+// and Back shrinks the page into the thing that opened it. Uses View Transitions where the
+// browser has them; elsewhere the page simply changes.
+export function pageTransition(update, from, dir) {
+  const main = document.querySelector('main.page')
+  const root = document.documentElement
+  if (!from || !main || reduced() || typeof document.startViewTransition !== 'function') { update(); return }
+  const place = (rect) => {
+    const r = main.getBoundingClientRect()
+    const clamp = (v, max) => Math.min(Math.max(v, 0), max)
+    const x = rect ? clamp(rect.left + rect.width / 2 - r.left, r.width) : r.width / 2
+    const y = rect ? clamp(rect.top + rect.height / 2 - r.top, r.height) : r.height / 3
+    root.style.setProperty('--vt-x', x + 'px')
+    root.style.setProperty('--vt-y', y + 'px')
+  }
+  place(from.rect || null)
+  root.classList.remove('vt-fwd', 'vt-back')
+  root.classList.add(dir === 'back' ? 'vt-back' : 'vt-fwd')
+  let t
+  try {
+    t = document.startViewTransition(() => {
+      flushSync(update)
+      if (from.key) { const el = findByKey(from.key); place(el ? el.getBoundingClientRect() : null) }
+    })
+  } catch {
+    root.classList.remove('vt-fwd', 'vt-back')
+    update()
+    return
+  }
+  t.finished.catch(() => {}).finally(() => root.classList.remove('vt-fwd', 'vt-back'))
+}
+
+// Elastic edges: pulling past the top or bottom of the page (or the ends of a row) stretches
+// the content a little and it springs back. Safari does this itself, so it is left alone there.
+const SAFARI = typeof navigator !== 'undefined' &&
+  (/^((?!chrome|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent) || /iP(hone|ad|od)/.test(navigator.userAgent))
+
+export function rubberBand() {
+  if (SAFARI || reduced()) return () => {}
+  const root = document.documentElement
+  root.classList.add('rb-on')
+  const live = new Map()
+  const anims = new WeakMap()
+  let touching = false
+  const MAX = 72
+  const pull = (acc) => MAX * (1 - Math.exp(-acc / 240))
+  const set = (el, axis, off) => {
+    el.style.transform = axis === 'y' ? `translate3d(0, ${off}px, 0)` : `translate3d(${off}px, 0, 0)`
+  }
+  const release = (el) => {
+    const st = live.get(el)
+    if (!st) return
+    clearTimeout(st.timer)
+    live.delete(el)
+    const fromT = el.style.transform
+    el.style.transform = ''
+    if (!fromT || !el.animate) return
+    anims.set(el, el.animate(
+      [{ transform: fromT }, { transform: 'translate3d(0, 0, 0)' }],
+      { duration: 520, easing: 'cubic-bezier(0.17, 1.35, 0.4, 1)' },
+    ))
+  }
+  // dir is +1 when pulling past the start (content moves down or right), -1 past the end.
+  const band = (el, axis, dir, amount) => {
+    if (!el) return
+    const prev = anims.get(el)
+    if (prev) { prev.cancel(); anims.delete(el) }
+    let st = live.get(el)
+    if (!st) { st = { acc: 0, dir, axis, timer: 0 }; live.set(el, st) }
+    if (st.dir !== dir) {
+      st.acc -= amount
+      if (st.acc <= 0) { clearTimeout(st.timer); live.delete(el); el.style.transform = ''; return }
+    } else {
+      st.acc += amount
+    }
+    set(el, axis, pull(st.acc) * st.dir)
+    clearTimeout(st.timer)
+    if (!touching) st.timer = setTimeout(() => release(el), 90)
+  }
+  const edgeY = (m, d) => (d < 0 ? m.scrollTop <= 0 : m.scrollTop + m.clientHeight >= m.scrollHeight - 1)
+  const edgeX = (r, d) => (d < 0 ? r.scrollLeft <= 0 : r.scrollLeft + r.clientWidth >= r.scrollWidth - 1)
+  const tryBand = (target, axis, d) => {
+    if (!d || !target || !target.closest) return
+    if (axis === 'x') {
+      const row = target.closest('.scrollx')
+      if (!row) return
+      if (live.get(row)) { band(row, 'x', d < 0 ? 1 : -1, Math.abs(d)); return }
+      if (edgeX(row, d)) band(row, 'x', d < 0 ? 1 : -1, Math.abs(d))
+    } else {
+      const m = target.closest('main')
+      const inner = m && m.firstElementChild
+      if (!inner) return
+      const st = live.get(inner)
+      if (st) { band(inner, 'y', d < 0 ? 1 : -1, Math.abs(d)); return }
+      if (edgeY(m, d)) band(inner, 'y', d < 0 ? 1 : -1, Math.abs(d))
+    }
+  }
+  const onWheel = (e) => {
+    if (e.ctrlKey) return
+    const k = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1
+    const dx = e.deltaX * k
+    const dy = e.deltaY * k
+    if (Math.abs(dx) > Math.abs(dy)) tryBand(e.target, 'x', dx)
+    else tryBand(e.target, 'y', dy)
+  }
+  let tp = null
+  const onStart = (e) => {
+    if (e.touches.length !== 1) { tp = null; return }
+    touching = true
+    tp = { x: e.touches[0].clientX, y: e.touches[0].clientY, axis: null, target: e.target }
+  }
+  const onMove = (e) => {
+    if (!tp || e.touches.length !== 1) return
+    const x = e.touches[0].clientX
+    const y = e.touches[0].clientY
+    if (!tp.axis) {
+      if (Math.abs(x - tp.x) < 6 && Math.abs(y - tp.y) < 6) return
+      tp.axis = Math.abs(x - tp.x) > Math.abs(y - tp.y) ? 'x' : 'y'
+    }
+    const d = tp.axis === 'x' ? tp.x - x : tp.y - y
+    tp.x = x
+    tp.y = y
+    tryBand(tp.target, tp.axis, d * 1.6)
+  }
+  const onEnd = () => {
+    touching = false
+    tp = null
+    for (const el of [...live.keys()]) release(el)
+  }
+  const opts = { passive: true }
+  window.addEventListener('wheel', onWheel, opts)
+  window.addEventListener('touchstart', onStart, opts)
+  window.addEventListener('touchmove', onMove, opts)
+  window.addEventListener('touchend', onEnd, opts)
+  window.addEventListener('touchcancel', onEnd, opts)
+  return () => {
+    root.classList.remove('rb-on')
+    window.removeEventListener('wheel', onWheel, opts)
+    window.removeEventListener('touchstart', onStart, opts)
+    window.removeEventListener('touchmove', onMove, opts)
+    window.removeEventListener('touchend', onEnd, opts)
+    window.removeEventListener('touchcancel', onEnd, opts)
+  }
+}

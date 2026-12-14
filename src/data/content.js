@@ -120,6 +120,7 @@ const BG = {
   python: '#E8F1FA', fastapi: '#E0F4F2', docker: '#E3F4FB', azure: '#E5F1FB', googlecloud: '#F1F3F4', cloudflare: '#FEF0E3',
   git: '#FDE8E3', nextjs: '#EDEDED', react: '#20232A', javascript: '#FFF7CC',
   pandas: '#150458', mysql: '#00546B', kafka: '#E9E7F2', presidio: '#ECE6F7',
+  numpy: '#E6EEF3', falcon: '#FFF4E0', gmail: '#FDECEA', googlemaps: '#E8F0FE',
 }
 const t = (name, file, kind, find) => ({ name, icon: icon(file), bg: BG[file] || '#2A2B30', kind, find: find === undefined ? name : find })
 
@@ -177,3 +178,24 @@ export const TOOLKIT = [
     ],
   },
 ]
+
+// Logos for a project's "Built with" row: toolkit logos where they exist, a few more here,
+// and initials in a circle for anything without a logo.
+const MORE_TOOLS = [
+  t('NumPy', 'numpy', 'Arrays', ''),
+  t('Falcon', 'falcon', 'API framework', ''),
+  t('Gmail API', 'gmail', 'Email', ''),
+  t('Places API', 'googlemaps', 'Maps data', ''),
+]
+const SAME_LOGO = { ChatGPT: 'OpenAI', 'Azure OpenAI': 'Azure', 'API Management': 'Azure', 'Azure AI Search': 'Azure' }
+const KIND = {
+  ChatGPT: 'LLM provider', 'Azure OpenAI': 'LLM provider', 'API Management': 'API gateway', 'Azure AI Search': 'Search',
+  PyMuPDF: 'PDF parsing', pyannote: 'Speaker labels',
+}
+export function stackTool(name) {
+  const all = [...TOOLKIT.flatMap((g) => g.tools), ...MORE_TOOLS]
+  const find = (n) => all.find((x) => x.name.toLowerCase() === n.toLowerCase())
+  const hit = find(name) || (SAME_LOGO[name] && find(SAME_LOGO[name]))
+  const ini = name.replace(/[^A-Za-z0-9 ]/g, '').split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase() || name.slice(0, 2)
+  return { name, icon: hit ? hit.icon : null, bg: hit ? hit.bg : '#2A2B30', kind: KIND[name] || (hit ? hit.kind : ''), find: name, ini }
+}

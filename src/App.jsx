@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { trackOrigins, recentOrigin, keyOf, findByKey, flipFrom, growFrom, pageTransition, rubberBand, reduced } from './motion.js'
 import headshot from './assets/site/headshot.jpg'
 import banner from './assets/site/banner-kinabalu-tall.jpg'
 import trailFull from './assets/site/trail-full.jpg'
 import {
   CATS, PROJECTS, FEATURED, TOOLKIT, EXPERIENCE, EDUCATION,
-  EMAIL, GITHUB, LINKEDIN, RESUME_FILE,
+  EMAIL, GITHUB, LINKEDIN, RESUME_FILE, stackTool,
 } from './data/content.js'
 
 // Turns a CSS string into a React style object, so styles read like CSS.
@@ -120,7 +121,7 @@ function ToolCard({ x, grid, onFind }) {
   const uses = x.find ? PROJECTS.filter((p) => p.stack.join(' ').toLowerCase().includes(x.find.toLowerCase())).length : 0
   const inner = (
     <>
-      <span className="disc" style={{ '--bg': x.bg }}><img src={x.icon} alt="" loading="lazy" /></span>
+      <span className="disc" style={{ '--bg': x.bg }}>{x.icon ? <img src={x.icon} alt="" loading="lazy" /> : <span className="disc-ini">{x.ini}</span>}</span>
       <span className="one" style={S('display: block; font-size: 16px; font-weight: 500; margin-top: 8px')}>{x.name}</span>
       <span className="one" style={S('display: block; font-size: 14px; color: #A9AAAF; margin-top: 4px')}>{x.kind}</span>
     </>
@@ -140,7 +141,7 @@ function PlayIcon({ playing, size }) {
 export default function App() {
   const [nav, setNav] = useState(() => ({ cur: 'meetingai', ...parseHash(window.location.hash), i: 0 }))
   const [maxI, setMaxI] = useState(0)
-  const [photoOpen, setPhotoOpen] = useState(false)
+  const [zoom, setZoom] = useState(null)
   const [active, setActive] = useState('home')
   const pendingScroll = useRef('')
   const [chatOpen, setChatOpen] = useState(true)
@@ -151,14 +152,30 @@ export default function App() {
   const videoRef = useRef(null)
   const mainRef = useRef(null)
   const wantPlay = useRef(false)
+  const navRef = useRef(nav)
+  navRef.current = nav
+  const restoreTop = useRef(null)
+
+  // Remember what was clicked, so whatever opens grows out of it; elastic page edges.
+  useEffect(() => {
+    const a = trackOrigins()
+    const b = rubberBand()
+    return () => { a(); b() }
+  }, [])
 
   // Keep the browser's back and forward buttons in step with the site's own.
   useEffect(() => {
     window.history.replaceState({ ...nav, i: 0 }, '', toHash(nav))
     const onPop = (e) => {
       const st = e.state || { ...parseHash(window.location.hash), i: 0 }
-      setNav((n) => ({ ...n, ...st }))
-      setPlaying(false)
+      const cur = navRef.current
+      const back = (st.i || 0) < (cur.i || 0)
+      restoreTop.current = typeof st.s === 'number' ? st.s : 0
+      const update = () => { setNav((n) => ({ ...n, ...st })); setPlaying(false) }
+      const key = back ? cur.o : st.o
+      if (!key) { update(); return }
+      if (back) pageTransition(update, { key }, 'back')
+      else { const el = findByKey(key); pageTransition(update, { rect: el ? el.getBoundingClientRect() : null }, 'fwd') }
     }
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
@@ -169,12 +186,18 @@ export default function App() {
     const next = { ...nav, ...v }
     if (replace) {
       window.history.replaceState(next, '', toHash(next))
-    } else {
-      next.i = nav.i + 1
-      window.history.pushState(next, '', toHash(next))
-      setMaxI(next.i)
+      setNav(next)
+      return
     }
-    setNav(next)
+    // Remember where this page was scrolled, so Back comes back to the same place.
+    window.history.replaceState({ ...nav, s: mainRef.current ? mainRef.current.scrollTop : 0 }, '', toHash(nav))
+    const from = recentOrigin()
+    delete next.s
+    next.i = nav.i + 1
+    next.o = from ? keyOf(from.el) : ''
+    window.history.pushState(next, '', toHash(next))
+    setMaxI(next.i)
+    pageTransition(() => setNav(next), from ? { rect: from.rect } : null, 'fwd')
   }
   const open = (id, play) => {
     if (id !== nav.cur) setShot(0)
@@ -186,7 +209,10 @@ export default function App() {
   const step = (d) => open(ids[(ids.indexOf(nav.cur) + d + ids.length) % ids.length])
   const search = (v) => go({ view: 'all', q: v, cat: '' })
 
-  useEffect(() => { if (mainRef.current) mainRef.current.scrollTop = 0 }, [nav.view, nav.cur, nav.cat])
+  useLayoutEffect(() => {
+    if (mainRef.current) mainRef.current.scrollTop = restoreTop.current || 0
+    restoreTop.current = null
+  }, [nav.view, nav.cur, nav.cat])
 
   const cp = byId(nav.cur)
   const cc = CATS[cp.cat]
@@ -293,13 +319,78 @@ export default function App() {
   }
   const navActive = nav.view === 'home' ? active : nav.view === 'tools' ? 'toolkit' : 'projects'
 
-  // The full photo opens over the page; Esc or a click outside closes it.
+  // Enlarged pictures (the full profile photo, a screenshot) grow out of what was clicked
+  // and shrink back into it; Esc or a click outside closes them.
+  const zoomFrom = useRef(null)
+  const zoomImg = useRef(null)
+  const zoomBack = useRef(null)
+  const zoomIn = useRef(false)
+  const zoomClosing = useRef(false)
+  const openZoom = (src, alt, label) => {
+    const o = recentOrigin()
+    zoomFrom.current = o ? o.el : null
+    zoomIn.current = false
+    zoomClosing.current = false
+    setZoom({ src, alt, label })
+  }
+  const openPhoto = () => openZoom(trailFull, 'Bernard smiling on a mountain trail', 'Photo of Bernard on a mountain trail')
+  const zoomEnter = () => {
+    if (zoomIn.current || !zoomImg.current) return
+    zoomIn.current = true
+    const f = zoomFrom.current
+    flipFrom(zoomImg.current, f && f.isConnected ? f.getBoundingClientRect() : null)
+  }
+  useLayoutEffect(() => {
+    const img = zoomImg.current
+    if (zoom && img && img.complete && img.naturalWidth) zoomEnter()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [zoom])
+  const closeZoom = () => {
+    if (!zoom || zoomClosing.current) return
+    zoomClosing.current = true
+    const f = zoomFrom.current
+    const rect = f && f.isConnected ? f.getBoundingClientRect() : null
+    if (zoomBack.current && zoomBack.current.animate && !reduced()) {
+      zoomBack.current.animate([{ backgroundColor: 'rgba(0,0,0,0.86)' }, { backgroundColor: 'rgba(0,0,0,0)' }], { duration: 260, fill: 'forwards' })
+    }
+    flipFrom(zoomImg.current, rect, { back: true }).then(() => {
+      setZoom(null)
+      if (f && f.isConnected && f.focus) f.focus({ preventScroll: true })
+    })
+  }
   useEffect(() => {
-    if (!photoOpen) return undefined
-    const onKey = (e) => { if (e.key === 'Escape') setPhotoOpen(false) }
+    if (!zoom) return undefined
+    const onKey = (e) => { if (e.key === 'Escape') closeZoom() }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [photoOpen])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [zoom])
+
+  // The "Ask my AI" panel grows out of the button that opens it.
+  const chatRef = useRef(null)
+  const chatFrom = useRef(null)
+  const toggleChat = () => {
+    const o = recentOrigin()
+    if (chatOpen) { growFrom(chatRef.current, o ? o.rect : null, { back: true }).then(() => setChatOpen(false)); return }
+    chatFrom.current = o ? o.rect : null
+    setChatOpen(true)
+  }
+  useLayoutEffect(() => {
+    if (chatOpen && chatFrom.current) { growFrom(chatRef.current, chatFrom.current); chatFrom.current = null }
+  }, [chatOpen])
+
+  // A screenshot picked from the strip grows out of its thumbnail; the arrows slide it in.
+  const shotFx = useRef(null)
+  const mainShot = useRef(null)
+  const pickShot = (k, fx) => { if (k === si) return; shotFx.current = fx; setShot(k) }
+  useLayoutEffect(() => {
+    const fx = shotFx.current
+    shotFx.current = null
+    const el = mainShot.current
+    if (!fx || !el || reduced() || !el.animate) return
+    if (fx.rect) flipFrom(el, fx.rect, { duration: 320 })
+    else el.animate([{ transform: 'translateX(' + (fx.dir * 32) + 'px)', opacity: 0 }, { transform: 'translateX(0px)', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' })
+  }, [si, nav.cur])
 
   const progress = cp.video ? (time.d ? (time.t / time.d) * 100 : 0) : shots.length && (playing || si) ? ((si + 1) / shots.length) * 100 : 0
   const playNote = !isDetail ? '' : cp.pub
@@ -332,7 +423,7 @@ export default function App() {
   return (
     <div className="shell">
       <header style={S('display: flex; align-items: center; gap: 8px; padding: 0 8px 0 16px; min-width: 0')}>
-        <button onClick={() => setPhotoOpen(true)} aria-label="Open Bernard's photo" style={S('flex: 0 0 auto; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 16px; overflow: hidden; background: transparent')}>
+        <button onClick={openPhoto} aria-label="Open Bernard's photo" style={S('flex: 0 0 auto; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 16px; overflow: hidden; background: transparent')}>
           <img src={headshot} alt="" style={S('width: 32px; height: 32px; object-fit: cover; display: block')} />
         </button>
         <button onClick={() => nav.i > 0 && window.history.back()} aria-label="Go back" style={S('flex: 0 0 auto; ' + ICONBTN + '; opacity: ' + (nav.i > 0 ? 1 : 0.4))}>
@@ -371,7 +462,7 @@ export default function App() {
         {/* LEFT: navigation */}
         <aside className="side-left" aria-label="Site navigation" style={S('background: #121316; border-radius: 8px; display: flex; flex-direction: column; min-height: 0; overflow-y: auto; padding: 8px')}>
           <div style={S('display: flex; align-items: center; gap: 12px; padding: 10px 8px 14px')}>
-            <button onClick={() => setPhotoOpen(true)} aria-label="Open Bernard's photo" style={S('flex: 0 0 auto; width: 52px; height: 52px; padding: 0; border: 2px solid #2A2B30; border-radius: 26px; overflow: hidden; background: transparent')}>
+            <button onClick={openPhoto} aria-label="Open Bernard's photo" style={S('flex: 0 0 auto; width: 52px; height: 52px; padding: 0; border: 2px solid #2A2B30; border-radius: 26px; overflow: hidden; background: transparent')}>
               <img src={headshot} alt="" style={S('width: 100%; height: 100%; object-fit: cover; display: block')} />
             </button>
             <div style={S('min-width: 0')}>
@@ -438,7 +529,8 @@ export default function App() {
         </aside>
 
         {/* CENTER */}
-        <main ref={mainRef} onScroll={onMainScroll} style={S('background: #121316; border-radius: 8px; overflow-y: auto; min-height: 0')}>
+        <main ref={mainRef} onScroll={onMainScroll} className="page" style={S('background: #121316; border-radius: 8px; overflow-y: auto; overflow-x: hidden; min-height: 0')}>
+          <div className="band-y">
           {nav.view === 'home' && (
             <div className="pad">
               {catChips}
@@ -446,7 +538,7 @@ export default function App() {
                 <img src={banner} alt="" style={S('position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 52%')} />
                 <div aria-hidden="true" style={S('position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8,9,11,0.88) 0%, rgba(8,9,11,0.55) 45%, rgba(8,9,11,0) 75%)')} />
                 <div style={S('position: relative; display: flex; align-items: center; gap: 20px; padding: 24px; flex-wrap: wrap')}>
-                  <button onClick={() => setPhotoOpen(true)} aria-label="Open the full photo of Bernard on a mountain trail" title="See the full photo" style={S('flex: 0 0 auto; width: 96px; height: 96px; padding: 0; border: 0; border-radius: 48px; overflow: hidden; background: transparent; box-shadow: 0 4px 24px rgba(0,0,0,0.5); cursor: zoom-in')}>
+                  <button onClick={openPhoto} aria-label="Open the full photo of Bernard on a mountain trail" title="See the full photo" style={S('flex: 0 0 auto; width: 96px; height: 96px; padding: 0; border: 0; border-radius: 48px; overflow: hidden; background: transparent; box-shadow: 0 4px 24px rgba(0,0,0,0.5); cursor: zoom-in')}>
                     <img src={headshot} alt="" style={S('width: 100%; height: 100%; object-fit: cover; display: block')} />
                   </button>
                   <div style={S('min-width: 0; max-width: 560px')}>
@@ -473,9 +565,9 @@ export default function App() {
                   <section key={g.key} aria-label={g.title}>
                     <div style={S('display: flex; align-items: baseline; justify-content: space-between; gap: 12px')}>
                       <h2 style={S(H2)}>{g.title}</h2>
-                      <button onClick={() => go({ view: 'tools', cat: g.key, q: '' })} style={S('border: 0; background: transparent; color: #A9AAAF; font-size: 14px; font-weight: 700; min-height: 32px; white-space: nowrap')}>Show all</button>
+                      <button data-o={'all:' + g.key} onClick={() => go({ view: 'tools', cat: g.key, q: '' })} style={S('border: 0; background: transparent; color: #A9AAAF; font-size: 14px; font-weight: 700; min-height: 32px; white-space: nowrap')}>Show all</button>
                     </div>
-                    <div className="scrollx">
+                    <div className="scrollx snap">
                       {g.tools.map((x) => <ToolCard key={x.name} x={x} onFind={search} />)}
                     </div>
                   </section>
@@ -581,6 +673,13 @@ export default function App() {
                   <button onClick={() => step(1)} className="hov" style={S('height: 40px; padding: 0 14px; border-radius: 20px; border: 0; background: #1E1F23; color: #F3F3F1; font-size: 14px')}>Next project</button>
                 </div>
                 {playNote && <p style={S('margin: 10px 0 0; font-size: 13px; color: #A9AAAF')}>{playNote}</p>}
+                {(cp.problem || cp.solution) && (
+                  <div style={S('display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 20px; max-width: 1000px')}>
+                    <div style={S('background: #1A1B1F; border-radius: 10px; padding: 14px')}><div className="kicker">The problem</div><p style={S('margin: 6px 0 0; font-size: 14px; line-height: 1.5')}>{cp.problem}</p></div>
+                    <div style={S('background: #1A1B1F; border-radius: 10px; padding: 14px')}><div className="kicker" style={S('color: #3FD0B0')}>What I built</div><p style={S('margin: 6px 0 0; font-size: 14px; line-height: 1.5')}>{cp.solution}</p></div>
+                    {cp.result && <div style={S('background: #1A1B1F; border-radius: 10px; padding: 14px')}><div className="kicker">Result</div><p style={S('margin: 6px 0 0; font-size: 14px; line-height: 1.5')}>{cp.result}</p></div>}
+                  </div>
+                )}
 
                 {cp.pub ? (
                   <div style={S('margin-top: 18px')}>
@@ -598,28 +697,25 @@ export default function App() {
                     )}
                     {(shots.length ? shots[si].src : cp.img) && (
                       <>
-                        <img src={shots.length ? shots[si].src : cp.img} alt={shots.length ? shots[si].alt : cp.imgAlt} style={S('width: 100%; max-width: 1000px; border-radius: 10px; display: block; background: #0B0F1C')} />
+                        <button onClick={() => openZoom(shots.length ? shots[si].src : cp.img, shots.length ? shots[si].alt : cp.imgAlt, 'Enlarged screenshot')} aria-label="Enlarge this screenshot" title="See it larger" style={S('display: block; width: 100%; max-width: 1000px; padding: 0; border: 0; border-radius: 10px; background: transparent; cursor: zoom-in')}>
+                          <img ref={mainShot} src={shots.length ? shots[si].src : cp.img} alt={shots.length ? shots[si].alt : cp.imgAlt} style={S('width: 100%; border-radius: 10px; display: block; background: #0B0F1C')} />
+                        </button>
                         <p style={S('font-size: 13px; color: #A9AAAF; margin: 6px 0 0')}>{shots.length ? (si + 1) + ' of ' + shots.length + ': ' + shots[si].alt : cp.imgCaption}</p>
                         {shots.length > 1 && (
                           <div style={S('display: flex; align-items: center; gap: 8px; margin-top: 10px; max-width: 1000px')}>
-                            <button onClick={() => setShot((si - 1 + shots.length) % shots.length)} className="hov" aria-label="Previous screenshot" style={S('flex: 0 0 44px; height: 44px; border-radius: 22px; border: 0; background: #1E1F23; color: #F3F3F1; font-size: 18px')}>‹</button>
+                            <button onClick={() => pickShot((si - 1 + shots.length) % shots.length, { dir: -1 })} className="hov" aria-label="Previous screenshot" style={S('flex: 0 0 44px; height: 44px; border-radius: 22px; border: 0; background: #1E1F23; color: #F3F3F1; font-size: 18px')}>‹</button>
                             <div style={S('display: flex; gap: 8px; overflow-x: auto; flex: 1 1 auto; padding-bottom: 4px')}>
                               {shots.map((x, k) => (
-                                <button key={x.label} onClick={() => setShot(k)} aria-label={x.label} title={x.label} style={S('flex: 0 0 120px; padding: 0; border-radius: 8px; overflow: hidden; background: #0B0F1C; border: 2px solid ' + (k === si ? '#3FD0B0' : 'transparent'))}>
+                                <button key={x.label} onClick={(e) => pickShot(k, { rect: e.currentTarget.getBoundingClientRect() })} aria-label={x.label} title={x.label} style={S('flex: 0 0 120px; padding: 0; border-radius: 8px; overflow: hidden; background: #0B0F1C; border: 2px solid ' + (k === si ? '#3FD0B0' : 'transparent'))}>
                                   <img src={x.src} alt="" loading="lazy" style={S('width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: top left; display: block')} />
                                 </button>
                               ))}
                             </div>
-                            <button onClick={() => setShot((si + 1) % shots.length)} className="hov" aria-label="Next screenshot" style={S('flex: 0 0 44px; height: 44px; border-radius: 22px; border: 0; background: #1E1F23; color: #F3F3F1; font-size: 18px')}>›</button>
+                            <button onClick={() => pickShot((si + 1) % shots.length, { dir: 1 })} className="hov" aria-label="Next screenshot" style={S('flex: 0 0 44px; height: 44px; border-radius: 22px; border: 0; background: #1E1F23; color: #F3F3F1; font-size: 18px')}>›</button>
                           </div>
                         )}
                       </>
                     )}
-                    <div style={S('display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 16px; max-width: 1000px')}>
-                      <div style={S('background: #1A1B1F; border-radius: 10px; padding: 14px')}><div className="kicker">The problem</div><p style={S('margin: 6px 0 0; font-size: 14px; line-height: 1.5')}>{cp.problem}</p></div>
-                      <div style={S('background: #1A1B1F; border-radius: 10px; padding: 14px')}><div className="kicker" style={S('color: #3FD0B0')}>What I built</div><p style={S('margin: 6px 0 0; font-size: 14px; line-height: 1.5')}>{cp.solution}</p></div>
-                      {cp.result && <div style={S('background: #1A1B1F; border-radius: 10px; padding: 14px')}><div className="kicker">Result</div><p style={S('margin: 6px 0 0; font-size: 14px; line-height: 1.5')}>{cp.result}</p></div>}
-                    </div>
                   </div>
                 ) : (
                   <div style={S('margin-top: 18px; max-width: 720px; background: #1A1B1F; border-radius: 10px; padding: 16px; display: flex; gap: 14px; align-items: flex-start')}>
@@ -631,19 +727,18 @@ export default function App() {
                   </div>
                 )}
                 <h2 style={S('font-size: 16px; margin: 24px 0 10px')}>Built with</h2>
-                <div style={S('display: flex; flex-wrap: wrap; gap: 8px')}>
-                  {cp.stack.map((x) => (
-                    <button key={x} onClick={() => search(x)} className="hov" style={S('min-height: 36px; padding: 0 14px; border-radius: 18px; border: 0; background: #1E1F23; color: #F3F3F1; font-size: 13px')}>{x}</button>
-                  ))}
+                <div className="scrollx snap">
+                  {cp.stack.map((x) => <ToolCard key={x} x={stackTool(x)} onFind={search} />)}
                 </div>
               </div>
             </div>
           )}
+          </div>
         </main>
 
         {/* RIGHT: the chatbot comes in phase 2 */}
         {chatOpen && (
-          <aside className="side-right" aria-label="Ask my AI, coming soon" style={S('background: #121316; border-radius: 8px; padding: 16px; overflow-y: auto; min-height: 0; flex-direction: column; display: flex')}>
+          <aside ref={chatRef} className="side-right" aria-label="Ask my AI, coming soon" style={S('background: #121316; border-radius: 8px; padding: 16px; overflow-y: auto; min-height: 0; flex-direction: column; display: flex')}>
             <div style={S('display: flex; align-items: center; justify-content: space-between; gap: 8px')}>
               <div style={S('font-weight: 700; font-size: 16px')}>Ask my AI</div>
               <span style={S('font-size: 12px; font-weight: 700; color: #08090B; background: #F2A541; border-radius: 10px; padding: 3px 8px')}>Coming soon</span>
@@ -699,16 +794,16 @@ export default function App() {
           <a href={resumeHref || '#/'} onClick={onResume} download={resumeHref ? '' : undefined} aria-label="Download resume" className="hov hide-sm" style={S('width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center')}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C9CACE" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v8M8.5 11.5L12 15l3.5-3.5" /></svg>
           </a>
-          <button onClick={() => setChatOpen(!chatOpen)} aria-label={chatOpen ? 'Hide Ask my AI' : 'Show Ask my AI'} className="hide-md" style={S('width: 44px; height: 44px; border-radius: 22px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center')}>
+          <button onClick={toggleChat} aria-label={chatOpen ? 'Hide Ask my AI' : 'Show Ask my AI'} className="hide-md" style={S('width: 44px; height: 44px; border-radius: 22px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center')}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={chatOpen ? '#3FD0B0' : '#C9CACE'} strokeWidth="2" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" /></svg>
           </button>
         </div>
       </footer>
 
-      {photoOpen && (
-        <div role="dialog" aria-modal="true" aria-label="Photo of Bernard on a mountain trail" onClick={() => setPhotoOpen(false)} style={S('position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(0,0,0,0.86); cursor: zoom-out')}>
-          <img src={trailFull} alt="Bernard smiling on a mountain trail" onClick={(e) => e.stopPropagation()} style={S('max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; box-shadow: 0 8px 48px rgba(0,0,0,0.6); cursor: default')} />
-          <button onClick={() => setPhotoOpen(false)} aria-label="Close photo" autoFocus style={S('position: absolute; top: 16px; right: 16px; width: 44px; height: 44px; border: 0; border-radius: 22px; background: #1F2023; color: #F3F3F1; font-size: 22px; line-height: 1')}>×</button>
+      {zoom && (
+        <div ref={zoomBack} role="dialog" aria-modal="true" aria-label={zoom.label} onClick={closeZoom} className="zoom-back" style={S('position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(0,0,0,0.86); cursor: zoom-out')}>
+          <img ref={zoomImg} src={zoom.src} alt={zoom.alt} onLoad={zoomEnter} onClick={(e) => e.stopPropagation()} style={S('max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; box-shadow: 0 8px 48px rgba(0,0,0,0.6); cursor: default')} />
+          <button onClick={(e) => { e.stopPropagation(); closeZoom() }} aria-label="Close" autoFocus style={S('position: absolute; top: 16px; right: 16px; width: 44px; height: 44px; border: 0; border-radius: 22px; background: #1F2023; color: #F3F3F1; font-size: 22px; line-height: 1')}>×</button>
         </div>
       )}
     </div>

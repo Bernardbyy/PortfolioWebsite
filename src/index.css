@@ -58,6 +58,30 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .glow:hover .disc, .glow:focus-visible .disc { box-shadow: 0 8px 24px rgba(0,0,0,0.5), 0 0 0 1px rgba(30, 215, 96, 0.35), 0 0 22px rgba(30, 215, 96, 0.22); }
 .scrollx { display: flex; overflow-x: auto; padding-bottom: 8px; margin: 4px -12px 0; scroll-snap-type: x proximity; }
 .scrollx > * { scroll-snap-align: start; }
+/* Toolkit and "Built with" rows snap to each tool. */
+.scrollx.snap { scroll-snap-type: x mandatory; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; }
+.scrollx.snap > * { scroll-snap-align: start; scroll-snap-stop: normal; }
+.disc-ini { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 34px; color: #F3F3F1; }
+/* Scroll areas don't hand their overscroll to the page; where the site draws its own bounce, the browser's is off. */
+main, .scrollx { overscroll-behavior: contain; }
+.rb-on main, .rb-on .scrollx { overscroll-behavior: none; }
+.band-y { will-change: auto; }
+/* An enlarged picture's backdrop fades in. */
+.zoom-back { animation: zoom-back 0.24s ease-out; }
+@keyframes zoom-back { from { background-color: rgba(0, 0, 0, 0); } }
+/* Page changes in the main panel: the new page grows out of what was clicked; Back shrinks it into the thing that opened it. */
+main.page { view-transition-name: page; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+::view-transition-group(page) { animation-duration: 0.36s; }
+::view-transition-old(page), ::view-transition-new(page) { mix-blend-mode: normal; }
+.vt-fwd::view-transition-new(page) { transform-origin: var(--vt-x, 50%) var(--vt-y, 30%); animation: vt-grow 0.36s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.vt-fwd::view-transition-old(page) { animation: vt-out 0.22s ease-out both; }
+.vt-back::view-transition-old(page) { z-index: 1; transform-origin: var(--vt-x, 50%) var(--vt-y, 30%); animation: vt-shrink 0.3s cubic-bezier(0.4, 0, 0.8, 0.3) both; }
+.vt-back::view-transition-new(page) { animation: vt-in 0.3s ease-out both; }
+@keyframes vt-grow { from { transform: scale(0.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes vt-out { to { transform: scale(0.98); opacity: 0; } }
+@keyframes vt-shrink { to { transform: scale(0.35); opacity: 0; } }
+@keyframes vt-in { from { transform: scale(0.985); opacity: 0; } }
 /* Round logo for the toolkit rows, like the app's artist circles. */
 .disc { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 1 / 1; border-radius: 50%; background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 60%), var(--bg, #2A2B30); box-shadow: 0 8px 24px rgba(0,0,0,0.5); overflow: hidden; }
 .disc img { width: 46%; height: 46%; object-fit: contain; display: block; transition: transform 0.2s ease; }
@@ -81,4 +105,4 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   .hero { min-height: 260px; }
   .big { font-size: 40px; }
 }
-@media (prefers-reduced-motion: reduce) { .flash::after { animation: none; opacity: 0; } .card, .disc img, .glow::before, .playbtn, .disc { transition: none; } .card:hover .disc img { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .zoom-back { animation: none; } .scrollx.snap { scroll-behavior: auto; } ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } .flash::after { animation: none; opacity: 0; } .card, .disc img, .glow::before, .playbtn, .disc { transition: none; } .card:hover .disc img { transform: none; } }
