@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import headshot from './assets/site/headshot.jpg'
 import banner from './assets/site/banner-kinabalu-peak.jpg'
 import {
-  CATS, PROJECTS, FEATURED, NUMBERS, TOOLKIT, EXPERIENCE, EDUCATION,
+  CATS, PROJECTS, FEATURED, TOOLKIT, EXPERIENCE, EDUCATION,
   EMAIL, GITHUB, LINKEDIN, RESUME_FILE,
 } from './data/content.js'
 
@@ -325,21 +325,6 @@ export default function App() {
                   </div>
                   <div className="scrollx">
                     {FEATURED.map(byId).map((p) => <ProjectCard key={p.id} p={p} onOpen={() => open(p.id)} />)}
-                  </div>
-                </section>
-
-                <section aria-label="By the numbers">
-                  <h2 style={S(H2)}>By the numbers</h2>
-                  <div className="scrollx">
-                    {NUMBERS.map((m) => (
-                      <button key={m.value} onClick={() => open(m.id)} className="card" style={S(CARD)}>
-                        <span style={S('display: flex; flex-direction: column; justify-content: flex-end; aspect-ratio: 1 / 1; border-radius: 8px; background: #1A2A27; padding: 14px; box-sizing: border-box')}>
-                          <span style={S("font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 30px; line-height: 1.05; color: #3FD0B0")}>{m.value}</span>
-                          <span style={S('font-size: 13px; margin-top: 8px; line-height: 1.4; color: #E6E6E3')}>{m.label}</span>
-                        </span>
-                        <span className="one" style={S('display: block; font-size: 16px; font-weight: 500; margin-top: 8px')}>{byId(m.id).title}</span>
-                      </button>
-                    ))}
                   </div>
                 </section>
 
