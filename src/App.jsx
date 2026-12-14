@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import headshot from './assets/site/headshot.jpg'
 import banner from './assets/site/banner-kinabalu-peak.jpg'
 import {
-  CATS, PROJECTS, FEATURED, NUMBERS, SKILLS, EXPERIENCE, EDUCATION,
+  CATS, PROJECTS, FEATURED, NUMBERS, TOOLKIT, EXPERIENCE, EDUCATION,
   EMAIL, GITHUB, LINKEDIN, RESUME_FILE,
 } from './data/content.js'
 
@@ -36,12 +36,14 @@ function parseHash(hash) {
   const parts = (hash || '').replace(/^#\/?/, '').split('/').map((x) => { try { return decodeURIComponent(x) } catch { return x } })
   if (parts[0] === 'p' && byId(parts[1])) return { view: 'detail', cur: parts[1], cat: '', q: '' }
   if (parts[0] === 'all') return { view: 'all', cat: CATS[parts[1]] ? parts[1] : '', q: '' }
+  if (parts[0] === 'tools' && TOOLKIT.some((g) => g.key === parts[1])) return { view: 'tools', cat: parts[1], q: '' }
   if (parts[0] === 'search') return { view: 'all', cat: '', q: parts.slice(1).join('/') }
   return { view: 'home', cat: '', q: '' }
 }
 function toHash(n) {
   if (n.view === 'detail') return '#/p/' + n.cur
   if (n.view === 'all' && n.q) return '#/search/' + encodeURIComponent(n.q)
+  if (n.view === 'tools') return '#/tools/' + n.cat
   if (n.view === 'all') return '#/all' + (n.cat ? '/' + n.cat : '')
   return '#/'
 }
@@ -81,6 +83,22 @@ function ProjectCard({ p, grid, onOpen }) {
       <span className="clamp2" style={S('display: block; font-size: 14px; color: #A9AAAF; margin-top: 4px; line-height: 1.4')}>{(p.pub ? 'Public · ' : 'Private · ') + CATS[p.cat].name}</span>
     </button>
   )
+}
+
+// A tool in the toolkit rows: a round logo, its name, and a small grey label.
+function ToolCard({ x, grid, onFind }) {
+  const uses = x.find ? PROJECTS.filter((p) => p.stack.join(' ').toLowerCase().includes(x.find.toLowerCase())).length : 0
+  const inner = (
+    <>
+      <span className="disc"><img src={x.icon} alt="" loading="lazy" /></span>
+      <span className="one" style={S('display: block; font-size: 16px; font-weight: 500; margin-top: 8px')}>{x.name}</span>
+      <span className="one" style={S('display: block; font-size: 14px; color: #A9AAAF; margin-top: 4px')}>{x.kind}</span>
+    </>
+  )
+  const style = S(grid ? 'padding: 12px; border: 0; border-radius: 8px; background: transparent; color: #F3F3F1; text-align: left; min-width: 0' : CARD)
+  return uses
+    ? <button onClick={() => onFind(x.find)} className="card" style={style} title={'See the ' + (uses === 1 ? 'project' : uses + ' projects') + ' that use ' + x.name}>{inner}</button>
+    : <div className="card" style={style}>{inner}</div>
 }
 
 function PlayIcon({ playing, size }) {
@@ -329,24 +347,17 @@ export default function App() {
                   </div>
                 </section>
 
-                <section aria-label="Toolkit">
-                  <div style={S('display: flex; align-items: baseline; justify-content: space-between; gap: 12px')}>
-                    <h2 style={S(H2)}>Toolkit</h2>
-                    <span style={S('color: #A9AAAF; font-size: 14px')} className="hide-sm">Tap a tool to see where I used it</span>
-                  </div>
-                  <div className="scrollx">
-                    {SKILLS.map((n, i) => {
-                      const count = PROJECTS.filter((p) => p.stack.join(' ').toLowerCase().includes(n.toLowerCase())).length
-                      return (
-                        <button key={n} onClick={() => search(n)} className="card" style={S(CARD)}>
-                          <span style={S("display: flex; align-items: center; justify-content: center; aspect-ratio: 1 / 1; border-radius: 50%; color: #FFFFFF; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px; text-align: center; padding: 10px; box-sizing: border-box; background: " + ['#2E6F8E', '#6B4FA0', '#A0522D', '#2F7D5B', '#8E3B5A', '#5A6B2E'][i % 6])}>{n === 'Microsoft Presidio' ? 'Presidio' : n}</span>
-                          <span className="one" style={S('display: block; font-size: 16px; font-weight: 500; margin-top: 8px')}>{n}</span>
-                          <span style={S('display: block; font-size: 14px; color: #A9AAAF; margin-top: 4px')}>{count === 1 ? 'Used in 1 project' : 'Used in ' + count + ' projects'}</span>
-                        </button>
-                      )
-                    })}
-                  </div>
-                </section>
+                {TOOLKIT.map((g) => (
+                  <section key={g.key} aria-label={g.title}>
+                    <div style={S('display: flex; align-items: baseline; justify-content: space-between; gap: 12px')}>
+                      <h2 style={S(H2)}>{g.title}</h2>
+                      <button onClick={() => go({ view: 'tools', cat: g.key, q: '' })} style={S('border: 0; background: transparent; color: #A9AAAF; font-size: 14px; font-weight: 700; min-height: 32px; white-space: nowrap')}>Show all</button>
+                    </div>
+                    <div className="scrollx">
+                      {g.tools.map((x) => <ToolCard key={x.name} x={x} onFind={search} />)}
+                    </div>
+                  </section>
+                ))}
 
                 <section aria-label="Experience">
                   <div style={S('display: flex; align-items: baseline; justify-content: space-between; gap: 12px')}>
@@ -395,6 +406,22 @@ export default function App() {
               {hits.length === 0 && <p style={S('color: #A9AAAF; font-size: 15px')}>Nothing matches that yet. Try agents, privacy, vision or a tool like Whisper.</p>}
             </div>
           )}
+
+          {nav.view === 'tools' && (() => {
+            const g = TOOLKIT.find((x) => x.key === nav.cat) || TOOLKIT[0]
+            return (
+              <div className="pad">
+                <div style={S('display: flex; flex-wrap: wrap; gap: 8px')}>
+                  {TOOLKIT.map((x) => <Chip key={x.key} sel={x.key === g.key} onClick={() => go({ view: 'tools', cat: x.key, q: '' }, true)}>{x.title}</Chip>)}
+                </div>
+                <h1 style={S("font-family: 'Space Grotesk', sans-serif; font-size: 32px; margin: 32px 0 4px")}>{g.title}</h1>
+                <p style={S('margin: 0; color: #A9AAAF; font-size: 14px')}>{g.tools.length} tools. Tap one to see the projects that use it.</p>
+                <div style={S('display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); margin: 16px -12px 0')}>
+                  {g.tools.map((x) => <ToolCard key={x.name} x={x} grid onFind={search} />)}
+                </div>
+              </div>
+            )
+          })()}
 
           {isDetail && (
             <div>

@@ -83,7 +83,6 @@ export const NUMBERS = [
   { value: '0.10–0.44 s', label: 'guardrail decisions, against 1.0 to 1.4 s for small LLMs', id: 'jev' },
 ]
 
-export const SKILLS = ['LangGraph', 'OpenAI', 'Claude', 'RAG', 'Whisper', 'Ollama', 'FastAPI', 'Python', 'Next.js', 'Azure', 'Microsoft Presidio', 'YOLOv11', 'PyTorch', 'OpenCV', 'Docker', 'Cloudflare']
 
 export const EXPERIENCE = [
   { org: 'E-Genting Sdn. Bhd.', ini: 'EG', role: 'Junior AI Engineer', when: 'Feb 2026 – now', what: 'Built 2 production AI reporting agents (LangGraph, FastAPI) that answer executives’ business questions in chat, with tables and charts.' },
@@ -96,4 +95,65 @@ export const EXPERIENCE = [
 export const EDUCATION = [
   { short: 'BSc', title: 'Bachelor in Data Science (Honours), with Distinction', sub: 'TAR UMT · 2025' },
   { short: 'Dip', title: 'Diploma in Mechatronics Engineering', sub: 'Penang Skills Development Centre · 2021' },
+]
+
+// Toolkit rows on the home page, in order. Each tool: name, logo file in src/assets/site/tools,
+// a short grey label, and (optional) the word to search projects with.
+const toolIcons = import.meta.glob('../assets/site/tools/*.svg', { eager: true, import: 'default' })
+const icon = (f) => toolIcons['../assets/site/tools/' + f + '.svg']
+const t = (name, file, kind, find) => ({ name, icon: icon(file), kind, find: find === undefined ? name : find })
+
+export const TOOLKIT = [
+  {
+    key: 'genai', title: 'Generative AI & Agents',
+    tools: [
+      t('LangGraph', 'langgraph', 'Agent framework'),
+      t('LangSmith', 'langsmith', 'Tracing and evals'),
+      t('Langfuse', 'langfuse', 'Tracing and evals', ''),
+      t('CrewAI', 'crewai', 'Agent framework', ''),
+      t('n8n', 'n8n', 'Workflow automation', ''),
+      t('RAG', 'rag', 'Technique'),
+      t('OpenAI', 'openai', 'LLM provider'),
+      t('Claude', 'claude', 'LLM provider'),
+      t('Gemini', 'gemini', 'LLM provider'),
+      t('Ollama', 'ollama', 'Local LLMs'),
+      t('OpenRouter', 'openrouter', 'LLM gateway'),
+      t('TypeSafe', 'typesafe', 'Guardrail models'),
+    ],
+  },
+  {
+    key: 'dl', title: 'Deep Learning & Computer Vision',
+    tools: [
+      t('PyTorch', 'pytorch', 'Deep learning'),
+      t('Hugging Face', 'huggingface', 'Models', ''),
+      t('YOLOv11', 'ultralytics', 'Object detection'),
+      t('OpenCV', 'opencv', 'Computer vision'),
+      t('Scikit-learn', 'scikitlearn', 'Machine learning', ''),
+      t('Whisper', 'whisper', 'Speech to text'),
+    ],
+  },
+  {
+    key: 'backend', title: 'Backend & Deployment',
+    tools: [
+      t('Python', 'python', 'Language'),
+      t('FastAPI', 'fastapi', 'API framework'),
+      t('Docker', 'docker', 'Containers'),
+      t('Azure', 'azure', 'Cloud'),
+      t('Google Cloud', 'googlecloud', 'Cloud', ''),
+      t('Cloudflare', 'cloudflare', 'Cloud'),
+      t('Git', 'git', 'Version control', ''),
+      t('Next.js', 'nextjs', 'Web framework'),
+      t('React', 'react', 'Web library'),
+      t('JavaScript', 'javascript', 'Language'),
+    ],
+  },
+  {
+    key: 'data', title: 'Data & Others',
+    tools: [
+      t('Pandas', 'pandas', 'Data analysis', ''),
+      t('MySQL', 'mysql', 'Database', ''),
+      t('Kafka', 'kafka', 'Data streaming', ''),
+      t('Microsoft Presidio', 'presidio', 'PII masking', 'Presidio'),
+    ],
+  },
 ]
