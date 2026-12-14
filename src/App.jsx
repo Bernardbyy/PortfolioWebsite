@@ -39,6 +39,7 @@ const ICON = {
   clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',
   github: 'M9 19c-4 1.5-4-2-6-2.5M15 21v-3.5a3 3 0 0 0-.8-2.3c2.7-.3 5.5-1.3 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6 0C6.5 2.5 5.5 2.8 5.5 2.8a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.2c0 4.6 2.8 5.6 5.5 6a3 3 0 0 0-.8 2.3V21',
   linkedin: 'M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7',
+  whatsapp: 'M3.5 20.5l1.3-4a8.5 8.5 0 1 1 3.2 3zM9 8.2c-.4 3.2 3.4 7 6.6 6.6l.9-1.6-2.1-1-1 .9c-1.2-.5-2.3-1.6-2.8-2.8l.9-1-1-2.1z',
   mail: 'M3 6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM3 7l9 6 9-6',
   resume: 'M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM14 3v4h4M8 12h8M8 16h8M8 8h3',
 }
@@ -360,6 +361,9 @@ export default function App() {
         <a href={LINKEDIN} target="_blank" rel="noreferrer" aria-label="LinkedIn" className="hov hide-sm" style={S('display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 22px; flex: 0 0 auto')}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F3F3F1" strokeWidth="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" /><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7" /></svg>
         </a>
+        <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="hov hide-sm" style={S('display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 22px; flex: 0 0 auto')}>
+          <Icon d={ICON.whatsapp} size={22} color="#F3F3F1" />
+        </a>
         <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className="hide-sm" style={S('display: inline-flex; align-items: center; height: 40px; padding: 0 18px; border-radius: 20px; background: #F3F3F1; color: #08090B; font-weight: 700; font-size: 14px; text-decoration: none; flex: 0 0 auto')}>Say hello</a>
       </header>
 
@@ -427,6 +431,7 @@ export default function App() {
           <div style={S('padding: 0 0 4px')}>
             <a href={GITHUB} target="_blank" rel="noreferrer" className="row" style={S(SIDELINK)}><Icon d={ICON.github} size={20} />GitHub</a>
             <a href={LINKEDIN} target="_blank" rel="noreferrer" className="row" style={S(SIDELINK)}><Icon d={ICON.linkedin} size={20} />LinkedIn</a>
+            <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className="row" style={S(SIDELINK)}><Icon d={ICON.whatsapp} size={20} />WhatsApp</a>
             <a href={'mailto:' + EMAIL} className="row" style={S(SIDELINK)}><Icon d={ICON.mail} size={20} />Email me</a>
             <a href={resumeHref || '#/'} onClick={(e) => { onResume(e); if (!resumeHref) jump('experience') }} download={resumeHref ? '' : undefined} className="row" style={S(SIDELINK)}><Icon d={ICON.resume} size={20} />View resume</a>
           </div>
