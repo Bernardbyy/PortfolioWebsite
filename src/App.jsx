@@ -126,8 +126,8 @@ function ToolCard({ x, grid, onFind }) {
   )
   const style = S(grid ? GRIDCARD : CARD)
   return uses
-    ? <button onClick={() => onFind(x.find)} className="card" style={style} title={'See the ' + (uses === 1 ? 'project' : uses + ' projects') + ' that use ' + x.name}>{inner}</button>
-    : <div className="card" style={style}>{inner}</div>
+    ? <button onClick={() => onFind(x.find)} className="card glow" style={style} title={'See the ' + (uses === 1 ? 'project' : uses + ' projects') + ' that use ' + x.name}>{inner}</button>
+    : <div className="card glow" style={style}>{inner}</div>
 }
 
 function PlayIcon({ playing, size }) {
@@ -464,8 +464,9 @@ export default function App() {
                   </div>
                 </section>
 
+                <div id="sec-toolkit" style={S('display: flex; flex-direction: column; gap: 40px')}>
                 {TOOLKIT.map((g) => (
-                  <section key={g.key} id={g.key === TOOLKIT[0].key ? 'sec-toolkit' : undefined} aria-label={g.title}>
+                  <section key={g.key} aria-label={g.title}>
                     <div style={S('display: flex; align-items: baseline; justify-content: space-between; gap: 12px')}>
                       <h2 style={S(H2)}>{g.title}</h2>
                       <button onClick={() => go({ view: 'tools', cat: g.key, q: '' })} style={S('border: 0; background: transparent; color: #A9AAAF; font-size: 14px; font-weight: 700; min-height: 32px; white-space: nowrap')}>Show all</button>
@@ -475,6 +476,7 @@ export default function App() {
                     </div>
                   </section>
                 ))}
+                </div>
 
                 <section id="sec-experience" aria-label="Experience">
                   <div style={S('display: flex; align-items: baseline; justify-content: space-between; gap: 12px')}>
