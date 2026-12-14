@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import headshot from './assets/site/headshot.jpg'
-import banner from './assets/site/banner-kinabalu-peak.jpg'
+import banner from './assets/site/banner-kinabalu-tall.jpg'
 import trailFull from './assets/site/trail-full.jpg'
 import {
   CATS, PROJECTS, FEATURED, TOOLKIT, EXPERIENCE, EDUCATION,
@@ -442,8 +442,8 @@ export default function App() {
           {nav.view === 'home' && (
             <div className="pad">
               {catChips}
-              <div id="sec-home" style={S('position: relative; margin-top: 24px; min-height: 200px; border-radius: 8px; overflow: hidden; display: flex; align-items: flex-end; background: #1A2A27')}>
-                <img src={banner} alt="" style={S('position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 40%')} />
+              <div id="sec-home" className="hero" style={S('position: relative; margin-top: 24px; border-radius: 8px; overflow: hidden; display: flex; align-items: flex-end; background: #1A2A27')}>
+                <img src={banner} alt="" style={S('position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 52%')} />
                 <div aria-hidden="true" style={S('position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8,9,11,0.88) 0%, rgba(8,9,11,0.55) 45%, rgba(8,9,11,0) 75%)')} />
                 <div style={S('position: relative; display: flex; align-items: center; gap: 20px; padding: 24px; flex-wrap: wrap')}>
                   <button onClick={() => setPhotoOpen(true)} aria-label="Open the full photo of Bernard on a mountain trail" title="See the full photo" style={S('flex: 0 0 auto; width: 96px; height: 96px; padding: 0; border: 0; border-radius: 48px; overflow: hidden; background: transparent; box-shadow: 0 4px 24px rgba(0,0,0,0.5); cursor: zoom-in')}>
@@ -453,7 +453,6 @@ export default function App() {
                     <div style={S('font-size: 14px; font-weight: 700; color: #F3F3F1')}>Profile</div>
                     <h1 style={S("font-family: 'Space Grotesk', sans-serif; font-size: 44px; line-height: 1; margin: 6px 0 10px")}>Bernard Boon</h1>
                     <p style={S('margin: 0; font-size: 15px; color: #E4E5E8; line-height: 1.5')}>AI Engineer in Malaysia. I build AI agents that fit into real business workflows, <span style={S('color: #3FD0B0')}>privately and safely</span>.</p>
-                    <p style={S('margin: 6px 0 0; font-size: 13px; color: #C9CACE')}>Banner: the peak of Mount Kinabalu, Sabah</p>
                   </div>
                 </div>
               </div>

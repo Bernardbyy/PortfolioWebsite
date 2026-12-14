@@ -31,6 +31,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .player { display: grid; grid-template-columns: minmax(0, 30%) minmax(0, 40%) minmax(0, 30%); align-items: center; padding: 0 8px; }
 .pad { padding: 16px 40px 40px; }
 .band { padding: 64px 40px 24px; }
+.hero { min-height: 340px; }
 .big { font-size: 64px; }
 .kicker { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #A9AAAF; }
 
@@ -77,6 +78,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   .player { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
   .pad { padding: 16px 16px 32px; }
   .band { padding: 32px 16px 20px; }
+  .hero { min-height: 260px; }
   .big { font-size: 40px; }
 }
 @media (prefers-reduced-motion: reduce) { .flash::after { animation: none; opacity: 0; } .card, .disc img, .glow::before, .playbtn, .disc { transition: none; } .card:hover .disc img { transform: none; } }
