@@ -351,10 +351,13 @@ export default function App() {
                   <div className="scrollx">
                     {EXPERIENCE.map((x) => (
                       <div key={x.org} style={S('flex: 0 0 196px; width: 196px; padding: 12px; box-sizing: border-box')}>
-                        <div style={S('display: flex; flex-direction: column; justify-content: space-between; width: 172px; height: 172px; overflow: hidden; border-radius: 8px; padding: 14px; box-sizing: border-box; background: #1A2A27; color: #FFFFFF; font-size: 15px; font-weight: 700; line-height: 1.3')}>
-                          <span style={S("font-family: 'Space Grotesk', sans-serif; font-size: 36px; line-height: 1; color: #3FD0B0")}>{x.ini}</span><span className="clamp2">{x.org}</span>
-                        </div>
-                        <div className="one" title={x.role} style={S('font-size: 16px; font-weight: 500; margin-top: 8px; height: 22px')}>{x.role}</div>
+                        {x.logo
+                          ? <div style={S('display: flex; align-items: center; justify-content: center; width: 172px; height: 172px; overflow: hidden; border-radius: 8px; box-sizing: border-box; background: ' + x.bg)}>
+                              <img src={x.logo} alt={x.org + ' logo'} loading="lazy" style={S('width: ' + x.size + '; height: ' + x.size + '; object-fit: contain; display: block')} />
+                            </div>
+                          : <div style={S("display: flex; align-items: center; justify-content: center; width: 172px; height: 172px; overflow: hidden; border-radius: 8px; box-sizing: border-box; background: #1A2A27; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 44px; color: #3FD0B0")}>{x.ini}</div>}
+                        <div className="one" title={x.org} style={S('font-size: 16px; font-weight: 500; margin-top: 8px; height: 22px')}>{x.org}</div>
+                        <div className="one" title={x.role} style={S('font-size: 14px; color: #E6E6E3; margin-top: 4px; height: 20px')}>{x.role}</div>
                         <div className="one" style={S('font-size: 14px; color: #A9AAAF; margin-top: 4px; height: 20px')}>{x.when}</div>
                         <div className="clamp4" title={x.what} style={S('font-size: 13px; color: #A9AAAF; margin-top: 6px; line-height: 1.4; height: 5.6em')}>{x.what}</div>
                       </div>

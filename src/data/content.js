@@ -12,6 +12,10 @@ import b8 from '../assets/site/boondly/08-ai-assistant.jpg'
 import b9 from '../assets/site/boondly/09-response-sla-settings.jpg'
 import tarumtLogo from '../assets/site/edu/tarumt-crest.png'
 import psdcLogo from '../assets/site/edu/psdc-logo.png'
+import gentingLogo from '../assets/site/work/genting.png'
+import gentechLogo from '../assets/site/work/gentech.png'
+import innov8tifLogo from '../assets/site/work/innov8tif.png'
+import inariLogo from '../assets/site/work/inari-amertron.png'
 
 const base = import.meta.env.BASE_URL
 
@@ -87,11 +91,11 @@ export const NUMBERS = [
 
 
 export const EXPERIENCE = [
-  { org: 'E-Genting Sdn. Bhd.', ini: 'EG', role: 'Junior AI Engineer', when: 'Feb 2026 – now', what: 'Built 2 production AI reporting agents (LangGraph, FastAPI) that answer executives’ business questions in chat, with tables and charts.' },
-  { org: 'GenTech Sdn. Bhd.', ini: 'GT', role: 'AI Engineer', when: 'Sep 2025 – Feb 2026', what: 'Built conversational and multi-agent AI for real estate and business automation: lead qualification, scheduling and sales, with n8n, LangGraph and LangSmith.' },
-  { org: 'Innov8tif Solutions Sdn. Bhd.', ini: 'I8', role: 'AI Engineer Intern', when: 'Nov 2024 – May 2025', what: 'Shipped YOLOv11 document landmark detection, 8.2x faster across 7 document types, plus a screen-spoof detector with XGBoost.' },
+  { org: 'E-Genting Sdn. Bhd.', ini: 'EG', logo: gentingLogo, bg: '#FFFFFF', size: '86%', role: 'Junior AI Engineer', when: 'Feb 2026 – now', what: 'Built 2 production AI reporting agents (LangGraph, FastAPI) that answer executives’ business questions in chat, with tables and charts.' },
+  { org: 'GenTech Sdn. Bhd.', ini: 'GT', logo: gentechLogo, bg: '#14213D', size: '80%', role: 'AI Engineer', when: 'Sep 2025 – Feb 2026', what: 'Built conversational and multi-agent AI for real estate and business automation: lead qualification, scheduling and sales, with n8n, LangGraph and LangSmith.' },
+  { org: 'Innov8tif Solutions Sdn. Bhd.', ini: 'I8', logo: innov8tifLogo, bg: '#FFFFFF', size: '66%', role: 'AI Engineer Intern', when: 'Nov 2024 – May 2025', what: 'Shipped YOLOv11 document landmark detection, 8.2x faster across 7 document types, plus a screen-spoof detector with XGBoost.' },
   { org: 'Robot2U Robotics', ini: 'R2', role: 'LEGO EV3 Robotics Trainer, part time', when: 'Jan 2021 – May 2024', what: 'Taught students the basics of robotics with LEGO Mindstorms EV3, mixing theory with hands-on sessions.' },
-  { org: 'Inari', ini: 'IN', role: 'Test Equipment Technician Intern', when: 'Jul – Dec 2021', what: 'Ran daily calibration checks on automated test equipment and fixed it when checks failed.' },
+  { org: 'Inari', ini: 'IN', logo: inariLogo, bg: '#FFFFFF', size: '70%', role: 'Test Equipment Technician Intern', when: 'Jul – Dec 2021', what: 'Ran daily calibration checks on automated test equipment and fixed it when checks failed.' },
 ]
 
 export const EDUCATION = [
