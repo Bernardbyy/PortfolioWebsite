@@ -27,7 +27,9 @@ const byId = (id) => PROJECTS.find((p) => p.id === id)
 const ids = PROJECTS.map((p) => p.id)
 const coverOf = (p) => (p.shots ? p.shots[0].src : p.img || '')
 const H2 = "font-family: 'Space Grotesk', sans-serif; font-size: 24px; line-height: 32px; margin: 0"
-const CARD = 'flex: 0 0 196px; padding: 12px; border: 0; border-radius: 8px; background: transparent; color: #F3F3F1; text-align: left'
+// One fixed size for every card in a row, so a long name or a missing picture can't change it.
+const CARD = 'flex: 0 0 196px; width: 196px; min-width: 196px; max-width: 196px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-start; align-self: flex-start; padding: 12px; border: 0; border-radius: 8px; background: transparent; color: #F3F3F1; text-align: left'
+const GRIDCARD = 'min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-start; padding: 12px; border: 0; border-radius: 8px; background: transparent; color: #F3F3F1; text-align: left'
 const ICONBTN = 'width: 32px; height: 32px; border-radius: 16px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center'
 const resumeHref = RESUME_FILE ? import.meta.env.BASE_URL + RESUME_FILE : ''
 
@@ -73,14 +75,14 @@ function Cover({ p, size, font }) {
 function ProjectCard({ p, grid, onOpen }) {
   const img = coverOf(p)
   return (
-    <button onClick={onOpen} className="card" style={S(grid ? 'padding: 12px; border: 0; border-radius: 8px; background: transparent; color: #F3F3F1; text-align: left; min-width: 0' : CARD)}>
-      <span style={S('position: relative; display: block; aspect-ratio: 1 / 1; border-radius: 8px; overflow: hidden; background: ' + CATS[p.cat].color)}>
+    <button onClick={onOpen} className="card" style={S(grid ? GRIDCARD : CARD)}>
+      <span style={S('position: relative; display: block; flex: 0 0 auto; width: 100%; aspect-ratio: 1 / 1; border-radius: 8px; overflow: hidden; background: ' + CATS[p.cat].color)}>
         {img && <img src={img} alt="" loading="lazy" style={S('position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top left')} />}
         <span style={S('position: absolute; top: 10px; right: 10px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #FFFFFF; background: #0008; border-radius: 6px; padding: 3px 7px')}>{p.pub ? 'PUBLIC' : 'PRIVATE'}</span>
-        {!img && <span style={S("position: absolute; left: 12px; right: 12px; bottom: 10px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: " + (grid ? 22 : 24) + 'px; line-height: 1.05; color: #FFFFFF')}>{p.title}</span>}
+        {!img && <span className="clamp3" style={S("position: absolute; left: 12px; right: 12px; bottom: 10px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: " + (grid ? 22 : 24) + 'px; line-height: 1.05; color: #FFFFFF')}>{p.title}</span>}
       </span>
       <span className="one" style={S('display: block; font-size: 16px; font-weight: 500; margin-top: 8px')}>{p.title}</span>
-      <span className="clamp2" style={S('display: block; font-size: 14px; color: #A9AAAF; margin-top: 4px; line-height: 1.4')}>{(p.pub ? 'Public · ' : 'Private · ') + CATS[p.cat].name}</span>
+      <span className="clamp2" style={S('display: block; font-size: 14px; color: #A9AAAF; margin-top: 4px; line-height: 1.4; height: 2.8em')}>{(p.pub ? 'Public · ' : 'Private · ') + CATS[p.cat].name}</span>
     </button>
   )
 }
@@ -95,7 +97,7 @@ function ToolCard({ x, grid, onFind }) {
       <span className="one" style={S('display: block; font-size: 14px; color: #A9AAAF; margin-top: 4px')}>{x.kind}</span>
     </>
   )
-  const style = S(grid ? 'padding: 12px; border: 0; border-radius: 8px; background: transparent; color: #F3F3F1; text-align: left; min-width: 0' : CARD)
+  const style = S(grid ? GRIDCARD : CARD)
   return uses
     ? <button onClick={() => onFind(x.find)} className="card" style={style} title={'See the ' + (uses === 1 ? 'project' : uses + ' projects') + ' that use ' + x.name}>{inner}</button>
     : <div className="card" style={style}>{inner}</div>
