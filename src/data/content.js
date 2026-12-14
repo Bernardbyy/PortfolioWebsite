@@ -10,6 +10,8 @@ import b6 from '../assets/site/boondly/06-email-template.jpg'
 import b7 from '../assets/site/boondly/07-email-thread.jpg'
 import b8 from '../assets/site/boondly/08-ai-assistant.jpg'
 import b9 from '../assets/site/boondly/09-response-sla-settings.jpg'
+import tarumtLogo from '../assets/site/edu/tarumt-crest.png'
+import psdcLogo from '../assets/site/edu/psdc-logo.png'
 
 const base = import.meta.env.BASE_URL
 
@@ -93,15 +95,26 @@ export const EXPERIENCE = [
 ]
 
 export const EDUCATION = [
-  { short: 'BSc', title: 'Bachelor in Data Science (Honours), with Distinction', sub: 'TAR UMT · 2025' },
-  { short: 'Dip', title: 'Diploma in Mechatronics Engineering', sub: 'Penang Skills Development Centre · 2021' },
+  { short: 'BSc', title: 'Bachelor in Data Science (Honours), with Distinction', sub: 'TAR UMT Penang · 2025', logo: tarumtLogo, bg: '#FFFFFF', size: '62%' },
+  { short: 'Dip', title: 'Diploma in Mechatronics Engineering', sub: 'Penang Skills Development Centre · 2021', logo: psdcLogo, bg: '#FFFFFF', size: '80%' },
+  { short: 'PT', title: 'Sijil Pelajaran Malaysia (SPM)', sub: 'Phor Tay High School', bg: '#7A2E2E' },
+  { short: 'SC', title: 'Primary education', sub: 'SJK(C) Shih Chung Cawangan', bg: '#2E5A7A' },
 ]
 
 // Toolkit rows on the home page, in order. Each tool: name, logo file in src/assets/site/tools,
 // a short grey label, and (optional) the word to search projects with.
 const toolIcons = import.meta.glob('../assets/site/tools/*.svg', { eager: true, import: 'default' })
 const icon = (f) => toolIcons['../assets/site/tools/' + f + '.svg']
-const t = (name, file, kind, find) => ({ name, icon: icon(file), kind, find: find === undefined ? name : find })
+// Circle colour behind each logo: the brand colour where the logo is white, a pale tint where it is in colour.
+const BG = {
+  langgraph: '#1C3C3C', langsmith: '#2F6F6A', langfuse: '#EAF2FF', crewai: '#FFE4E1', n8n: '#FDE7EE', rag: '#EFE9FF',
+  openai: '#10A37F', claude: '#F5EFE6', gemini: '#E8F0FE', ollama: '#4B5563', openrouter: '#6366F1', typesafe: '#7C3AED',
+  pytorch: '#FDE9E4', huggingface: '#FFF4CC', ultralytics: '#0B1F5C', opencv: '#E8F3FF', scikitlearn: '#FDF0E3', whisper: '#E3F6EF',
+  python: '#E8F1FA', fastapi: '#E0F4F2', docker: '#E3F4FB', azure: '#E5F1FB', googlecloud: '#F1F3F4', cloudflare: '#FEF0E3',
+  git: '#FDE8E3', nextjs: '#EDEDED', react: '#20232A', javascript: '#FFF7CC',
+  pandas: '#150458', mysql: '#00546B', kafka: '#E9E7F2', presidio: '#ECE6F7',
+}
+const t = (name, file, kind, find) => ({ name, icon: icon(file), bg: BG[file] || '#2A2B30', kind, find: find === undefined ? name : find })
 
 export const TOOLKIT = [
   {

@@ -41,7 +41,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .scrollx { display: flex; overflow-x: auto; padding-bottom: 8px; margin: 4px -12px 0; scroll-snap-type: x proximity; }
 .scrollx > * { scroll-snap-align: start; }
 /* Round logo for the toolkit rows, like the app's artist circles. */
-.disc { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 1 / 1; border-radius: 50%; background: radial-gradient(circle at 30% 25%, #34353B 0%, #222327 55%, #18191C 100%); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); overflow: hidden; }
+.disc { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 1 / 1; border-radius: 50%; background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 60%), var(--bg, #2A2B30); box-shadow: 0 8px 24px rgba(0,0,0,0.5); overflow: hidden; }
 .disc img { width: 46%; height: 46%; object-fit: contain; display: block; transition: transform 0.2s ease; }
 .card:hover .disc img { transform: scale(1.06); }
 .one { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

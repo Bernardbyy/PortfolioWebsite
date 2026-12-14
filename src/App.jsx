@@ -90,7 +90,7 @@ function ToolCard({ x, grid, onFind }) {
   const uses = x.find ? PROJECTS.filter((p) => p.stack.join(' ').toLowerCase().includes(x.find.toLowerCase())).length : 0
   const inner = (
     <>
-      <span className="disc"><img src={x.icon} alt="" loading="lazy" /></span>
+      <span className="disc" style={{ '--bg': x.bg }}><img src={x.icon} alt="" loading="lazy" /></span>
       <span className="one" style={S('display: block; font-size: 16px; font-weight: 500; margin-top: 8px')}>{x.name}</span>
       <span className="one" style={S('display: block; font-size: 14px; color: #A9AAAF; margin-top: 4px')}>{x.kind}</span>
     </>
@@ -111,7 +111,6 @@ export default function App() {
   const [nav, setNav] = useState(() => ({ cur: 'meetingai', ...parseHash(window.location.hash), i: 0 }))
   const [maxI, setMaxI] = useState(0)
   const [lib, setLib] = useState('')
-  const [promo, setPromo] = useState(true)
   const [chatOpen, setChatOpen] = useState(true)
   const [resumeNote, setResumeNote] = useState(false)
   const [shot, setShot] = useState(0)
@@ -277,14 +276,11 @@ export default function App() {
               ))}
             </div>
           </div>
-          {promo && (
-            <div style={S('margin: 8px; padding: 16px; border-radius: 8px; background: #1E4D43; position: relative')}>
-              <button onClick={() => setPromo(false)} aria-label="Close" style={S('position: absolute; top: 4px; right: 4px; width: 36px; height: 36px; border: 0; border-radius: 18px; background: transparent; color: #DDF7EF; font-size: 18px')}>×</button>
-              <div style={S('font-weight: 700; font-size: 14px; padding-right: 28px')}>Open to AI engineering roles</div>
+          <div style={S('margin: 8px; padding: 16px; border-radius: 8px; background: #1E4D43')}>
+              <div style={S('font-weight: 700; font-size: 14px')}>Open to AI engineering roles</div>
               <div style={S('font-size: 13px; color: #DDF7EF; margin-top: 4px; line-height: 1.4')}>Agents, guardrails and private AI, based in Malaysia.</div>
               <a href={'mailto:' + EMAIL} style={S('display: inline-flex; align-items: center; height: 34px; padding: 0 14px; margin-top: 10px; border-radius: 17px; background: #F3F3F1; color: #08090B; font-weight: 700; font-size: 13px; text-decoration: none')}>Get in touch</a>
-            </div>
-          )}
+          </div>
           <div style={S('display: flex; align-items: center; justify-content: space-between; min-height: 40px; padding: 0 16px; color: #A9AAAF; font-size: 14px')}><span>{libP.length} projects</span><span>Recents</span></div>
           <div style={S('flex: 1 1 auto; overflow-y: auto; padding: 0 8px 8px')}>
             {libP.map((p) => {
@@ -367,13 +363,13 @@ export default function App() {
                   {resumeNote && !resumeHref && <p style={S('margin: 0; color: #F2C27A; font-size: 13px')}>The resume download is coming soon. For now, <a href={'mailto:' + EMAIL}>email me</a> and I’ll send it over.</p>}
                   <div className="scrollx">
                     {EXPERIENCE.map((x) => (
-                      <div key={x.org} style={S('flex: 0 0 220px; padding: 12px')}>
-                        <div style={S('display: flex; flex-direction: column; justify-content: space-between; aspect-ratio: 1 / 1; border-radius: 8px; padding: 14px; box-sizing: border-box; background: #1A2A27; color: #FFFFFF; font-size: 15px; font-weight: 700')}>
-                          <span style={S("font-family: 'Space Grotesk', sans-serif; font-size: 36px; color: #3FD0B0")}>{x.ini}</span><span>{x.org}</span>
+                      <div key={x.org} style={S('flex: 0 0 196px; width: 196px; padding: 12px; box-sizing: border-box')}>
+                        <div style={S('display: flex; flex-direction: column; justify-content: space-between; width: 172px; height: 172px; overflow: hidden; border-radius: 8px; padding: 14px; box-sizing: border-box; background: #1A2A27; color: #FFFFFF; font-size: 15px; font-weight: 700; line-height: 1.3')}>
+                          <span style={S("font-family: 'Space Grotesk', sans-serif; font-size: 36px; line-height: 1; color: #3FD0B0")}>{x.ini}</span><span className="clamp2">{x.org}</span>
                         </div>
-                        <div className="one" style={S('font-size: 16px; font-weight: 500; margin-top: 8px')}>{x.role}</div>
-                        <div style={S('font-size: 14px; color: #A9AAAF; margin-top: 4px')}>{x.when}</div>
-                        <div className="clamp4" title={x.what} style={S('font-size: 13px; color: #A9AAAF; margin-top: 6px; line-height: 1.4')}>{x.what}</div>
+                        <div className="one" title={x.role} style={S('font-size: 16px; font-weight: 500; margin-top: 8px; height: 22px')}>{x.role}</div>
+                        <div className="one" style={S('font-size: 14px; color: #A9AAAF; margin-top: 4px; height: 20px')}>{x.when}</div>
+                        <div className="clamp4" title={x.what} style={S('font-size: 13px; color: #A9AAAF; margin-top: 6px; line-height: 1.4; height: 5.6em')}>{x.what}</div>
                       </div>
                     ))}
                   </div>
@@ -383,10 +379,14 @@ export default function App() {
                   <h2 style={S(H2)}>Education</h2>
                   <div className="scrollx">
                     {EDUCATION.map((b) => (
-                      <div key={b.short} style={S('flex: 0 0 196px; padding: 12px')}>
-                        <div style={S("display: flex; align-items: center; justify-content: center; aspect-ratio: 1 / 1; border-radius: 8px; background: #2A2340; box-sizing: border-box; color: #FFFFFF; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 40px")}>{b.short}</div>
-                        <div className="clamp2" style={S('font-size: 16px; font-weight: 500; margin-top: 8px')}>{b.title}</div>
-                        <div style={S('font-size: 14px; color: #A9AAAF; margin-top: 4px')}>{b.sub}</div>
+                      <div key={b.title} style={S('flex: 0 0 196px; width: 196px; padding: 12px; box-sizing: border-box')}>
+                        <div style={S("display: flex; align-items: center; justify-content: center; width: 172px; height: 172px; overflow: hidden; border-radius: 8px; box-sizing: border-box; color: #FFFFFF; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 40px; background: " + (b.bg || '#2A2340'))}>
+                          {b.logo
+                            ? <img src={b.logo} alt={b.sub.split(' · ')[0] + ' logo'} style={S('width: ' + (b.size || '70%') + '; height: ' + (b.size || '70%') + '; object-fit: contain; display: block')} />
+                            : b.short}
+                        </div>
+                        <div className="clamp2" style={S('font-size: 16px; font-weight: 500; margin-top: 8px; height: 2.6em; line-height: 1.3')}>{b.title}</div>
+                        <div className="clamp2" style={S('font-size: 14px; color: #A9AAAF; margin-top: 4px')}>{b.sub}</div>
                       </div>
                     ))}
                   </div>
