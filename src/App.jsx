@@ -232,12 +232,35 @@ export default function App() {
   }, [q, nav.cat])
 
   // Sidebar: jump to a section of the home page, and light up the one in view.
+  // Light the section up briefly once the scroll arrives, then let it fade.
+  const flash = (el) => {
+    const m = mainRef.current
+    if (!el || !m) return
+    let last = -1
+    let still = 0
+    const t0 = performance.now()
+    const wait = () => {
+      const y = m.scrollTop
+      still = y === last ? still + 1 : 0
+      last = y
+      if (still >= 3 || performance.now() - t0 > 1200) {
+        el.classList.remove('flash')
+        void el.offsetWidth
+        el.classList.add('flash')
+        setTimeout(() => el.classList.remove('flash'), 1700)
+        return
+      }
+      requestAnimationFrame(wait)
+    }
+    requestAnimationFrame(wait)
+  }
   const scrollToSec = (key) => {
     const m = mainRef.current
     if (!m) return
-    if (key === 'home') { m.scrollTo({ top: 0, behavior: 'smooth' }); return }
     const el = document.getElementById('sec-' + key)
-    if (el) m.scrollTo({ top: el.getBoundingClientRect().top - m.getBoundingClientRect().top + m.scrollTop - 8, behavior: 'smooth' })
+    if (key === 'home') m.scrollTo({ top: 0, behavior: 'smooth' })
+    else if (el) m.scrollTo({ top: el.getBoundingClientRect().top - m.getBoundingClientRect().top + m.scrollTop - 16, behavior: 'smooth' })
+    flash(el)
   }
   const jump = (key) => {
     setActive(key)

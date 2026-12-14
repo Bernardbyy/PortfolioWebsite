@@ -37,6 +37,12 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .hov:hover { background: #24252A !important; }
 .row:hover { background: #1F2025 !important; }
 .card { transition: background 0.15s ease; }
+/* A section lights up briefly when the sidebar jumps to it. */
+.flash { animation: flash 1.4s ease-out; border-radius: 12px; }
+@keyframes flash {
+  0% { background-color: rgba(63, 208, 176, 0.16); box-shadow: 0 0 0 12px rgba(63, 208, 176, 0.16), 0 0 32px 12px rgba(63, 208, 176, 0.18); }
+  100% { background-color: rgba(63, 208, 176, 0); box-shadow: 0 0 0 12px rgba(63, 208, 176, 0), 0 0 32px 12px rgba(63, 208, 176, 0); }
+}
 .card:hover { background: #1C1D22 !important; }
 .scrollx { display: flex; overflow-x: auto; padding-bottom: 8px; margin: 4px -12px 0; scroll-snap-type: x proximity; }
 .scrollx > * { scroll-snap-align: start; }
@@ -62,4 +68,4 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   .band { padding: 32px 16px 20px; }
   .big { font-size: 40px; }
 }
-@media (prefers-reduced-motion: reduce) { .card, .disc img { transition: none; } .card:hover .disc img { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .flash { animation: none; } .card, .disc img { transition: none; } .card:hover .disc img { transform: none; } }
