@@ -93,11 +93,27 @@ function Chip({ sel, onClick, children }) {
   )
 }
 
+// A landscape screenshot on a square cover: the whole screen sits in the middle, framed like a window,
+// over a soft blurred copy of itself, so nothing gets cut off.
+function ScreenArt({ src, pad = '9%', radius = 6 }) {
+  return (
+    <>
+      <img src={src} alt="" aria-hidden="true" loading="lazy" style={S('position: absolute; inset: -12%; width: 124%; height: 124%; object-fit: cover; filter: blur(18px) saturate(1.3) brightness(0.55); display: block')} />
+      <span aria-hidden="true" style={S('position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,0.35))')} />
+      <span style={S('position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: ' + pad)}>
+        <img src={src} alt="" loading="lazy" style={S('max-width: 100%; max-height: 100%; object-fit: contain; border-radius: ' + radius + 'px; box-shadow: 0 10px 28px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.08); display: block')} />
+      </span>
+    </>
+  )
+}
+
 function Cover({ p, size, font }) {
   const img = coverOf(p)
   return (
     <span style={S('flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; width: ' + size + 'px; height: ' + size + 'px; border-radius: ' + (size > 100 ? 8 : 4) + 'px; background: ' + CATS[p.cat].color + "; color: #FFFFFF; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: " + font + 'px' + (size > 100 ? '; box-shadow: 0 4px 60px #00000080' : ''))}>
-      {img ? <img src={img} alt="" style={S('width: 100%; height: 100%; object-fit: cover; object-position: top left; display: block')} /> : <span>{p.ini}</span>}
+      {img ? (size > 100
+        ? <span style={S('position: relative; display: block; width: 100%; height: 100%; overflow: hidden')}><ScreenArt src={img} pad="8%" radius={size > 200 ? 8 : 6} /></span>
+        : <img src={img} alt="" style={S('width: 100%; height: 100%; object-fit: cover; object-position: top left; display: block')} />) : <span>{p.ini}</span>}
     </span>
   )
 }
@@ -107,7 +123,7 @@ function ProjectCard({ p, grid, onOpen }) {
   return (
     <button onClick={onOpen} className="card glow" style={S(grid ? GRIDCARD : CARD)}>
       <span style={S('position: relative; display: block; flex: 0 0 auto; width: 100%; aspect-ratio: 1 / 1; border-radius: 8px; overflow: hidden; background: ' + CATS[p.cat].color)}>
-        {img && <img src={img} alt="" loading="lazy" style={S('position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top left')} />}
+        {img && <ScreenArt src={img} />}
         <span style={S('position: absolute; top: 10px; right: 10px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #FFFFFF; background: #0008; border-radius: 6px; padding: 3px 7px')}>{p.pub ? 'PUBLIC' : 'PRIVATE'}</span>
         <span className="playbtn" aria-hidden="true"><PlayIcon size={22} /></span>
         {!img && <span className="clamp3" style={S("position: absolute; left: 12px; right: 12px; bottom: 10px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: " + (grid ? 22 : 24) + 'px; line-height: 1.05; color: #FFFFFF')}>{p.title}</span>}
