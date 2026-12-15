@@ -517,7 +517,7 @@ export default function App() {
             {SECTIONS.map(([key, label]) => {
               const on = navActive === key
               return (
-                <button key={key} onClick={() => jump(key)} aria-current={on ? 'true' : undefined} className="row" style={S('position: relative; display: flex; align-items: center; gap: 14px; width: 100%; min-height: 48px; padding: 0 12px; border: 0; border-radius: 6px; text-align: left; font-size: 16px; font-weight: ' + (on ? 700 : 500) + '; color: ' + (on ? '#F3F3F1' : '#C9CACE') + '; background: ' + (on ? '#1F2025' : 'transparent'))}>
+                <button key={key} onClick={() => jump(key)} aria-current={on ? 'true' : undefined} className="row glow" style={S('position: relative; display: flex; align-items: center; gap: 14px; width: 100%; min-height: 48px; padding: 0 12px; border: 0; border-radius: 6px; text-align: left; font-size: 16px; font-weight: ' + (on ? 700 : 500) + '; color: ' + (on ? '#F3F3F1' : '#C9CACE') + '; background: ' + (on ? '#1F2025' : 'transparent'))}>
                   {on && <span aria-hidden="true" style={S('position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 2px; background: #3FD0B0')} />}
                   <Icon d={ICON[key]} color={on ? '#3FD0B0' : '#C9CACE'} />
                   {label}
@@ -533,7 +533,7 @@ export default function App() {
               const sel = p.id === nav.cur && isDetail
               const img = coverOf(p)
               return (
-                <button key={p.id} onClick={() => open(p.id)} className="row" style={S('display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 6px 8px; border: 0; border-radius: 6px; text-align: left; color: #F3F3F1; background: ' + (sel ? '#1F2A28' : 'transparent'))}>
+                <button key={p.id} onClick={() => open(p.id)} className="row glow" style={S('display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 6px 8px; border: 0; border-radius: 6px; text-align: left; color: #F3F3F1; background: ' + (sel ? '#1F2A28' : 'transparent'))}>
                   <span style={S("flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 4px; overflow: hidden; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 14px; color: #FFFFFF; background: " + CATS[p.cat].color)}>
                     {img ? <img src={img} alt="" loading="lazy" style={S('width: 100%; height: 100%; object-fit: cover; object-position: top left; display: block')} /> : p.ini}
                   </span>
@@ -560,11 +560,11 @@ export default function App() {
             <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" style={S('display: inline-flex; align-items: center; height: 34px; padding: 0 14px; margin-top: 10px; border-radius: 17px; background: #F3F3F1; color: #08090B; font-weight: 700; font-size: 13px; text-decoration: none')}>Get in touch</a>
           </div>
           <div style={S('padding: 0 0 4px')}>
-            <a href={GITHUB} target="_blank" rel="noreferrer" className="row" style={S(SIDELINK)}><Icon d={ICON.github} size={20} />GitHub</a>
-            <a href={LINKEDIN} target="_blank" rel="noreferrer" className="row" style={S(SIDELINK)}><Icon d={ICON.linkedin} size={20} />LinkedIn</a>
-            <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className="row" style={S(SIDELINK)}><Icon d={ICON.whatsapp} size={20} />WhatsApp</a>
-            <a href={'mailto:' + EMAIL} className="row" style={S(SIDELINK)}><Icon d={ICON.mail} size={20} />Email me</a>
-            <a href={resumeHref || '#/'} onClick={(e) => { onResume(e); if (!resumeHref) jump('experience') }} download={resumeHref ? '' : undefined} className="row" style={S(SIDELINK)}><Icon d={ICON.resume} size={20} />View resume</a>
+            <a href={GITHUB} target="_blank" rel="noreferrer" className="row glow" style={S(SIDELINK)}><Icon d={ICON.github} size={20} />GitHub</a>
+            <a href={LINKEDIN} target="_blank" rel="noreferrer" className="row glow" style={S(SIDELINK)}><Icon d={ICON.linkedin} size={20} />LinkedIn</a>
+            <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className="row glow" style={S(SIDELINK)}><Icon d={ICON.whatsapp} size={20} />WhatsApp</a>
+            <a href={'mailto:' + EMAIL} className="row glow" style={S(SIDELINK)}><Icon d={ICON.mail} size={20} />Email me</a>
+            <a href={resumeHref || '#/'} onClick={(e) => { onResume(e); if (!resumeHref) jump('experience') }} download={resumeHref ? '' : undefined} className="row glow" style={S(SIDELINK)}><Icon d={ICON.resume} size={20} />View resume</a>
           </div>
         </aside>
 
