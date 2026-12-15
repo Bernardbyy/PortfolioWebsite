@@ -933,13 +933,13 @@ export default function App() {
                   <img src={banner} alt="" style={S('width: 100%; height: 100%; object-fit: cover; object-position: center 22%; display: block')} />
                 </button>
                 <div aria-hidden="true" className="hero-shade" style={S('pointer-events: none; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8,9,11,0.88) 0%, rgba(8,9,11,0.55) 45%, rgba(8,9,11,0) 75%)')} />
-                <div className="hero-in" style={S('position: relative; display: flex; align-items: center; gap: 20px; padding: 24px; flex-wrap: wrap')}>
-                  <button onClick={openPhoto} aria-label="Open the full photo of Bernard on a mountain trail" title="See the full photo" className="hero-photo glowi" style={S('flex: 0 0 auto; width: 96px; height: 96px; padding: 0; border: 0; border-radius: 48px; overflow: hidden; background: transparent; box-shadow: 0 4px 24px rgba(0,0,0,0.5); cursor: zoom-in')}>
+                <div className="hero-in" style={S('position: relative; display: flex; align-items: center; gap: 28px; padding: 28px; flex-wrap: wrap')}>
+                  <button onClick={openPhoto} aria-label="Open the full photo of Bernard on a mountain trail" title="See the full photo" className="hero-photo glowi" style={S('flex: 0 0 auto; padding: 0; border: 0; border-radius: 50%; overflow: hidden; background: transparent; box-shadow: 0 4px 24px rgba(0,0,0,0.5); cursor: zoom-in')}>
                     <img src={headshot} alt="" style={S('width: 100%; height: 100%; object-fit: cover; display: block')} />
                   </button>
-                  <div style={S('min-width: 0; max-width: 560px')}>
+                  <div className="hero-text" style={S('min-width: 0; max-width: 560px')}>
                     <div className="hide-sm" style={S('font-size: 14px; font-weight: 700; color: #F3F3F1')}>Profile</div>
-                    <h1 className="hero-name" style={S("font-family: 'Space Grotesk', sans-serif; font-size: 44px; line-height: 1; margin: 6px 0 10px")}>Bernard Boon</h1>
+                    <h1 className="hero-name" style={S("font-family: 'Space Grotesk', sans-serif; line-height: 1.02; letter-spacing: -0.01em; margin: 6px 0 12px")}>Bernard Boon <span className="nb">Yong Yeow</span></h1>
                     <p className="hero-line" style={S('margin: 0; font-size: 15px; color: #E4E5E8; line-height: 1.5')}>AI Engineer in Malaysia. I build AI agents that fit into real business workflows, <span style={S('color: #3FD0B0')}>privately and safely</span>.</p>
                   </div>
                 </div>

@@ -42,7 +42,12 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .player { display: grid; grid-template-columns: minmax(0, 30%) minmax(0, 40%) minmax(0, 30%); align-items: center; padding: 0 8px; }
 .pad { padding: 16px 40px 40px; }
 .band { padding: 64px 40px 24px; }
-.hero { min-height: 272px; }
+.hero { min-height: 296px; container-type: inline-size; }
+/* Header: a big round photo that fills most of the header, with the full name beside it, both sized to the header's width */
+.hero-photo { width: clamp(132px, 26cqi, 240px); height: clamp(132px, 26cqi, 240px); }
+.hero-text { flex: 1 1 260px; }
+.hero-name { font-size: clamp(34px, 6.6cqi, 64px); }
+.hero-name .nb { white-space: nowrap; }
 .big { font-size: 64px; }
 .kicker { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #A9AAAF; }
 
@@ -125,8 +130,9 @@ main.page { view-transition-name: page; }
   .hero { margin-top: 14px !important; border-radius: 12px !important; }
   .hero-shade { background: linear-gradient(0deg, rgba(8, 9, 11, 0.92) 8%, rgba(8, 9, 11, 0.2) 70%) !important; }
   .hero-in { padding: 14px !important; gap: 10px 12px !important; }
-  .hero-photo { width: 56px !important; height: 56px !important; border-radius: 28px !important; }
+  .hero-photo { width: 92px !important; height: 92px !important; border-radius: 50% !important; }
   .hero-name { font-size: 28px !important; margin: 0 0 6px !important; }
+  .hero-text { flex-basis: 200px; }
   .hero-line { font-size: 13px !important; line-height: 1.45 !important; }
   .home-secs { gap: 30px !important; margin-top: 28px !important; }
   .home-secs h2 { font-size: 22px !important; line-height: 28px !important; }
