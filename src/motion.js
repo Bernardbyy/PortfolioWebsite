@@ -40,12 +40,13 @@ export function findByKey(key) {
   return first
 }
 
-const EASE_OUT = 'cubic-bezier(0.2, 0.8, 0.2, 1)'
-const EASE_IN = 'cubic-bezier(0.4, 0, 0.8, 0.3)'
+// The iPhone's own curve for folders and sheets: a quick start that settles slowly into place, both ways.
+const EASE_OUT = 'cubic-bezier(0.32, 0.72, 0, 1)'
+const EASE_IN = 'cubic-bezier(0.32, 0.72, 0, 1)'
 
 // Moves and scales an element so it starts on top of a rectangle and grows into place
 // (or, with back, shrinks into that rectangle). Transform and opacity only.
-export function flipFrom(el, from, { back = false, duration = back ? 260 : 360 } = {}) {
+export function flipFrom(el, from, { back = false, duration = back ? 440 : 560 } = {}) {
   if (!el || !from || reduced() || !el.animate) return Promise.resolve()
   const to = el.getBoundingClientRect()
   if (!to.width || !to.height) return Promise.resolve()
@@ -61,7 +62,7 @@ export function flipFrom(el, from, { back = false, duration = back ? 260 : 360 }
 }
 
 // A panel grows out of (or shrinks back into) the point that opened it.
-export function growFrom(el, from, { back = false, duration = back ? 200 : 280 } = {}) {
+export function growFrom(el, from, { back = false, duration = back ? 400 : 500 } = {}) {
   if (!el || !from || reduced() || !el.animate) return Promise.resolve()
   const r = el.getBoundingClientRect()
   const o = `${from.left + from.width / 2 - r.left}px ${from.top + from.height / 2 - r.top}px`

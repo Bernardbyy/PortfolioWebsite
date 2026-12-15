@@ -354,7 +354,7 @@ export default function App() {
     const f = zoomFrom.current
     const rect = f && f.isConnected ? f.getBoundingClientRect() : null
     if (zoomBack.current && zoomBack.current.animate && !reduced()) {
-      zoomBack.current.animate([{ backgroundColor: 'rgba(0,0,0,0.86)' }, { backgroundColor: 'rgba(0,0,0,0)' }], { duration: 260, fill: 'forwards' })
+      zoomBack.current.animate([{ backgroundColor: 'rgba(0,0,0,0.86)' }, { backgroundColor: 'rgba(0,0,0,0)' }], { duration: 440, easing: 'cubic-bezier(0.32, 0.72, 0, 1)', fill: 'forwards' })
     }
     flipFrom(zoomImg.current, rect, { back: true }).then(() => {
       setZoom(null)
@@ -391,8 +391,8 @@ export default function App() {
     shotFx.current = null
     const el = mainShot.current
     if (!fx || !el || reduced() || !el.animate) return
-    if (fx.rect) flipFrom(el, fx.rect, { duration: 320 })
-    else el.animate([{ transform: 'translateX(' + (fx.dir * 32) + 'px)', opacity: 0 }, { transform: 'translateX(0px)', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' })
+    if (fx.rect) flipFrom(el, fx.rect, { duration: 480 })
+    else el.animate([{ transform: 'translateX(' + (fx.dir * 32) + 'px)', opacity: 0 }, { transform: 'translateX(0px)', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' })
   }, [si, nav.cur])
 
   const progress = cp.video ? (time.d ? (time.t / time.d) * 100 : 0) : shots.length && (playing || si) ? ((si + 1) / shots.length) * 100 : 0
