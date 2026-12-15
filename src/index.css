@@ -69,9 +69,12 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .scrollx.snap > * { scroll-snap-align: start; scroll-snap-stop: normal; }
 .disc-ini { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 34px; color: #F3F3F1; }
 /* Scroll areas don't hand their overscroll to the page; where the site draws its own bounce, the browser's is off. */
-main, .scrollx { overscroll-behavior: contain; }
-.side-left, .side-right { overscroll-behavior: contain; }
-.rb-on main, .rb-on .scrollx, .rb-on .side-left, .rb-on .side-right, .rb-on .chips { overscroll-behavior: none; }
+/* Rows only hold on to sideways scrolling, so an up or down scroll over a card still moves the page. */
+main, .side-left, .side-right { overscroll-behavior: contain; }
+.scrollx, .chips { overscroll-behavior-x: contain; overscroll-behavior-y: auto; }
+.scrollx { overflow-y: hidden; }
+.rb-on main, .rb-on .side-left, .rb-on .side-right { overscroll-behavior: none; }
+.rb-on .scrollx, .rb-on .chips { overscroll-behavior-x: none; }
 .band-y { will-change: auto; }
 /* An enlarged picture's backdrop fades in. */
 .zoom-back { animation: zoom-back 0.45s cubic-bezier(0.32, 0.72, 0, 1); }
