@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { CHAT_FALLBACK, matchRules } from './data/chatRules.js'
-import { trackOrigins, recentOrigin, keyOf, findByKey, flipFrom, growFrom, pageTransition, rubberBand, reduced, slidePanel, foldHeight } from './motion.js'
+import { trackOrigins, recentOrigin, keyOf, findByKey, flipFrom, growFrom, pageTransition, rubberBand, reduced, slidePanel, foldHeight, zf } from './motion.js'
 import headshot from './assets/site/headshot.jpg'
 import banner from './assets/site/banner-kinabalu-peak-wide.jpg'
 import bannerFull from './assets/site/kinabalu-full.jpg'
@@ -342,7 +342,7 @@ export default function App() {
     if (!m) return
     const el = document.getElementById('sec-' + key)
     if (key === 'home') m.scrollTo({ top: 0, behavior: 'smooth' })
-    else if (el) m.scrollTo({ top: el.getBoundingClientRect().top - m.getBoundingClientRect().top + m.scrollTop - 16, behavior: 'smooth' })
+    else if (el) m.scrollTo({ top: (el.getBoundingClientRect().top - m.getBoundingClientRect().top) / zf() + m.scrollTop - 16, behavior: 'smooth' })
     flash(el)
   }
   const jump = (key) => {
@@ -471,7 +471,8 @@ export default function App() {
   const sheetBusy = useRef(false)
   const sheetFrames = (r, el) => {
     const b = el.getBoundingClientRect()
-    const o = `${r.left + r.width / 2 - b.left}px ${r.top + r.height / 2 - b.top}px`
+    const z = zf()
+    const o = `${(r.left + r.width / 2 - b.left) / z}px ${(r.top + r.height / 2 - b.top) / z}px`
     return {
       closed: { transform: 'translateY(0px) scale(0.08)', opacity: 0, borderRadius: '50%', transformOrigin: o },
       over: { transform: 'translateY(0px) scale(1.012)', opacity: 1, borderRadius: '18px', transformOrigin: o, offset: 0.72 },

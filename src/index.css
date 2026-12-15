@@ -237,3 +237,10 @@ main.page { view-transition-name: page; }
 .chat-card .chat-thumb, .chat-card > span:first-child { transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
 @media (hover: hover) { .chat-card:hover .chat-thumb, .chat-card:hover > span:first-child { transform: scale(1.05); } }
 .bub:has(.chat-card) { max-width: 94%; width: 94%; box-sizing: border-box; }
+
+/* Wide screens: scale the whole page up, like browser zoom, so 100% looks like 125% on big monitors.
+   Breakpoints are the visitor's real screen width, so their own zoom still works on top. */
+@media (min-width: 1280px) { html { zoom: 1.08; } .shell { position: fixed; inset: 0; height: auto; } }
+@media (min-width: 1440px) { html { zoom: 1.15; } }
+@media (min-width: 1680px) { html { zoom: 1.2; } }
+@media (min-width: 1920px) { html { zoom: 1.25; } }

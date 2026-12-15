@@ -5,6 +5,14 @@ export const reduced = () =>
   typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 // The last clickable thing that was clicked, recorded before any click handler runs.
+// The page is scaled up on wide screens with CSS zoom. Measured rects are in screen pixels,
+// while transforms and origins are in the page's own pixels, so divide by this.
+export const zf = () => {
+  if (typeof document === 'undefined') return 1
+  const z = parseFloat(getComputedStyle(document.documentElement).zoom)
+  return z > 0 ? z : 1
+}
+
 export const origin = { el: null, rect: null, t: 0 }
 const CLICKABLE = 'button, a, [role="button"]'
 
@@ -51,8 +59,9 @@ export function flipFrom(el, from, { back = false, duration = back ? 440 : 560 }
   const to = el.getBoundingClientRect()
   if (!to.width || !to.height) return Promise.resolve()
   const s = Math.max(Math.max(from.width / to.width, from.height / to.height), 0.02)
-  const dx = from.left + from.width / 2 - (to.left + to.width / 2)
-  const dy = from.top + from.height / 2 - (to.top + to.height / 2)
+  const z = zf()
+  const dx = (from.left + from.width / 2 - (to.left + to.width / 2)) / z
+  const dy = (from.top + from.height / 2 - (to.top + to.height / 2)) / z
   const small = { transform: `translate(${dx}px, ${dy}px) scale(${s})`, opacity: 0.25 }
   const full = { transform: 'translate(0px, 0px) scale(1)', opacity: 1 }
   const over = { transform: 'translate(0px, 0px) scale(1.015)', opacity: 1, offset: 0.72 }
@@ -66,7 +75,8 @@ export function flipFrom(el, from, { back = false, duration = back ? 440 : 560 }
 export function growFrom(el, from, { back = false, duration = back ? 400 : 500 } = {}) {
   if (!el || !from || reduced() || !el.animate) return Promise.resolve()
   const r = el.getBoundingClientRect()
-  const o = `${from.left + from.width / 2 - r.left}px ${from.top + from.height / 2 - r.top}px`
+  const z = zf()
+  const o = `${(from.left + from.width / 2 - r.left) / z}px ${(from.top + from.height / 2 - r.top) / z}px`
   const closed = { transform: 'scale(0.86)', opacity: 0, transformOrigin: o }
   const shown = { transform: 'scale(1)', opacity: 1, transformOrigin: o }
   const over = { transform: 'scale(1.015)', opacity: 1, transformOrigin: o, offset: 0.72 }
@@ -88,8 +98,9 @@ export function pageTransition(update, from, dir) {
     const clamp = (v, max) => Math.min(Math.max(v, 0), max)
     const x = rect ? clamp(rect.left + rect.width / 2 - r.left, r.width) : r.width / 2
     const y = rect ? clamp(rect.top + rect.height / 2 - r.top, r.height) : r.height / 3
-    root.style.setProperty('--vt-x', x + 'px')
-    root.style.setProperty('--vt-y', y + 'px')
+    const z = zf()
+    root.style.setProperty('--vt-x', x / z + 'px')
+    root.style.setProperty('--vt-y', y / z + 'px')
   }
   place(from.rect || null)
   root.classList.remove('vt-fwd', 'vt-back')
