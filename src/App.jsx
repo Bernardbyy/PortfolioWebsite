@@ -203,8 +203,13 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  // Already there: no page change and no animation; just glide back to the top if scrolled down.
+  const samePlace = (a, b) => a.view === b.view && (a.cat || '') === (b.cat || '') && (a.q || '') === (b.q || '') &&
+    (a.view !== 'detail' || a.cur === b.cur)
+  const toTop = () => { const m = mainRef.current; if (m && m.scrollTop > 0) m.scrollTo({ top: 0, behavior: 'smooth' }) }
   const go = (v, replace) => {
     const next = { ...nav, ...v }
+    if (samePlace(next, nav)) { if (!replace) toTop(); return }
     if (replace) {
       window.history.replaceState(next, '', toHash(next))
       setNav(next)
@@ -221,6 +226,11 @@ export default function App() {
     pageTransition(() => setNav(next), from ? { rect: from.rect } : null, 'fwd')
   }
   const open = (id, play) => {
+    if (nav.view === 'detail' && id === nav.cur) {
+      if (play && videoRef.current) videoRef.current.play().catch(() => {})
+      else toTop()
+      return
+    }
     if (id !== nav.cur) setShot(0)
     setPlaying(false)
     setTime({ t: 0, d: 0 })
