@@ -56,7 +56,7 @@ export const PROJECTS = [
     solution: 'A Windows app that records both sides of a call, transcribes it live and writes the minutes with three local AI models. Nothing leaves the laptop.',
     stack: ['Python', 'Whisper', 'Ollama', 'pyannote'],
   },
-  { id: 'docsanitizer', title: 'DocSanitizer', ini: 'DS', cat: 'privacy', pub: false, cover: dsCover, line: 'Finds and masks personal data in documents before they reach public AI tools, keeping the original file format.', stack: ['Python', 'Microsoft Presidio'] },
+  { id: 'docsanitizer', title: 'DocSanitizer', ini: 'DS', cat: 'privacy', pub: false, cover: dsCover, coverAlt: 'An illustration of the masking step with made-up sample text: personal details in the input are replaced by tags such as PERSON and CREDIT_CARD in the output, with a findings table below. Not a screenshot of the real tool', line: 'Finds and masks personal data in documents before they reach public AI tools, keeping the original file format.', stack: ['Python', 'Microsoft Presidio'] },
   { id: 'platform', title: 'Enterprise AI Platform', ini: 'AP', cat: 'privacy', pub: false, line: 'Architecture for a governed AI platform on Azure, with Entra ID sign-in, API Management metering, Key Vault secrets and full tracing.', stack: ['Azure', 'Azure OpenAI', 'API Management', 'Azure AI Search'] },
   {
     id: 'landmark', title: 'Document Landmark Detection', ini: 'LD', cat: 'vision', pub: true, dur: '4 shots',

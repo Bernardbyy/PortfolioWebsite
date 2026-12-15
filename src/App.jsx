@@ -364,9 +364,9 @@ export default function App() {
   const shots = cp.shots || []
   const si = shots.length ? Math.min(shot, shots.length - 1) : 0
   const isDetail = nav.view === 'detail'
-  // A public project's page opens on its own screenshot; private ones stay text-only.
-  const heroImg = cp.pub ? (shots.length ? shots[0].src : cp.img || '') : ''
-  const heroAlt = cp.pub ? (shots.length ? shots[0].alt : cp.imgAlt || '') : ''
+  // A public project's page opens on its own screenshot; a private one shows only an illustration made for it (no real screens), if it has one.
+  const heroImg = cp.pub ? (shots.length ? shots[0].src : cp.img || '') : (cp.cover || '')
+  const heroAlt = cp.pub ? (shots.length ? shots[0].alt : cp.imgAlt || '') : (cp.cover ? cp.coverAlt || '' : '')
 
   useEffect(() => {
     document.title = isDetail ? cp.title + ' · Bernard Boon' : 'Bernard Boon · AI Engineer'
@@ -948,7 +948,7 @@ export default function App() {
                       ? <div className="verified"><svg className="verified-seal" viewBox="0 0 24 24" aria-hidden="true"><path d="M23.45 12.00 L23.26 12.74 L22.73 13.41 L22.00 13.99 L21.25 14.48 L20.63 14.93 L20.27 15.43 L20.18 16.03 L20.29 16.79 L20.48 17.67 L20.59 18.59 L20.48 19.44 L20.10 20.10 L19.44 20.48 L18.59 20.59 L17.67 20.48 L16.79 20.29 L16.03 20.18 L15.43 20.27 L14.93 20.63 L14.48 21.25 L13.99 22.00 L13.41 22.73 L12.74 23.26 L12.00 23.45 L11.26 23.26 L10.59 22.73 L10.01 22.00 L9.52 21.25 L9.07 20.63 L8.57 20.27 L7.97 20.18 L7.21 20.29 L6.33 20.48 L5.41 20.59 L4.56 20.48 L3.90 20.10 L3.52 19.44 L3.41 18.59 L3.52 17.67 L3.71 16.79 L3.82 16.03 L3.73 15.43 L3.37 14.93 L2.75 14.48 L2.00 13.99 L1.27 13.41 L0.74 12.74 L0.55 12.00 L0.74 11.26 L1.27 10.59 L2.00 10.01 L2.75 9.52 L3.37 9.07 L3.73 8.57 L3.82 7.97 L3.71 7.21 L3.52 6.33 L3.41 5.41 L3.52 4.56 L3.90 3.90 L4.56 3.52 L5.41 3.41 L6.33 3.52 L7.21 3.71 L7.97 3.82 L8.57 3.73 L9.07 3.37 L9.52 2.75 L10.01 2.00 L10.59 1.27 L11.26 0.74 L12.00 0.55 L12.74 0.74 L13.41 1.27 L13.99 2.00 L14.48 2.75 L14.93 3.37 L15.43 3.73 L16.03 3.82 L16.79 3.71 L17.67 3.52 L18.59 3.41 L19.44 3.52 L20.10 3.90 L20.48 4.56 L20.59 5.41 L20.48 6.33 L20.29 7.21 L20.18 7.97 L20.27 8.57 L20.63 9.07 L21.25 9.52 L22.00 10.01 L22.73 10.59 L23.26 11.26Z" fill="#B9E8D3" /><path d="M7.6 12.4l2.9 2.9 5.9-6.1" fill="none" stroke="#08090B" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg><span>Verified {VERIFIED_BY}</span></div>
                       : <div className="hide-sm" style={S('font-size: 14px; font-weight: 700; color: #F3F3F1')}>Profile</div>}
                     <h1 className="hero-name" style={S("font-family: 'Space Grotesk', sans-serif; line-height: 1.02; letter-spacing: -0.01em; margin: 6px 0 12px")}>Bernard Boon <span className="nb">Yong Yeow</span></h1>
-                    <p className="hero-line" style={S('margin: 0; font-size: 15px; color: #E4E5E8; line-height: 1.5')}>AI Engineer in Malaysia. I build AI agents that fit into real business workflows, <span style={S('color: #3FD0B0')}>privately and safely</span>. I’m proficient with AI coding assistants and use them to multiply my output.</p>
+                    <p className="hero-line" style={S('margin: 0; font-size: 15px; color: #E4E5E8; line-height: 1.5')}>AI Engineer in Malaysia. I build AI agents and solutions that fit real business workflows, <span style={S('color: #3FD0B0')}>privately and safely</span>, and I work with AI coding assistants to ship them faster.</p>
                   </div>
                 </div>
               </div>
@@ -1130,7 +1130,7 @@ export default function App() {
             <div>
               <div className="phero" style={S('background: ' + (heroImg ? '#101114' : 'radial-gradient(120% 140% at 85% 0%, ' + cc.color + ' 0%, ' + cc.color + 'AA 30%, #16171B 78%)'))}>
                 {heroImg
-                  ? <button onClick={() => openZoom(heroImg, heroAlt, 'Enlarged screenshot')} aria-label="Enlarge the project screenshot" title="See it larger" className="phero-bg glowi" style={S('position: absolute; inset: 0; padding: 0; border: 0; background: transparent; cursor: zoom-in')}>
+                  ? <button onClick={() => openZoom(heroImg, heroAlt, cp.pub ? 'Enlarged screenshot' : 'Enlarged illustration')} aria-label={cp.pub ? 'Enlarge the project screenshot' : 'Enlarge the project illustration'} title="See it larger" className="phero-bg glowi" style={S('position: absolute; inset: 0; padding: 0; border: 0; background: transparent; cursor: zoom-in')}>
                       <img src={heroImg} alt="" style={S('width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block')} />
                     </button>
                   : <div aria-hidden="true" className="phero-ini" style={S("position: absolute; right: 4%; top: 50%; transform: translateY(-50%); font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 220px; line-height: 1; color: rgba(255,255,255,0.07); pointer-events: none")}>{cp.ini}</div>}

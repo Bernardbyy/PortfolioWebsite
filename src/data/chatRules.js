@@ -162,7 +162,7 @@ export const CHAT_RULES = [
   {
     id: 'about',
     keys: ['introduce', 'introduce yourself', 'about bernard', 'who is bernard', 'about you', 'who are you', 'tell me about yourself'],
-    reply: 'Nice to meet you! Bernard is an AI engineer in Malaysia who builds AI agents that fit into real business workflows, privately and safely. He’s proficient with AI coding assistants and uses them to multiply his output.',
+    reply: 'Nice to meet you! Bernard is an AI engineer in Malaysia who builds AI agents and solutions that fit real business workflows, privately and safely, and works with AI coding assistants to ship them faster.',
     links: [{ label: 'Back to Home', to: { jump: 'home' } }],
   },
 
