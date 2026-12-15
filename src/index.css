@@ -200,6 +200,19 @@ main.page { view-transition-name: page; }
 .rail-beam rect, .rail-beam circle { fill: none; stroke: #1ED760; stroke-width: 1.5px; stroke-linecap: butt; stroke-dashoffset: 0px; animation: rail-comet 10s linear infinite; }
 @keyframes rail-comet { from { stroke-dashoffset: 0px; } to { stroke-dashoffset: -100px; } }
 @media (prefers-reduced-motion: reduce) { .rail-beam { display: none; } }
+/* Drawer nudge: every 7s the folded chat rail gives a small springy left-right-left shake to invite a click */
+.chat-rail { animation: rail-nudge 7s infinite; }
+.chat-rail:hover, .chat-rail:focus-within { animation: none; }
+@keyframes rail-nudge {
+  0%, 86% { transform: translateX(0); animation-timing-function: cubic-bezier(0.33, 0, 0.67, 1); }
+  88.5% { transform: translateX(-7px); animation-timing-function: cubic-bezier(0.33, 0, 0.67, 1); }
+  91% { transform: translateX(5px); animation-timing-function: cubic-bezier(0.33, 0, 0.67, 1); }
+  93.5% { transform: translateX(-4px); animation-timing-function: cubic-bezier(0.33, 0, 0.67, 1); }
+  95.5% { transform: translateX(2px); animation-timing-function: cubic-bezier(0.33, 0, 0.67, 1); }
+  97.5% { transform: translateX(-0.8px); animation-timing-function: cubic-bezier(0.33, 0, 0.67, 1); }
+  100% { transform: translateX(0); }
+}
+@media (prefers-reduced-motion: reduce) { .chat-rail { animation: none; } }
 
 /* Phones and tablets: floating Ask my AI star and its full-screen sheet */
 .ai-fab, .ai-sheet { display: none; }
