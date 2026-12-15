@@ -250,6 +250,9 @@ export default function App() {
   const shots = cp.shots || []
   const si = shots.length ? Math.min(shot, shots.length - 1) : 0
   const isDetail = nav.view === 'detail'
+  // A public project's page opens on its own screenshot; private ones stay text-only.
+  const heroImg = cp.pub ? (shots.length ? shots[0].src : cp.img || '') : ''
+  const heroAlt = cp.pub ? (shots.length ? shots[0].alt : cp.imgAlt || '') : ''
 
   useEffect(() => {
     document.title = isDetail ? cp.title + ' · Bernard Boon' : 'Bernard Boon · AI Engineer'
@@ -796,16 +799,23 @@ export default function App() {
 
           {isDetail && (
             <div>
-              <div className="band" style={S('background: ' + cc.color)}>
-                <div className="only-sm" style={S('display: flex; justify-content: center; margin: 4px 0 22px')}><Cover p={cp} size={240} font={60} /></div>
-                <div style={S('display: flex; flex-wrap: wrap; align-items: flex-end; gap: 24px')}>
-                  <span className="hide-sm"><Cover p={cp} size={232} font={64} /></span>
-                  <div style={S('flex: 1 1 320px; min-width: 0')}>
-                    <div style={S('font-size: 13px; font-weight: 600; color: #F0F0EE')}>{cp.pub ? 'Public project' : 'Private project · built for an employer'}</div>
-                    <h1 className="big" style={S("font-family: 'Space Grotesk', sans-serif; line-height: 1; margin: 8px 0 16px")}>{cp.title}</h1>
-                    <p style={S('margin: 0; font-size: 15px; color: #F0F0EE; line-height: 1.5')}>{cp.line}</p>
-                    <p style={S('margin: 8px 0 0; font-size: 13px; color: #E6E6E3')}>{cc.name + ' · ' + cp.stack.length + ' tools'}</p>
+              <div className="phero" style={S('background: ' + (heroImg ? '#101114' : 'radial-gradient(120% 140% at 85% 0%, ' + cc.color + ' 0%, ' + cc.color + 'AA 30%, #16171B 78%)'))}>
+                {heroImg
+                  ? <button onClick={() => openZoom(heroImg, heroAlt, 'Enlarged screenshot')} aria-label="Enlarge the project screenshot" title="See it larger" className="phero-bg glowi" style={S('position: absolute; inset: 0; padding: 0; border: 0; background: transparent; cursor: zoom-in')}>
+                      <img src={heroImg} alt="" style={S('width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block')} />
+                    </button>
+                  : <div aria-hidden="true" className="phero-ini" style={S("position: absolute; right: 4%; top: 50%; transform: translateY(-50%); font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 220px; line-height: 1; color: rgba(255,255,255,0.07); pointer-events: none")}>{cp.ini}</div>}
+                <div aria-hidden="true" style={S('position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(8,9,11,0.05) 0%, rgba(8,9,11,0.25) 40%, rgba(8,9,11,0.85) 100%)')} />
+                <div className="phero-in" style={S('position: relative; max-width: 900px')}>
+                  <div style={S('display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #F3F3F1')}>
+                    <span aria-hidden="true" style={S('display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 11px; background: ' + (cp.pub ? '#3FD0B0' : '#4A4B52'))}>
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke={cp.pub ? '#08090B' : '#F3F3F1'} strokeWidth="3" aria-hidden="true">{cp.pub ? <path d="M5 12l5 5 9-10" /> : <path d="M7 11V8a5 5 0 0 1 10 0v3M6 11h12v9H6z" />}</svg>
+                    </span>
+                    {cp.pub ? 'Public project' : 'Private project · built for an employer'}
                   </div>
+                  <h1 className="big" style={S("font-family: 'Space Grotesk', sans-serif; font-weight: 700; line-height: 1; letter-spacing: -0.02em; margin: 10px 0 14px; text-shadow: 0 2px 24px rgba(0,0,0,0.45)")}>{cp.title}</h1>
+                  <p style={S('margin: 0; font-size: 16px; color: #F0F0EE; line-height: 1.5; max-width: 680px; text-shadow: 0 1px 12px rgba(0,0,0,0.5)')}>{cp.line}</p>
+                  <p style={S('margin: 8px 0 0; font-size: 14px; color: #D8D9DC')}>{cc.name + ' · ' + cp.stack.length + ' tools'}</p>
                 </div>
               </div>
               <div className="pad" style={S('padding-top: 24px')}>

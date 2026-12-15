@@ -168,3 +168,15 @@ main.page { view-transition-name: page; }
 .glowi:hover::after, .glowi:focus-visible::after { opacity: 1; }
 .glowi:hover, .glowi:focus-visible { box-shadow: 0 8px 28px rgba(30, 215, 96, 0.12); }
 @media (prefers-reduced-motion: reduce) { .glowi::after { transition: none; } }
+
+/* Project page header, like an artist page: the screenshot fills the back, name and line sit bottom left. */
+.phero { position: relative; overflow: hidden; display: flex; align-items: flex-end; min-height: 360px; padding: 32px 40px 28px; }
+.phero-in { pointer-events: none; }
+.phero-in > * { pointer-events: auto; }
+.phero-bg img { transition: transform 0.6s cubic-bezier(0.32, 0.72, 0, 1); }
+.phero-bg:hover img { transform: scale(1.02); }
+@media (max-width: 760px) {
+  .phero { min-height: 300px; padding: 24px 16px 18px; }
+  .phero-ini { font-size: 140px !important; }
+}
+@media (prefers-reduced-motion: reduce) { .phero-bg img { transition: none; } .phero-bg:hover img { transform: none; } }
