@@ -1,5 +1,9 @@
 // Everything the site shows. Edit text here; the layout lives in App.jsx.
 import meetingaiImg from '../assets/site/meetingai.jpg'
+import ld1 from '../assets/site/landmark/ld-1-landmarks.png'
+import ld2 from '../assets/site/landmark/ld-2-occluded.png'
+import ld3 from '../assets/site/landmark/ld-3-template.png'
+import ld4 from '../assets/site/landmark/ld-4-results.png'
 import jevImg from '../assets/site/jevexperiment-speed.jpg'
 import b1 from '../assets/site/boondly/01-analytics-dashboard.jpg'
 import b2 from '../assets/site/boondly/02-contacts-import.jpg'
@@ -53,7 +57,20 @@ export const PROJECTS = [
   },
   { id: 'docsanitizer', title: 'DocSanitizer', ini: 'DS', cat: 'privacy', pub: false, line: 'Finds and masks personal data in documents before they reach public AI tools, keeping the original file format.', stack: ['Python', 'Microsoft Presidio'] },
   { id: 'platform', title: 'Enterprise AI Platform', ini: 'AP', cat: 'privacy', pub: false, line: 'Architecture for a governed AI platform on Azure, with Entra ID sign-in, API Management metering, Key Vault secrets and full tracing.', stack: ['Azure', 'Azure OpenAI', 'API Management', 'Azure AI Search'] },
-  { id: 'landmark', title: 'Document Landmark Detection', ini: 'LD', cat: 'vision', pub: false, line: 'Replaced template matching for ID documents across 7 document types: inference went from 808 ms to 99 ms, with 45% fewer false rejections.', stack: ['Python', 'PyTorch', 'YOLOv11', 'Docker', 'Falcon'] },
+  {
+    id: 'landmark', title: 'Document Landmark Detection', ini: 'LD', cat: 'vision', pub: true, dur: '4 shots',
+    shots: [
+      { src: ld1, label: 'Landmarks on an ID card', alt: 'A sample MyKad with its landmarks labelled: IC number, chip, name, address, flag, MSC logo, ghost image, photo and hibiscus. Faces blurred' },
+      { src: ld2, label: 'A thumb over the card', alt: 'A MyKad held with a thumb covering part of the card, the kind of occlusion the model had to catch. Personal details blurred' },
+      { src: ld3, label: 'Card layout with fields blanked', alt: 'A MyKad with its personal fields blanked out, leaving the fixed design the landmarks come from' },
+      { src: ld4, label: 'Results', alt: 'Before and after bars: inference 808 ms to 99 ms, false rejection rate 0.226 to 0.125, false acceptance rate 0.0166 to 0.0123, F1 0.790 to 0.869, mAP 0.220 to 0.660' },
+    ],
+    line: 'Spot the key parts of an ID card in a tenth of a second, and fail fast when a thumb covers them.',
+    problem: 'An eKYC system checked ID documents with template matching, which was slow and heavy on compute. It also had to reject a card quickly when a landmark was blocked, with little training data to learn from.',
+    solution: 'A YOLOv11-Nano detector, tuned and partly frozen, trained on images with synthetic stripe occlusions, then checked by box size and position after detection. It runs as a Falcon REST API in Docker, across 7 document types from 6 countries.',
+    result: 'Inference went from 808 ms to 99 ms, false rejections fell 45% (0.226 to 0.125), false acceptances fell 26%, F1 rose from 0.790 to 0.869 and mAP from 0.220 to 0.660.',
+    stack: ['Python', 'PyTorch', 'YOLOv11', 'Docker', 'Falcon'],
+  },
   { id: 'floorplan', title: 'Floor-plan Editor', ini: 'FP', cat: 'vision', pub: false, line: 'Turns a CAD floor plan into labelled slot banks and tables, with auto-drafting from templates.', stack: ['Python', 'OpenCV', 'PyMuPDF', 'NumPy', 'JavaScript'] },
   {
     id: 'jev', title: 'JevExperiment', ini: 'JE', cat: 'extra', pub: true, dur: '0:23',
