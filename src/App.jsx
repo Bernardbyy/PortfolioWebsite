@@ -11,7 +11,7 @@ import {
 } from './data/content.js'
 
 // The joke in the header's verified badge: "Verified ..."
-const VERIFIED_BY = 'Software Sweatshop' // reads "Verified ..."; empty hides the badge and shows the Profile label
+const VERIFIED_BY = 'Cat Lover' // reads "Verified ..."; empty hides the badge and shows the Profile label
 
 // Turns a CSS string into a React style object, so styles read like CSS.
 const cache = new Map()
