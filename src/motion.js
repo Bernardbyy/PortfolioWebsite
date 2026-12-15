@@ -120,55 +120,65 @@ export function rubberBand() {
   let touching = false
   const MAX = 72
   const pull = (acc) => MAX * (1 - Math.exp(-acc / 240))
-  const set = (el, axis, off) => {
-    el.style.transform = axis === 'y' ? `translate3d(0, ${off}px, 0)` : `translate3d(${off}px, 0, 0)`
+  // Each scroll area moves what it holds: a row moves itself inside its section,
+  // and a panel (the page, the sidebar, the chat) moves everything inside it.
+  const partsOf = (el, axis) => (axis === 'y' ? [...el.children].filter((c) => !c.classList.contains('chat-handle')) : [el])
+  const set = (st, off) => {
+    const t = st.axis === 'y' ? `translate3d(0, ${off}px, 0)` : `translate3d(${off}px, 0, 0)`
+    for (const p of st.parts) p.style.transform = t
   }
   const release = (el) => {
     const st = live.get(el)
     if (!st) return
     clearTimeout(st.timer)
     live.delete(el)
-    const fromT = el.style.transform
-    el.style.transform = ''
-    if (!fromT || !el.animate) return
-    anims.set(el, el.animate(
-      [{ transform: fromT }, { transform: 'translate3d(0, 0, 0)' }],
-      { duration: 520, easing: 'cubic-bezier(0.17, 1.35, 0.4, 1)' },
-    ))
+    const list = []
+    for (const p of st.parts) {
+      const fromT = p.style.transform
+      p.style.transform = ''
+      if (!fromT || !p.animate) continue
+      list.push(p.animate(
+        [{ transform: fromT }, { transform: 'translate3d(0, 0, 0)' }],
+        { duration: 560, easing: 'cubic-bezier(0.17, 1.35, 0.4, 1)' },
+      ))
+    }
+    anims.set(el, list)
   }
   // dir is +1 when pulling past the start (content moves down or right), -1 past the end.
   const band = (el, axis, dir, amount) => {
     if (!el) return
     const prev = anims.get(el)
-    if (prev) { prev.cancel(); anims.delete(el) }
+    if (prev) { for (const a of prev) a.cancel(); anims.delete(el) }
     let st = live.get(el)
-    if (!st) { st = { acc: 0, dir, axis, timer: 0 }; live.set(el, st) }
+    if (!st) { st = { acc: 0, dir, axis, timer: 0, parts: partsOf(el, axis) }; live.set(el, st) }
     if (st.dir !== dir) {
       st.acc -= amount
-      if (st.acc <= 0) { clearTimeout(st.timer); live.delete(el); el.style.transform = ''; return }
+      if (st.acc <= 0) { clearTimeout(st.timer); live.delete(el); for (const p of st.parts) p.style.transform = ''; return }
     } else {
       st.acc += amount
     }
-    set(el, axis, pull(st.acc) * st.dir)
+    set(st, pull(st.acc) * st.dir)
     clearTimeout(st.timer)
     if (!touching) st.timer = setTimeout(() => release(el), 90)
   }
   const edgeY = (m, d) => (d < 0 ? m.scrollTop <= 0 : m.scrollTop + m.clientHeight >= m.scrollHeight - 1)
   const edgeX = (r, d) => (d < 0 ? r.scrollLeft <= 0 : r.scrollLeft + r.clientWidth >= r.scrollWidth - 1)
+  const ROWS = '.scrollx, .chips'
+  const PANELS = 'main, .side-left, .side-right'
   const tryBand = (target, axis, d) => {
     if (!d || !target || !target.closest) return
     if (axis === 'x') {
-      const row = target.closest('.scrollx')
+      let row = target.closest(ROWS)
+      // A row that fits without scrolling has nothing to pull past, so look further out.
+      while (row && row.scrollWidth <= row.clientWidth + 1) row = row.parentElement && row.parentElement.closest(ROWS)
       if (!row) return
       if (live.get(row)) { band(row, 'x', d < 0 ? 1 : -1, Math.abs(d)); return }
       if (edgeX(row, d)) band(row, 'x', d < 0 ? 1 : -1, Math.abs(d))
     } else {
-      const m = target.closest('main')
-      const inner = m && m.firstElementChild
-      if (!inner) return
-      const st = live.get(inner)
-      if (st) { band(inner, 'y', d < 0 ? 1 : -1, Math.abs(d)); return }
-      if (edgeY(m, d)) band(inner, 'y', d < 0 ? 1 : -1, Math.abs(d))
+      const m = target.closest(PANELS)
+      if (!m || !m.children.length) return
+      if (live.get(m)) { band(m, 'y', d < 0 ? 1 : -1, Math.abs(d)); return }
+      if (edgeY(m, d)) band(m, 'y', d < 0 ? 1 : -1, Math.abs(d))
     }
   }
   const onWheel = (e) => {

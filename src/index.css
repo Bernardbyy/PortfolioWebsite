@@ -70,7 +70,8 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .disc-ini { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 34px; color: #F3F3F1; }
 /* Scroll areas don't hand their overscroll to the page; where the site draws its own bounce, the browser's is off. */
 main, .scrollx { overscroll-behavior: contain; }
-.rb-on main, .rb-on .scrollx { overscroll-behavior: none; }
+.side-left, .side-right { overscroll-behavior: contain; }
+.rb-on main, .rb-on .scrollx, .rb-on .side-left, .rb-on .side-right, .rb-on .chips { overscroll-behavior: none; }
 .band-y { will-change: auto; }
 /* An enlarged picture's backdrop fades in. */
 .zoom-back { animation: zoom-back 0.45s cubic-bezier(0.32, 0.72, 0, 1); }
@@ -121,7 +122,6 @@ main.page { view-transition-name: page; }
   .hero-line { font-size: 13px !important; line-height: 1.45 !important; }
   .home-secs { gap: 30px !important; margin-top: 28px !important; }
   .home-secs h2 { font-size: 22px !important; line-height: 28px !important; }
-  .o1 { order: 1; } .o2 { order: 2; } .o3 { order: 3; } .o4 { order: 4; }
   .scrollx { margin: 6px -16px 0; padding: 0 10px 6px; scroll-padding: 0 10px; scrollbar-width: none; }
   .scrollx::-webkit-scrollbar { display: none; }
   .scrollx > .card { flex: 0 0 164px !important; width: 164px !important; min-width: 164px !important; max-width: 164px !important; padding: 6px !important; }

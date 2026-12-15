@@ -50,7 +50,7 @@ const Icon = ({ d, size = 22, color = 'currentColor' }) => (
 // Say hello and Get in touch open a WhatsApp chat.
 const WHATSAPP = 'https://wa.me/60183759772'
 const SECTIONS = [
-  ['home', 'Home'], ['projects', 'Projects'], ['toolkit', 'Toolkit'], ['experience', 'Experience'], ['education', 'Education'],
+  ['home', 'Home'], ['projects', 'Projects'], ['experience', 'Experience'], ['education', 'Education'], ['toolkit', 'Toolkit'],
 ]
 const RECENT = ['meetingai', 'boondly', 'jev', 'reporting', 'helpdesk']
 const BUILDING = 'AI agents @ E-Genting'
@@ -605,20 +605,6 @@ export default function App() {
                   </div>
                 </section>
 
-                <div id="sec-toolkit" className="o3" style={S('display: flex; flex-direction: column; gap: 40px')}>
-                {TOOLKIT.map((g) => (
-                  <section key={g.key} aria-label={g.title}>
-                    <div style={S('display: flex; align-items: baseline; justify-content: space-between; gap: 12px')}>
-                      <h2 style={S(H2)}>{g.title}</h2>
-                      <button data-o={'all:' + g.key} onClick={() => go({ view: 'tools', cat: g.key, q: '' })} style={S('border: 0; background: transparent; color: #A9AAAF; font-size: 14px; font-weight: 700; min-height: 32px; white-space: nowrap')}>Show all</button>
-                    </div>
-                    <div className="scrollx snap">
-                      {g.tools.map((x) => <ToolCard key={x.name} x={x} onFind={search} />)}
-                    </div>
-                  </section>
-                ))}
-                </div>
-
                 <section id="sec-experience" className="o2" aria-label="Experience">
                   <div style={S('display: flex; align-items: baseline; justify-content: space-between; gap: 12px')}>
                     <h2 style={S(H2)}>Experience</h2>
@@ -680,6 +666,20 @@ export default function App() {
                     ))}
                   </div>
                 </section>
+
+                <div id="sec-toolkit" className="o3" style={S('display: flex; flex-direction: column; gap: 40px')}>
+                {TOOLKIT.map((g) => (
+                  <section key={g.key} aria-label={g.title}>
+                    <div style={S('display: flex; align-items: baseline; justify-content: space-between; gap: 12px')}>
+                      <h2 style={S(H2)}>{g.title}</h2>
+                      <button data-o={'all:' + g.key} onClick={() => go({ view: 'tools', cat: g.key, q: '' })} style={S('border: 0; background: transparent; color: #A9AAAF; font-size: 14px; font-weight: 700; min-height: 32px; white-space: nowrap')}>Show all</button>
+                    </div>
+                    <div className="scrollx snap">
+                      {g.tools.map((x) => <ToolCard key={x.name} x={x} onFind={search} />)}
+                    </div>
+                  </section>
+                ))}
+                </div>
               </div>
             </div>
           )}
