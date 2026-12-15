@@ -88,7 +88,7 @@ const fmt = (t) => {
 
 function Chip({ sel, onClick, children }) {
   return (
-    <button onClick={onClick} style={S('min-height: 32px; padding: 0 12px; border-radius: 16px; font-size: 14px; font-weight: 500; border: 0; background: ' + (sel ? '#F3F3F1' : '#24252A') + '; color: ' + (sel ? '#08090B' : '#F3F3F1'))}>
+    <button className="glow" onClick={onClick} style={S('min-height: 32px; padding: 0 12px; border-radius: 16px; font-size: 14px; font-weight: 500; border: 0; background: ' + (sel ? '#F3F3F1' : '#24252A') + '; color: ' + (sel ? '#08090B' : '#F3F3F1'))}>
       {children}
     </button>
   )
@@ -486,18 +486,18 @@ export default function App() {
   return (
     <div className="shell">
       <header style={S('display: flex; align-items: center; gap: 8px; padding: 0 8px 0 16px; min-width: 0')}>
-        <button onClick={openPhoto} aria-label="Open Bernard's photo" style={S('flex: 0 0 auto; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 16px; overflow: hidden; background: transparent')}>
+        <button className="glowi" onClick={openPhoto} aria-label="Open Bernard's photo" style={S('flex: 0 0 auto; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 16px; overflow: hidden; background: transparent')}>
           <img src={headshot} alt="" style={S('width: 32px; height: 32px; object-fit: cover; display: block')} />
         </button>
-        <button onClick={() => nav.i > 0 && window.history.back()} aria-label="Go back" style={S('flex: 0 0 auto; ' + ICONBTN + '; opacity: ' + (nav.i > 0 ? 1 : 0.4))}>
+        <button className="glow" onClick={() => nav.i > 0 && window.history.back()} aria-label="Go back" style={S('flex: 0 0 auto; ' + ICONBTN + '; opacity: ' + (nav.i > 0 ? 1 : 0.4))}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F3F3F1" strokeWidth="2" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
         </button>
-        <button onClick={() => nav.i < maxI && window.history.forward()} aria-label="Go forward" className="hide-sm" style={S('flex: 0 0 auto; ' + ICONBTN + '; opacity: ' + (nav.i < maxI ? 1 : 0.4))}>
+        <button onClick={() => nav.i < maxI && window.history.forward()} aria-label="Go forward" className="hide-sm glow" style={S('flex: 0 0 auto; ' + ICONBTN + '; opacity: ' + (nav.i < maxI ? 1 : 0.4))}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F3F3F1" strokeWidth="2" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
         </button>
         <span className="only-sm one" style={S("flex: 1 1 auto; min-width: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 17px")}>Bernard Boon</span>
         <div className="hide-sm" style={S('flex: 1 1 0')} />
-        <button onClick={() => go({ view: 'home', cat: '', q: '' })} aria-label="Home" className="hov hide-sm" style={S('flex: 0 0 auto; width: 48px; height: 48px; border-radius: 24px; border: 0; background: #1F2023; display: flex; align-items: center; justify-content: center')}>
+        <button onClick={() => go({ view: 'home', cat: '', q: '' })} aria-label="Home" className="hov hide-sm glow" style={S('flex: 0 0 auto; width: 48px; height: 48px; border-radius: 24px; border: 0; background: #1F2023; display: flex; align-items: center; justify-content: center')}>
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F3F3F1" strokeWidth="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" /></svg>
         </button>
         <label className="hide-sm" style={S('flex: 0 1 474px; min-width: 0; display: flex; align-items: center; gap: 12px; background: #1F2023; border-radius: 24px; padding: 0 12px; height: 48px')}>
@@ -510,23 +510,23 @@ export default function App() {
           />
         </label>
         <div style={S('flex: 1 1 0')} />
-        <a href={GITHUB} target="_blank" rel="noreferrer" aria-label="GitHub" className="hov hide-sm" style={S('display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 22px; flex: 0 0 auto')}>
+        <a href={GITHUB} target="_blank" rel="noreferrer" aria-label="GitHub" className="hov hide-sm glow" style={S('display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 22px; flex: 0 0 auto')}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F3F3F1" strokeWidth="1.8" aria-hidden="true"><path d="M9 19c-4 1.5-4-2-6-2.5M15 21v-3.5a3 3 0 0 0-.8-2.3c2.7-.3 5.5-1.3 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6 0C6.5 2.5 5.5 2.8 5.5 2.8a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.2c0 4.6 2.8 5.6 5.5 6a3 3 0 0 0-.8 2.3V21" /></svg>
         </a>
-        <a href={LINKEDIN} target="_blank" rel="noreferrer" aria-label="LinkedIn" className="hov hide-sm" style={S('display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 22px; flex: 0 0 auto')}>
+        <a href={LINKEDIN} target="_blank" rel="noreferrer" aria-label="LinkedIn" className="hov hide-sm glow" style={S('display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 22px; flex: 0 0 auto')}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F3F3F1" strokeWidth="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" /><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7" /></svg>
         </a>
-        <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="hov hide-sm" style={S('display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 22px; flex: 0 0 auto')}>
+        <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="hov hide-sm glow" style={S('display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 22px; flex: 0 0 auto')}>
           <Icon d={ICON.whatsapp} size={22} color="#F3F3F1" />
         </a>
-        <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className="hide-sm" style={S('display: inline-flex; align-items: center; height: 40px; padding: 0 18px; border-radius: 20px; background: #F3F3F1; color: #08090B; font-weight: 700; font-size: 14px; text-decoration: none; flex: 0 0 auto')}>Say hello</a>
+        <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className="hide-sm glow" style={S('display: inline-flex; align-items: center; height: 40px; padding: 0 18px; border-radius: 20px; background: #F3F3F1; color: #08090B; font-weight: 700; font-size: 14px; text-decoration: none; flex: 0 0 auto')}>Say hello</a>
       </header>
 
       <div className={chatOpen ? 'app' : 'app nochat'}>
         {/* LEFT: navigation */}
         <aside className="side-left" aria-label="Site navigation" style={S('background: #121316; border-radius: 8px; display: flex; flex-direction: column; min-height: 0; overflow-y: auto; padding: 8px')}>
           <div style={S('display: flex; align-items: center; gap: 12px; padding: 10px 8px 14px')}>
-            <button onClick={openPhoto} aria-label="Open Bernard's photo" style={S('flex: 0 0 auto; width: 52px; height: 52px; padding: 0; border: 2px solid #2A2B30; border-radius: 26px; overflow: hidden; background: transparent')}>
+            <button className="glowi" onClick={openPhoto} aria-label="Open Bernard's photo" style={S('flex: 0 0 auto; width: 52px; height: 52px; padding: 0; border: 2px solid #2A2B30; border-radius: 26px; overflow: hidden; background: transparent')}>
               <img src={headshot} alt="" style={S('width: 100%; height: 100%; object-fit: cover; display: block')} />
             </button>
             <div style={S('min-width: 0')}>
@@ -587,7 +587,7 @@ export default function App() {
           <div style={S('margin: 0 4px 8px; padding: 16px; border-radius: 10px; background: #1E4D43')}>
             <div style={S('font-weight: 700; font-size: 14px')}>Open to AI engineering roles</div>
             <div style={S('font-size: 13px; color: #DDF7EF; margin-top: 4px; line-height: 1.4')}>Agents, guardrails and private AI, based in Malaysia.</div>
-            <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" style={S('display: inline-flex; align-items: center; height: 34px; padding: 0 14px; margin-top: 10px; border-radius: 17px; background: #F3F3F1; color: #08090B; font-weight: 700; font-size: 13px; text-decoration: none')}>Get in touch</a>
+            <a className="glow" href={WHATSAPP} target="_blank" rel="noopener noreferrer" style={S('display: inline-flex; align-items: center; height: 34px; padding: 0 14px; margin-top: 10px; border-radius: 17px; background: #F3F3F1; color: #08090B; font-weight: 700; font-size: 13px; text-decoration: none')}>Get in touch</a>
           </div>
           <div style={S('padding: 0 0 4px')}>
             <a href={GITHUB} target="_blank" rel="noreferrer" className="row glow" style={S(SIDELINK)}><Icon d={ICON.github} size={20} />GitHub</a>
@@ -605,12 +605,12 @@ export default function App() {
             <div className="pad">
               {catChips}
               <div id="sec-home" className="hero" style={S('position: relative; margin-top: 24px; border-radius: 8px; overflow: hidden; display: flex; align-items: flex-end; background: #1A2A27')}>
-                <button onClick={openBanner} aria-label="Open the full photo of the Mount Kinabalu peak" title="See the full photo" className="hero-banner" style={S('position: absolute; inset: 0; padding: 0; border: 0; background: transparent; cursor: zoom-in')}>
+                <button onClick={openBanner} aria-label="Open the full photo of the Mount Kinabalu peak" title="See the full photo" className="hero-banner glowi" style={S('position: absolute; inset: 0; padding: 0; border: 0; background: transparent; cursor: zoom-in')}>
                   <img src={banner} alt="" style={S('width: 100%; height: 100%; object-fit: cover; object-position: center 22%; display: block')} />
                 </button>
                 <div aria-hidden="true" className="hero-shade" style={S('pointer-events: none; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8,9,11,0.88) 0%, rgba(8,9,11,0.55) 45%, rgba(8,9,11,0) 75%)')} />
                 <div className="hero-in" style={S('position: relative; display: flex; align-items: center; gap: 20px; padding: 24px; flex-wrap: wrap')}>
-                  <button onClick={openPhoto} aria-label="Open the full photo of Bernard on a mountain trail" title="See the full photo" className="hero-photo" style={S('flex: 0 0 auto; width: 96px; height: 96px; padding: 0; border: 0; border-radius: 48px; overflow: hidden; background: transparent; box-shadow: 0 4px 24px rgba(0,0,0,0.5); cursor: zoom-in')}>
+                  <button onClick={openPhoto} aria-label="Open the full photo of Bernard on a mountain trail" title="See the full photo" className="hero-photo glowi" style={S('flex: 0 0 auto; width: 96px; height: 96px; padding: 0; border: 0; border-radius: 48px; overflow: hidden; background: transparent; box-shadow: 0 4px 24px rgba(0,0,0,0.5); cursor: zoom-in')}>
                     <img src={headshot} alt="" style={S('width: 100%; height: 100%; object-fit: cover; display: block')} />
                   </button>
                   <div style={S('min-width: 0; max-width: 560px')}>
@@ -622,9 +622,9 @@ export default function App() {
               </div>
 
               <div className="only-sm" style={S('display: flex; align-items: center; gap: 8px; margin-top: 14px')}>
-                <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" style={S('display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 16px; border-radius: 18px; background: #F3F3F1; color: #08090B; font-weight: 700; font-size: 14px; text-decoration: none')}><Icon d={ICON.whatsapp} size={16} color="#08090B" />Say hello</a>
-                <a href={GITHUB} target="_blank" rel="noreferrer" aria-label="GitHub" style={S('display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 18px; border: 1px solid #45464C; color: #F3F3F1')}><Icon d={ICON.github} size={18} /></a>
-                <a href={LINKEDIN} target="_blank" rel="noreferrer" aria-label="LinkedIn" style={S('display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 18px; border: 1px solid #45464C; color: #F3F3F1')}><Icon d={ICON.linkedin} size={18} /></a>
+                <a className="glow" href={WHATSAPP} target="_blank" rel="noopener noreferrer" style={S('display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 16px; border-radius: 18px; background: #F3F3F1; color: #08090B; font-weight: 700; font-size: 14px; text-decoration: none')}><Icon d={ICON.whatsapp} size={16} color="#08090B" />Say hello</a>
+                <a className="glow" href={GITHUB} target="_blank" rel="noreferrer" aria-label="GitHub" style={S('display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 18px; border: 1px solid #45464C; color: #F3F3F1')}><Icon d={ICON.github} size={18} /></a>
+                <a className="glow" href={LINKEDIN} target="_blank" rel="noreferrer" aria-label="LinkedIn" style={S('display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 18px; border: 1px solid #45464C; color: #F3F3F1')}><Icon d={ICON.linkedin} size={18} /></a>
                 <span style={S('margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #1ED760; white-space: nowrap')}><span aria-hidden="true" style={S('width: 7px; height: 7px; border-radius: 4px; background: #1ED760')} />Open to AI roles</span>
               </div>
 
@@ -632,7 +632,7 @@ export default function App() {
                 <section id="sec-projects" className="o1" aria-label="Featured projects">
                   <div style={S('display: flex; align-items: baseline; justify-content: space-between; gap: 12px')}>
                     <h2 style={S(H2)}>Featured projects</h2>
-                    <button onClick={() => go({ view: 'all', cat: '', q: '' })} style={S('border: 0; background: transparent; color: #A9AAAF; font-size: 14px; font-weight: 700; min-height: 32px')}>Show all</button>
+                    <button className="glow" onClick={() => go({ view: 'all', cat: '', q: '' })} style={S('border: 0; background: transparent; color: #A9AAAF; font-size: 14px; font-weight: 700; min-height: 32px')}>Show all</button>
                   </div>
                   <div className="scrollx">
                     {FEATURED.map(byId).map((p) => <ProjectCard key={p.id} p={p} onOpen={() => open(p.id)} />)}
@@ -642,14 +642,14 @@ export default function App() {
                 <section id="sec-experience" className="o2" aria-label="Experience">
                   <div style={S('display: flex; align-items: baseline; justify-content: space-between; gap: 12px')}>
                     <h2 style={S(H2)}>Experience</h2>
-                    <a href={resumeHref || '#/'} onClick={onResume} download={resumeHref ? '' : undefined} style={S('color: #A9AAAF; font-size: 14px; font-weight: 700; text-decoration: none; min-height: 32px; display: inline-flex; align-items: center')}>Download resume</a>
+                    <a className="glow" href={resumeHref || '#/'} onClick={onResume} download={resumeHref ? '' : undefined} style={S('color: #A9AAAF; font-size: 14px; font-weight: 700; text-decoration: none; min-height: 32px; display: inline-flex; align-items: center')}>Download resume</a>
                   </div>
                   {resumeNote && !resumeHref && <p style={S('margin: 0; color: #F2C27A; font-size: 13px')}>The resume download is coming soon. For now, <a href={'mailto:' + EMAIL}>email me</a> and I’ll send it over.</p>}
                   <div className="only-sm" style={S('display: flex; flex-direction: column; gap: 4px; margin-top: 10px')}>
                     {EXPERIENCE.map((x) => {
                       const on = openJob === x.org
                       return (
-                        <button key={x.org} onClick={() => setOpenJob(on ? '' : x.org)} aria-expanded={on} style={S('display: block; width: 100%; padding: 6px 0; border: 0; background: transparent; color: #F3F3F1; text-align: left')}>
+                        <button className="glow" key={x.org} onClick={() => setOpenJob(on ? '' : x.org)} aria-expanded={on} style={S('display: block; width: 100%; padding: 6px 0; border: 0; background: transparent; color: #F3F3F1; text-align: left')}>
                           <span style={S('display: flex; align-items: center; gap: 12px')}>
                             <span style={S("flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 4px; overflow: hidden; font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: #3FD0B0; background: " + (x.logo ? x.bg : '#1A2A27'))}>
                               {x.logo ? <img src={x.logo} alt={x.org + ' logo'} loading="lazy" style={S('width: 78%; height: 78%; object-fit: contain; display: block')} /> : x.ini}
@@ -706,7 +706,7 @@ export default function App() {
                   <section key={g.key} aria-label={g.title}>
                     <div style={S('display: flex; align-items: baseline; justify-content: space-between; gap: 12px')}>
                       <h2 style={S(H2)}>{g.title}</h2>
-                      <button data-o={'all:' + g.key} onClick={() => go({ view: 'tools', cat: g.key, q: '' })} style={S('border: 0; background: transparent; color: #A9AAAF; font-size: 14px; font-weight: 700; min-height: 32px; white-space: nowrap')}>Show all</button>
+                      <button className="glow" data-o={'all:' + g.key} onClick={() => go({ view: 'tools', cat: g.key, q: '' })} style={S('border: 0; background: transparent; color: #A9AAAF; font-size: 14px; font-weight: 700; min-height: 32px; white-space: nowrap')}>Show all</button>
                     </div>
                     <div className="scrollx snap">
                       {g.tools.map((x) => <ToolCard key={x.name} x={x} onFind={search} />)}
@@ -762,7 +762,7 @@ export default function App() {
                 <div style={S('margin-top: 18px')}>
                   <p style={S('margin: 0 0 8px; color: #A9AAAF; font-size: 14px')}>{hits.length + (hits.length === 1 ? ' project' : ' projects')}</p>
                   {hits.map((p) => (
-                    <button key={p.id} onClick={() => open(p.id)} className="row" style={S('display: flex; align-items: center; gap: 12px; width: 100%; padding: 6px 0; border: 0; border-radius: 6px; background: transparent; color: #F3F3F1; text-align: left')}>
+                    <button key={p.id} onClick={() => open(p.id)} className="row glow" style={S('display: flex; align-items: center; gap: 12px; width: 100%; padding: 6px 0; border: 0; border-radius: 6px; background: transparent; color: #F3F3F1; text-align: left')}>
                       <Cover p={p} size={52} font={16} />
                       <span style={S('min-width: 0')}>
                         <span className="one" style={S('display: block; font-size: 15px; font-weight: 500')}>{p.title}</span>
@@ -781,7 +781,7 @@ export default function App() {
                   <h2 style={S('font-size: 16px; margin: 22px 0 10px')}>Browse all</h2>
                   <div style={S('display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px')}>
                     {browseTiles.map((t) => (
-                      <button key={t.label} onClick={t.go} className="tile" style={S('position: relative; height: 98px; overflow: hidden; padding: 10px 12px; border: 0; border-radius: 6px; text-align: left; color: #FFFFFF; font-size: 15px; font-weight: 700; line-height: 1.2; background: ' + t.color)}>
+                      <button key={t.label} onClick={t.go} className="tile glow" style={S('position: relative; height: 98px; overflow: hidden; padding: 10px 12px; border: 0; border-radius: 6px; text-align: left; color: #FFFFFF; font-size: 15px; font-weight: 700; line-height: 1.2; background: ' + t.color)}>
                         <span style={S('position: relative; z-index: 1; display: block; max-width: 70%')}>{t.label}</span>
                         <span aria-hidden="true" style={S("position: absolute; right: -14px; bottom: -6px; width: 66px; height: 66px; transform: rotate(25deg); display: flex; align-items: center; justify-content: center; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.35); font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px; border-radius: " + (t.round ? '50%' : '4px') + '; background: ' + (t.bg || '#1F1F1F'))}>
                           {t.img ? <img src={t.img} alt="" loading="lazy" style={S('width: ' + (t.round || t.contain ? '58%' : '100%') + '; height: ' + (t.round || t.contain ? '58%' : '100%') + '; object-fit: ' + (t.round || t.contain ? 'contain' : 'cover') + '; object-position: top left; display: block')} /> : t.ini}
@@ -811,14 +811,14 @@ export default function App() {
               <div className="pad" style={S('padding-top: 24px')}>
                 <div style={S('display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px')}>
                   {cp.pub && (
-                    <button onClick={togglePlay} aria-label={playing ? 'Pause' : 'Play'} style={S('width: 56px; height: 56px; border-radius: 28px; border: 0; background: #3FD0B0; display: flex; align-items: center; justify-content: center')}>
+                    <button className="glow" onClick={togglePlay} aria-label={playing ? 'Pause' : 'Play'} style={S('width: 56px; height: 56px; border-radius: 28px; border: 0; background: #3FD0B0; display: flex; align-items: center; justify-content: center')}>
                       <PlayIcon playing={playing} size={22} />
                     </button>
                   )}
-                  {cp.repo && <a href={cp.repo} target="_blank" rel="noreferrer" style={S('display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid #45464C; color: #F3F3F1; font-weight: 600; font-size: 14px; text-decoration: none')}>View the code on GitHub</a>}
+                  {cp.repo && <a className="glow" href={cp.repo} target="_blank" rel="noreferrer" style={S('display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid #45464C; color: #F3F3F1; font-weight: 600; font-size: 14px; text-decoration: none')}>View the code on GitHub</a>}
                   <div style={S('flex: 1')} />
-                  <button onClick={() => step(-1)} className="hov hide-sm" style={S('height: 40px; padding: 0 14px; border-radius: 20px; border: 0; background: #1E1F23; color: #F3F3F1; font-size: 14px')}>Previous project</button>
-                  <button onClick={() => step(1)} className="hov hide-sm" style={S('height: 40px; padding: 0 14px; border-radius: 20px; border: 0; background: #1E1F23; color: #F3F3F1; font-size: 14px')}>Next project</button>
+                  <button onClick={() => step(-1)} className="hov hide-sm glow" style={S('height: 40px; padding: 0 14px; border-radius: 20px; border: 0; background: #1E1F23; color: #F3F3F1; font-size: 14px')}>Previous project</button>
+                  <button onClick={() => step(1)} className="hov hide-sm glow" style={S('height: 40px; padding: 0 14px; border-radius: 20px; border: 0; background: #1E1F23; color: #F3F3F1; font-size: 14px')}>Next project</button>
                 </div>
                 {playNote && <p style={S('margin: 10px 0 0; font-size: 13px; color: #A9AAAF')}>{playNote}</p>}
                 {(cp.problem || cp.solution) && (
@@ -846,7 +846,7 @@ export default function App() {
                     {shots.length > 1 && (
                       <div className="scrollx snap only-sm">
                         {shots.map((x, k) => (
-                          <button key={x.label} onClick={() => openZoom(x.src, x.alt, 'Enlarged screenshot')} aria-label={'Enlarge screenshot ' + (k + 1) + ': ' + x.label} style={S('flex: 0 0 82%; max-width: 340px; padding: 0 6px; border: 0; background: transparent; color: #A9AAAF; text-align: left; cursor: zoom-in')}>
+                          <button className="glowi" key={x.label} onClick={() => openZoom(x.src, x.alt, 'Enlarged screenshot')} aria-label={'Enlarge screenshot ' + (k + 1) + ': ' + x.label} style={S('flex: 0 0 82%; max-width: 340px; padding: 0 6px; border: 0; background: transparent; color: #A9AAAF; text-align: left; cursor: zoom-in')}>
                             <img src={x.src} alt={x.alt} loading="lazy" style={S('width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; border-radius: 8px; display: block; background: #0B0F1C')} />
                             <span className="one" style={S('display: block; font-size: 12px; margin-top: 6px')}>{(k + 1) + ' of ' + shots.length + ' · ' + x.label}</span>
                           </button>
@@ -855,21 +855,21 @@ export default function App() {
                     )}
                     {(shots.length ? shots[si].src : cp.img) && (
                       <div className={shots.length > 1 ? 'hide-sm' : ''}>
-                        <button onClick={() => openZoom(shots.length ? shots[si].src : cp.img, shots.length ? shots[si].alt : cp.imgAlt, 'Enlarged screenshot')} aria-label="Enlarge this screenshot" title="See it larger" style={S('display: block; width: 100%; max-width: 1000px; padding: 0; border: 0; border-radius: 10px; background: transparent; cursor: zoom-in')}>
+                        <button className="glowi" onClick={() => openZoom(shots.length ? shots[si].src : cp.img, shots.length ? shots[si].alt : cp.imgAlt, 'Enlarged screenshot')} aria-label="Enlarge this screenshot" title="See it larger" style={S('display: block; width: 100%; max-width: 1000px; padding: 0; border: 0; border-radius: 10px; background: transparent; cursor: zoom-in')}>
                           <img ref={mainShot} src={shots.length ? shots[si].src : cp.img} alt={shots.length ? shots[si].alt : cp.imgAlt} style={S('width: 100%; border-radius: 10px; display: block; background: #0B0F1C')} />
                         </button>
                         <p style={S('font-size: 13px; color: #A9AAAF; margin: 6px 0 0')}>{shots.length ? (si + 1) + ' of ' + shots.length + ': ' + shots[si].alt : cp.imgCaption}</p>
                         {shots.length > 1 && (
                           <div style={S('display: flex; align-items: center; gap: 8px; margin-top: 10px; max-width: 1000px')}>
-                            <button onClick={() => pickShot((si - 1 + shots.length) % shots.length, { dir: -1 })} className="hov" aria-label="Previous screenshot" style={S('flex: 0 0 44px; height: 44px; border-radius: 22px; border: 0; background: #1E1F23; color: #F3F3F1; font-size: 18px')}>‹</button>
+                            <button onClick={() => pickShot((si - 1 + shots.length) % shots.length, { dir: -1 })} className="hov glow" aria-label="Previous screenshot" style={S('flex: 0 0 44px; height: 44px; border-radius: 22px; border: 0; background: #1E1F23; color: #F3F3F1; font-size: 18px')}>‹</button>
                             <div style={S('display: flex; gap: 8px; overflow-x: auto; flex: 1 1 auto; padding-bottom: 4px')}>
                               {shots.map((x, k) => (
-                                <button key={x.label} onClick={(e) => pickShot(k, { rect: e.currentTarget.getBoundingClientRect() })} aria-label={x.label} title={x.label} style={S('flex: 0 0 120px; padding: 0; border-radius: 8px; overflow: hidden; background: #0B0F1C; border: 2px solid ' + (k === si ? '#3FD0B0' : 'transparent'))}>
+                                <button className="glowi" key={x.label} onClick={(e) => pickShot(k, { rect: e.currentTarget.getBoundingClientRect() })} aria-label={x.label} title={x.label} style={S('flex: 0 0 120px; padding: 0; border-radius: 8px; overflow: hidden; background: #0B0F1C; border: 2px solid ' + (k === si ? '#3FD0B0' : 'transparent'))}>
                                   <img src={x.src} alt="" loading="lazy" style={S('width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: top left; display: block')} />
                                 </button>
                               ))}
                             </div>
-                            <button onClick={() => pickShot((si + 1) % shots.length, { dir: 1 })} className="hov" aria-label="Next screenshot" style={S('flex: 0 0 44px; height: 44px; border-radius: 22px; border: 0; background: #1E1F23; color: #F3F3F1; font-size: 18px')}>›</button>
+                            <button onClick={() => pickShot((si + 1) % shots.length, { dir: 1 })} className="hov glow" aria-label="Next screenshot" style={S('flex: 0 0 44px; height: 44px; border-radius: 22px; border: 0; background: #1E1F23; color: #F3F3F1; font-size: 18px')}>›</button>
                           </div>
                         )}
                       </div>
@@ -897,10 +897,10 @@ export default function App() {
         {/* RIGHT: the chatbot comes in phase 2 */}
         {!chatOpen && (
           <aside className="chat-rail" aria-label="Ask my AI, collapsed">
-            <button onClick={toggleChat} aria-label="Open Ask my AI" title="Open Ask my AI" className="chat-handle">
+            <button onClick={toggleChat} aria-label="Open Ask my AI" title="Open Ask my AI" className="chat-handle glow">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
             </button>
-            <button onClick={toggleChat} aria-label="Open Ask my AI" title="Open Ask my AI" className="hov" style={S('width: 44px; height: 44px; border-radius: 22px; border: 0; background: #1F2023; display: flex; align-items: center; justify-content: center')}>
+            <button onClick={toggleChat} aria-label="Open Ask my AI" title="Open Ask my AI" className="hov glow" style={S('width: 44px; height: 44px; border-radius: 22px; border: 0; background: #1F2023; display: flex; align-items: center; justify-content: center')}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3FD0B0" strokeWidth="2" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" /></svg>
             </button>
             <button onClick={toggleChat} aria-hidden="true" tabIndex={-1} style={S('border: 0; background: transparent; color: #A9AAAF; font-size: 13px; font-weight: 600; writing-mode: vertical-rl; padding: 4px 0')}>Ask my AI</button>
@@ -908,7 +908,7 @@ export default function App() {
         )}
         {chatOpen && (
           <aside ref={chatRef} className="side-right" aria-label="Ask my AI, coming soon" style={S('position: relative; background: #121316; border-radius: 8px; padding: 16px 16px 16px 30px; overflow-y: auto; min-height: 0; flex-direction: column; display: flex')}>
-            <button onClick={toggleChat} aria-label="Collapse Ask my AI" title="Collapse" className="chat-handle">
+            <button onClick={toggleChat} aria-label="Collapse Ask my AI" title="Collapse" className="chat-handle glow">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
             </button>
             <div style={S('display: flex; align-items: center; justify-content: space-between; gap: 8px')}>
@@ -920,7 +920,7 @@ export default function App() {
             <p style={S('text-align: center; color: #A9AAAF; font-size: 13px; line-height: 1.5; margin: 6px 0 0')}>For now, pick a question and I'll take you there.</p>
             <div style={S('display: flex; flex-direction: column; gap: 8px; margin-top: 14px')}>
               {chips.map((ch) => (
-                <button key={ch.label} onClick={ch.go} className="hov" style={S('min-height: 44px; text-align: left; padding: 8px 14px; border-radius: 22px; border: 1px solid #3A3B40; background: transparent; color: #F3F3F1; font-size: 14px')}>{ch.label}</button>
+                <button key={ch.label} onClick={ch.go} className="hov glow" style={S('min-height: 44px; text-align: left; padding: 8px 14px; border-radius: 22px; border: 1px solid #3A3B40; background: transparent; color: #F3F3F1; font-size: 14px')}>{ch.label}</button>
               ))}
             </div>
             <div style={S('flex: 1 1 auto')} />
@@ -934,7 +934,7 @@ export default function App() {
 
       {/* BOTTOM: player bar steps through projects */}
       <footer aria-label="Now playing" className="player">
-        <button onClick={() => open(nav.cur)} className="hov now" style={S('display: flex; align-items: center; gap: 12px; min-width: 0; padding: 6px; border: 0; border-radius: 8px; background: transparent; color: #F3F3F1; text-align: left')}>
+        <button onClick={() => open(nav.cur)} className="hov now glow" style={S('display: flex; align-items: center; gap: 12px; min-width: 0; padding: 6px; border: 0; border-radius: 8px; background: transparent; color: #F3F3F1; text-align: left')}>
           <Cover p={cp} size={56} font={16} />
           <span style={S('min-width: 0')}>
             <span className="one" style={S('display: block; font-weight: 600; font-size: 14px')}>{cp.title}</span>
@@ -943,16 +943,16 @@ export default function App() {
         </button>
         <div style={S('display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0')}>
           <div style={S('display: flex; align-items: center; gap: 16px')}>
-            <button onClick={() => open(ids[Math.floor(Math.random() * ids.length)])} aria-label="Open a random project" className="hov hide-sm" style={S(ICONBTN)}>
+            <button onClick={() => open(ids[Math.floor(Math.random() * ids.length)])} aria-label="Open a random project" className="hov hide-sm glow" style={S(ICONBTN)}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C9CACE" strokeWidth="2" aria-hidden="true"><path d="M3 6h4l10 12h4M3 18h4l3-3.6M14 9.6L17 6h4M18 3l3 3-3 3M18 15l3 3-3 3" /></svg>
             </button>
-            <button onClick={() => step(-1)} aria-label="Previous project" className="hov" style={S(ICONBTN)}>
+            <button onClick={() => step(-1)} aria-label="Previous project" className="hov glow" style={S(ICONBTN)}>
               <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 5L9 12l10 7z" fill="#C9CACE" stroke="#C9CACE" strokeWidth="2" /></svg>
             </button>
-            <button onClick={togglePlay} aria-label={playing ? 'Pause' : 'Play'} style={S(ICONBTN + '; background: #F3F3F1')}>
+            <button className="glow" onClick={togglePlay} aria-label={playing ? 'Pause' : 'Play'} style={S(ICONBTN + '; background: #F3F3F1')}>
               <PlayIcon playing={playing} size={18} />
             </button>
-            <button onClick={() => step(1)} aria-label="Next project" className="hov" style={S(ICONBTN)}>
+            <button onClick={() => step(1)} aria-label="Next project" className="hov glow" style={S(ICONBTN)}>
               <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M5 5l10 7-10 7z" fill="#C9CACE" stroke="#C9CACE" strokeWidth="2" /></svg>
             </button>
           </div>
@@ -963,10 +963,10 @@ export default function App() {
           </div>
         </div>
         <div className="hide-sm" style={S('display: flex; align-items: center; justify-content: flex-end; gap: 4px')}>
-          <a href={resumeHref || '#/'} onClick={onResume} download={resumeHref ? '' : undefined} aria-label="Download resume" className="hov hide-sm" style={S('width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center')}>
+          <a href={resumeHref || '#/'} onClick={onResume} download={resumeHref ? '' : undefined} aria-label="Download resume" className="hov hide-sm glow" style={S('width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center')}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C9CACE" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v8M8.5 11.5L12 15l3.5-3.5" /></svg>
           </a>
-          <button onClick={toggleChat} aria-label={chatOpen ? 'Hide Ask my AI' : 'Show Ask my AI'} className="hide-md" style={S('width: 44px; height: 44px; border-radius: 22px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center')}>
+          <button onClick={toggleChat} aria-label={chatOpen ? 'Hide Ask my AI' : 'Show Ask my AI'} className="hide-md glow" style={S('width: 44px; height: 44px; border-radius: 22px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center')}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={chatOpen ? '#3FD0B0' : '#C9CACE'} strokeWidth="2" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" /></svg>
           </button>
         </div>
@@ -987,7 +987,7 @@ export default function App() {
       {zoom && (
         <div ref={zoomBack} role="dialog" aria-modal="true" aria-label={zoom.label} onClick={closeZoom} className="zoom-back" style={S('position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(0,0,0,0.86); cursor: zoom-out')}>
           <img ref={zoomImg} src={zoom.src} alt={zoom.alt} onLoad={zoomEnter} onClick={(e) => e.stopPropagation()} style={S('max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; box-shadow: 0 8px 48px rgba(0,0,0,0.6); cursor: default')} />
-          <button onClick={(e) => { e.stopPropagation(); closeZoom() }} aria-label="Close" autoFocus style={S('position: absolute; top: 16px; right: 16px; width: 44px; height: 44px; border: 0; border-radius: 22px; background: #1F2023; color: #F3F3F1; font-size: 22px; line-height: 1')}>×</button>
+          <button className="glow" onClick={(e) => { e.stopPropagation(); closeZoom() }} aria-label="Close" autoFocus style={S('position: absolute; top: 16px; right: 16px; width: 44px; height: 44px; border: 0; border-radius: 22px; background: #1F2023; color: #F3F3F1; font-size: 22px; line-height: 1')}>×</button>
         </div>
       )}
     </div>

@@ -41,7 +41,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .big { font-size: 64px; }
 .kicker { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #A9AAAF; }
 
-.hov:hover { background: #24252A !important; }
+.hov:hover { background: #1F2025 !important; }
 .row:hover { background: #1F2025 !important; }
 .card { transition: background 0.15s ease; }
 /* A section lights up briefly when the sidebar jumps to it. */
@@ -156,3 +156,15 @@ main.page { view-transition-name: page; }
 .side-left .row.glow:hover, .side-left .row.glow:focus-visible { background: #1F2025 !important; color: #F3F3F1 !important; }
 .recent-chev { transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
 @media (prefers-reduced-motion: reduce) { .recent-chev { transition: none; } }
+
+/* One hover look for everything you can click: a soft green glow from the bottom, a thin green edge
+   and a faint green halo. Pictures get the same glow laid over them. */
+.glow::before { border-radius: inherit; }
+.chat-handle, .chat-handle.glow { position: absolute; }
+.glowi { position: relative; }
+.glowi::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 0.25s ease; z-index: 1;
+  background: linear-gradient(to top, rgba(30, 215, 96, 0.16) 0%, rgba(30, 215, 96, 0.05) 45%, rgba(30, 215, 96, 0) 75%);
+  box-shadow: inset -1px -1px 0 rgba(30, 215, 96, 0.35), inset 0 0 0 1px rgba(30, 215, 96, 0.18); }
+.glowi:hover::after, .glowi:focus-visible::after { opacity: 1; }
+.glowi:hover, .glowi:focus-visible { box-shadow: 0 8px 28px rgba(30, 215, 96, 0.12); }
+@media (prefers-reduced-motion: reduce) { .glowi::after { transition: none; } }
