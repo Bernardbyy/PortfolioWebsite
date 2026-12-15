@@ -27,11 +27,13 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 
 .shell { height: 100vh; height: 100dvh; display: grid; grid-template-rows: 56px minmax(0, 1fr) 88px; background: #08090B; }
 .app { display: grid; grid-template-columns: minmax(280px, 16%) minmax(0, 1fr) minmax(280px, 17%); gap: 8px; padding: 0 8px; min-height: 0; }
-.app.nochat { grid-template-columns: minmax(280px, 16%) minmax(0, 1fr); }
+.app.nochat { grid-template-columns: minmax(280px, 16%) minmax(0, 1fr) 64px; }
+/* The chat panel folds down to a slim strip on the right; one click opens it again. */
+.chat-rail { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 12px 0; background: #121316; border-radius: 8px; min-height: 0; }
 .player { display: grid; grid-template-columns: minmax(0, 30%) minmax(0, 40%) minmax(0, 30%); align-items: center; padding: 0 8px; }
 .pad { padding: 16px 40px 40px; }
 .band { padding: 64px 40px 24px; }
-.hero { min-height: 340px; }
+.hero { min-height: 272px; }
 .big { font-size: 64px; }
 .kicker { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #A9AAAF; }
 
@@ -93,7 +95,7 @@ main.page { view-transition-name: page; }
 
 @media (max-width: 1100px) {
   .app, .app.nochat { grid-template-columns: 280px minmax(0, 1fr); }
-  .side-right, .hide-md { display: none !important; }
+  .side-right, .chat-rail, .hide-md { display: none !important; }
 }
 @media (min-width: 761px) { .only-sm { display: none !important; } }
 @media (max-width: 760px) {
@@ -107,7 +109,7 @@ main.page { view-transition-name: page; }
   .chips { flex-wrap: nowrap !important; overflow-x: auto; margin: 0 -16px; padding: 0 16px; scrollbar-width: none; }
   .chips::-webkit-scrollbar { display: none; }
   .chips > * { flex: 0 0 auto; min-height: 34px !important; border-radius: 17px !important; padding: 0 15px !important; }
-  .hero { min-height: 230px; margin-top: 14px !important; border-radius: 12px !important; }
+  .hero { margin-top: 14px !important; border-radius: 12px !important; }
   .hero-shade { background: linear-gradient(0deg, rgba(8, 9, 11, 0.92) 8%, rgba(8, 9, 11, 0.2) 70%) !important; }
   .hero-in { padding: 14px !important; gap: 10px 12px !important; }
   .hero-photo { width: 56px !important; height: 56px !important; border-radius: 28px !important; }
@@ -131,7 +133,7 @@ main.page { view-transition-name: page; }
   .player { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
   .pad { padding: 16px 16px 32px; }
   .band { padding: 32px 16px 20px; }
-  .hero { min-height: 260px; }
+  .hero { min-height: 208px; }
   .big { font-size: 40px; }
 }
 @media (prefers-reduced-motion: reduce) { .zoom-back { animation: none; } .scrollx.snap { scroll-behavior: auto; } ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } .flash::after { animation: none; opacity: 0; } .card, .disc img, .glow::before, .playbtn, .disc { transition: none; } .card:hover .disc img { transform: none; } }

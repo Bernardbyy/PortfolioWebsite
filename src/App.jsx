@@ -162,7 +162,8 @@ export default function App() {
   const [zoom, setZoom] = useState(null)
   const [active, setActive] = useState('home')
   const pendingScroll = useRef('')
-  const [chatOpen, setChatOpen] = useState(true)
+  const [chatOpen, setChatOpen] = useState(() => { try { return localStorage.getItem('chat') !== 'closed' } catch { return true } })
+  useEffect(() => { try { localStorage.setItem('chat', chatOpen ? 'open' : 'closed') } catch { /* private mode */ } }, [chatOpen])
   const [resumeNote, setResumeNote] = useState(false)
   const [openJob, setOpenJob] = useState('')
   const [shot, setShot] = useState(0)
@@ -861,11 +862,24 @@ export default function App() {
         </main>
 
         {/* RIGHT: the chatbot comes in phase 2 */}
+        {!chatOpen && (
+          <aside className="chat-rail" aria-label="Ask my AI, collapsed">
+            <button onClick={toggleChat} aria-label="Open Ask my AI" title="Open Ask my AI" className="hov" style={S('width: 44px; height: 44px; border-radius: 22px; border: 0; background: #1F2023; display: flex; align-items: center; justify-content: center')}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3FD0B0" strokeWidth="2" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" /></svg>
+            </button>
+            <button onClick={toggleChat} aria-hidden="true" tabIndex={-1} style={S('border: 0; background: transparent; color: #A9AAAF; font-size: 13px; font-weight: 600; writing-mode: vertical-rl; padding: 4px 0')}>Ask my AI</button>
+          </aside>
+        )}
         {chatOpen && (
           <aside ref={chatRef} className="side-right" aria-label="Ask my AI, coming soon" style={S('background: #121316; border-radius: 8px; padding: 16px; overflow-y: auto; min-height: 0; flex-direction: column; display: flex')}>
             <div style={S('display: flex; align-items: center; justify-content: space-between; gap: 8px')}>
               <div style={S('font-weight: 700; font-size: 16px')}>Ask my AI</div>
-              <span style={S('font-size: 12px; font-weight: 700; color: #08090B; background: #F2A541; border-radius: 10px; padding: 3px 8px')}>Coming soon</span>
+              <span style={S('display: flex; align-items: center; gap: 6px')}>
+                <span style={S('font-size: 12px; font-weight: 700; color: #08090B; background: #F2A541; border-radius: 10px; padding: 3px 8px')}>Coming soon</span>
+                <button onClick={toggleChat} aria-label="Collapse Ask my AI" title="Collapse" className="hov" style={S(ICONBTN)}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9CACE" strokeWidth="2" aria-hidden="true"><path d="M13 6l6 6-6 6M5 6l6 6-6 6" /></svg>
+                </button>
+              </span>
             </div>
             <div style={S('flex: 1 1 auto')} />
             <div style={S('font-weight: 700; font-size: 24px; line-height: 1.2; text-align: center; margin-top: 12px')}>Ask me anything about Bernard</div>
