@@ -115,12 +115,12 @@ const icon = (f) => toolIcons['../assets/site/tools/' + f + '.svg']
 // Circle colour behind each logo: the brand colour where the logo is white, a pale tint where it is in colour.
 const BG = {
   langgraph: '#1C3C3C', langsmith: '#2F6F6A', langfuse: '#EAF2FF', crewai: '#FFE4E1', n8n: '#FDE7EE', rag: '#EFE9FF',
-  openai: '#10A37F', claude: '#F5EFE6', gemini: '#E8F0FE', ollama: '#4B5563', openrouter: '#6366F1', typesafe: '#7C3AED',
-  pytorch: '#FDE9E4', huggingface: '#FFF4CC', ultralytics: '#0B1F5C', opencv: '#E8F3FF', scikitlearn: '#FDF0E3', whisper: '#E3F6EF',
+  openai: '#10A37F', claude: '#F5EFE6', gemini: '#E8F0FE', ollama: '#4B5563', openrouter: '#25272D', typesafe: '#7C3AED',
+  pytorch: '#FDE9E4', huggingface: '#FFF4CC', ultralytics: '#0B1F5C', opencv: '#E8F3FF', scikitlearn: '#FDF0E3', whisper: '#10A37F', pyannote: '#25272D',
   python: '#E8F1FA', fastapi: '#E0F4F2', docker: '#E3F4FB', azure: '#E5F1FB', googlecloud: '#F1F3F4', cloudflare: '#FEF0E3',
   git: '#FDE8E3', nextjs: '#EDEDED', react: '#20232A', javascript: '#FFF7CC',
   pandas: '#150458', mysql: '#00546B', kafka: '#E9E7F2', presidio: '#ECE6F7',
-  numpy: '#E6EEF3', falcon: '#FFF4E0', gmail: '#FDECEA', googlemaps: '#E8F0FE',
+  numpy: '#E6EEF3', falcon: '#FFF4E0', gmail: '#FFFFFF', googlemaps: '#FFFFFF',
 }
 const t = (name, file, kind, find) => ({ name, icon: icon(file), bg: BG[file] || '#2A2B30', kind, find: find === undefined ? name : find })
 
@@ -150,7 +150,7 @@ export const TOOLKIT = [
       t('YOLOv11', 'ultralytics', 'Object detection'),
       t('OpenCV', 'opencv', 'Computer vision'),
       t('Scikit-learn', 'scikitlearn', 'Machine learning', ''),
-      t('Whisper', 'whisper', 'Speech to text'),
+      t('Whisper', 'openai', 'Speech to text'),
     ],
   },
   {
@@ -186,6 +186,7 @@ const MORE_TOOLS = [
   t('Falcon', 'falcon', 'API framework', ''),
   t('Gmail API', 'gmail', 'Email', ''),
   t('Places API', 'googlemaps', 'Maps data', ''),
+  t('pyannote', 'pyannote', 'Speaker labels', ''),
 ]
 const SAME_LOGO = { ChatGPT: 'OpenAI', 'Azure OpenAI': 'Azure', 'API Management': 'Azure', 'Azure AI Search': 'Azure' }
 const KIND = {
