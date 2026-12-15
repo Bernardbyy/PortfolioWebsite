@@ -195,12 +195,8 @@ main.page { view-transition-name: page; }
   .glowi:hover { box-shadow: none; }
 }
 
-/* Star pulse: a soft ring every 6s until the visitor opens the chat */
-.rail-star { position: relative; }
-.rail-star::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(30, 215, 96, 0.75); opacity: 0; pointer-events: none; }
-.chat-rail.pulse .rail-star::after { animation: star-ring 6s cubic-bezier(0.22, 1, 0.36, 1) 1.5s infinite; }
-.chat-rail.pulse .rail-star svg { animation: star-twinkle 6s cubic-bezier(0.34, 1.56, 0.64, 1) 1.5s infinite; transform-origin: 50% 50%; }
-.chat-rail.pulse:hover .rail-star::after, .chat-rail.pulse:hover .rail-star svg { animation-play-state: paused; }
-@keyframes star-ring { 0% { transform: scale(1); opacity: 0.7; } 20% { transform: scale(1.6); opacity: 0; } 100% { transform: scale(1.6); opacity: 0; } }
-@keyframes star-twinkle { 0% { transform: rotate(0) scale(1); } 5% { transform: rotate(24deg) scale(1.18); } 11% { transform: rotate(0) scale(1); } 100% { transform: rotate(0) scale(1); } }
-@media (prefers-reduced-motion: reduce) { .chat-rail.pulse .rail-star::after, .chat-rail.pulse .rail-star svg { animation: none; } }
+/* Comet beam: runs clockwise round the folded rail's edge */
+.rail-beam { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 1; filter: drop-shadow(0 0 3px rgba(30, 215, 96, 0.55)); }
+.rail-beam rect { fill: none; stroke: #1ED760; stroke-width: 1.5px; stroke-linecap: butt; stroke-dashoffset: var(--o); animation: rail-comet 3.5s linear infinite; }
+@keyframes rail-comet { from { stroke-dashoffset: var(--o); } to { stroke-dashoffset: calc(var(--o) - 100); } }
+@media (prefers-reduced-motion: reduce) { .rail-beam { display: none; } }

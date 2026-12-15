@@ -57,6 +57,10 @@ const RECENT = ['meetingai', 'boondly', 'jev', 'reporting', 'helpdesk']
 const BUILDING = 'AI agents @ E-Genting'
 const SIDELINK = 'display: flex; align-items: center; gap: 14px; min-height: 40px; padding: 0 12px; border-radius: 6px; color: #C9CACE; font-size: 15px; font-weight: 500; text-decoration: none; border: 0; background: transparent; width: 100%; text-align: left'
 // One fixed size for every card in a row, so a long name or a missing picture can't change it.
+// Comet beam round the folded chat rail: a bright head and a tail that fades out, about 30% of the edge long.
+const BEAM_SEG = 1.5
+const BEAM = Array.from({ length: 20 }, (_, i) => ({ o: i * BEAM_SEG, a: +Math.pow(1 - i / 20, 1.7).toFixed(3) }))
+
 const CARD = 'flex: 0 0 196px; width: 196px; min-width: 196px; max-width: 196px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-start; align-self: flex-start; padding: 12px; border: 0; border-radius: 8px; background: transparent; color: #F3F3F1; text-align: left'
 const GRIDCARD = 'min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-start; padding: 12px; border: 0; border-radius: 8px; background: transparent; color: #F3F3F1; text-align: left'
 const ICONBTN = 'width: 32px; height: 32px; border-radius: 16px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center'
@@ -163,7 +167,6 @@ export default function App() {
   const [zoom, setZoom] = useState(null)
   const [active, setActive] = useState('home')
   const pendingScroll = useRef('')
-  const [chatSeen, setChatSeen] = useState(() => { try { return sessionStorage.getItem('chatSeen') === '1' } catch { return false } })
   const [chatOpen, setChatOpen] = useState(() => { try { return localStorage.getItem('chat') !== 'closed' } catch { return true } })
   useEffect(() => { try { localStorage.setItem('chat', chatOpen ? 'open' : 'closed') } catch { /* private mode */ } }, [chatOpen])
   const [resumeNote, setResumeNote] = useState(false)
@@ -435,8 +438,6 @@ export default function App() {
   const toggleChat = () => {
     if (chatOpen) { slidePanel(chatRef.current, { back: true }).then(() => setChatOpen(false)); return }
     chatFrom.current = true
-    setChatSeen(true)
-    try { sessionStorage.setItem('chatSeen', '1') } catch { /* private mode */ }
     setChatOpen(true)
   }
   useLayoutEffect(() => {
@@ -922,10 +923,13 @@ export default function App() {
 
         {/* RIGHT: the chatbot comes in phase 2 */}
         {!chatOpen && (
-          <aside className={chatSeen ? 'chat-rail glow' : 'chat-rail glow pulse'} aria-label="Ask my AI, collapsed" onClick={toggleChat}>
+          <aside className="chat-rail glow" aria-label="Ask my AI, collapsed" onClick={toggleChat}>
             <button onClick={(e) => { e.stopPropagation(); toggleChat() }} aria-label="Open Ask my AI" title="Open Ask my AI" className="chat-handle glow">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
             </button>
+            <svg className="rail-beam" aria-hidden="true">
+              {BEAM.map((b, i) => <rect key={i} x="0" y="0" width="100%" height="100%" rx="8" ry="8" pathLength="100" style={{ '--o': b.o, strokeOpacity: b.a, strokeDasharray: `${BEAM_SEG + 0.2} ${100 - BEAM_SEG - 0.2}` }} />)}
+            </svg>
             <span className="rail-label" aria-hidden="true">Ask my AI</span>
             <button onClick={(e) => { e.stopPropagation(); toggleChat() }} aria-label="Open Ask my AI" title="Open Ask my AI" className="rail-star">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="#08090B" aria-hidden="true"><path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z" /><path d="M18.5 14l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" /></svg>
