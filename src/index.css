@@ -42,11 +42,15 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .player { display: grid; grid-template-columns: minmax(0, 30%) minmax(0, 40%) minmax(0, 30%); align-items: center; padding: 0 8px; }
 .pad { padding: 16px 40px 40px; }
 .band { padding: 64px 40px 24px; }
-.hero { min-height: 296px; container-type: inline-size; }
+.hero { min-height: 272px; container-type: inline-size; }
 /* Header: a big round photo that fills most of the header, with the full name beside it, both sized to the header's width */
-.hero-photo { width: clamp(132px, 26cqi, 240px); height: clamp(132px, 26cqi, 240px); }
+.hero-photo { width: clamp(132px, 26cqi, 192px); height: clamp(132px, 26cqi, 192px); }
 .hero-text { flex: 1 1 260px; }
-.hero-name { font-size: clamp(34px, 6.6cqi, 64px); }
+.hero-name { font-size: clamp(30px, calc((100cqi - 290px) / 12.6), 80px); white-space: nowrap; }
+@container (max-width: 680px) { .hero-name { white-space: normal; } }
+/* Verified badge above the name, in the style of a music app's verified-artist seal */
+.verified { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; color: #F3F3F1; }
+.verified-seal { width: 26px; height: 26px; flex: 0 0 auto; display: block; }
 .hero-name .nb { white-space: nowrap; }
 .big { font-size: 64px; }
 .kicker { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #A9AAAF; }
@@ -133,6 +137,8 @@ main.page { view-transition-name: page; }
   .hero-photo { width: 92px !important; height: 92px !important; border-radius: 50% !important; }
   .hero-name { font-size: 28px !important; margin: 0 0 6px !important; }
   .hero-text { flex-basis: 200px; }
+  .hero-name { white-space: normal; }
+  .verified { font-size: 13px; gap: 6px; } .verified-seal { width: 20px; height: 20px; }
   .hero-line { font-size: 13px !important; line-height: 1.45 !important; }
   .home-secs { gap: 30px !important; margin-top: 28px !important; }
   .home-secs h2 { font-size: 22px !important; line-height: 28px !important; }
