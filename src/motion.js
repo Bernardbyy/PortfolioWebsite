@@ -167,8 +167,56 @@ export function rubberBand() {
   const edgeX = (r, d) => (d < 0 ? r.scrollLeft <= 0 : r.scrollLeft + r.clientWidth >= r.scrollWidth - 1)
   const ROWS = '.scrollx, .chips, .strip'
   const PANELS = 'main, .side-left, .side-right'
+  // A page that scrolls into its edge (a flick or a trackpad glide) hits it and springs back,
+  // the same stretch and settle as a pull on a panel that doesn't scroll, like the chat.
+  // The glide's leftover wheel events are ignored until it stops, so they don't hold the page stretched.
+  const glide = new WeakMap()
+  const hit = new WeakMap()
+  const now = () => performance.now()
+  const bump = (el, axis, dir, speed) => {
+    if (live.get(el)) return
+    const prev = anims.get(el)
+    if (prev) for (const a of prev) a.cancel()
+    const off = Math.min(MAX * 0.6, pull(speed * 90)) * dir
+    const t = axis === 'y' ? (v) => `translate3d(0, ${v}px, 0)` : (v) => `translate3d(${v}px, 0, 0)`
+    const list = []
+    for (const p of partsOf(el, axis)) {
+      if (!p.animate) continue
+      list.push(p.animate([
+        { transform: t(0), easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' },
+        { transform: t(off), offset: 0.22, easing: 'cubic-bezier(0.17, 1.35, 0.4, 1)' },
+        { transform: t(0) },
+      ], { duration: 640 }))
+    }
+    anims.set(el, list)
+    hit.set(el, now())
+  }
+  const onScroll = (e) => {
+    const el = e.target
+    if (!el || el.nodeType !== 1 || !el.matches || !el.matches(PANELS + ', ' + ROWS)) return
+    const axis = el.matches(ROWS) ? 'x' : 'y'
+    const pos = axis === 'y' ? el.scrollTop : el.scrollLeft
+    const max = axis === 'y' ? el.scrollHeight - el.clientHeight : el.scrollWidth - el.clientWidth
+    const t = now()
+    const g = glide.get(el)
+    glide.set(el, { pos, t })
+    if (!g || t - g.t > 80 || t - g.t <= 0) return
+    const v = (pos - g.pos) / (t - g.t)
+    if (Math.abs(v) < 0.4) return
+    if (v < 0 && pos <= 0) bump(el, axis, 1, Math.abs(v))
+    else if (v > 0 && pos >= max - 1) bump(el, axis, -1, Math.abs(v))
+  }
+  const gliding = (el) => {
+    const h = hit.get(el)
+    if (!h) return false
+    if (now() - h < 220) { hit.set(el, now()); return true }
+    hit.delete(el)
+    return false
+  }
   const tryBand = (target, axis, d) => {
     if (!d || !target || !target.closest) return
+    const scroller = target.closest(axis === 'x' ? ROWS : PANELS)
+    if (scroller && gliding(scroller)) return
     if (axis === 'x') {
       let row = target.closest(ROWS)
       // A row that fits without scrolling has nothing to pull past, so look further out.
@@ -216,6 +264,8 @@ export function rubberBand() {
     for (const el of [...live.keys()]) release(el)
   }
   const opts = { passive: true }
+  const cap = { passive: true, capture: true }
+  window.addEventListener('scroll', onScroll, cap)
   window.addEventListener('wheel', onWheel, opts)
   window.addEventListener('touchstart', onStart, opts)
   window.addEventListener('touchmove', onMove, opts)
@@ -223,6 +273,7 @@ export function rubberBand() {
   window.addEventListener('touchcancel', onEnd, opts)
   return () => {
     root.classList.remove('rb-on')
+    window.removeEventListener('scroll', onScroll, cap)
     window.removeEventListener('wheel', onWheel, opts)
     window.removeEventListener('touchstart', onStart, opts)
     window.removeEventListener('touchmove', onMove, opts)
