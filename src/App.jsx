@@ -58,7 +58,7 @@ const SECTIONS = [
   ['home', 'Home'], ['projects', 'Projects'], ['experience', 'Experience'], ['education', 'Education'], ['toolkit', 'Toolkit'],
 ]
 const RECENT = ['meetingai', 'boondly', 'jev', 'reporting', 'helpdesk']
-const BUILDING = 'AI agents @ E-Genting'
+const BUILDING = 'AI Solutions @ E-Genting Sdn. Bhd.'
 const SIDELINK = 'display: flex; align-items: center; gap: 14px; min-height: 40px; padding: 0 12px; border-radius: 6px; color: #C9CACE; font-size: 15px; font-weight: 500; text-decoration: none; border: 0; background: transparent; width: 100%; text-align: left'
 // One fixed size for every card in a row, so a long name or a missing picture can't change it.
 // Comet beam round the folded chat rail: a bright head and a tail that fades out, about 30% of the edge long.
@@ -908,7 +908,7 @@ export default function App() {
             <div style={S('font-size: 12px; font-weight: 700; color: #3FD0B0; letter-spacing: 0.02em')}>Currently building</div>
             <div style={S('display: flex; align-items: center; gap: 10px; margin-top: 6px')}>
               <span aria-hidden="true" style={S('flex: 0 0 auto; width: 8px; height: 8px; border-radius: 4px; background: #3FD0B0; box-shadow: 0 0 0 4px rgba(63,208,176,0.15)')} />
-              <span style={S("font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 700")}>{BUILDING}</span>
+              <span style={S("min-width: 0; font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 700; line-height: 1.25")}>{BUILDING}</span>
             </div>
           </div>
           <div className="touch-card" style={S('margin: 0 4px 8px; padding: 16px; border-radius: 10px')}>
