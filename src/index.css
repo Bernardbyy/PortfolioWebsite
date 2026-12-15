@@ -95,8 +95,37 @@ main.page { view-transition-name: page; }
   .app, .app.nochat { grid-template-columns: 280px minmax(0, 1fr); }
   .side-right, .hide-md { display: none !important; }
 }
+@media (min-width: 761px) { .only-sm { display: none !important; } }
 @media (max-width: 760px) {
-  .shell { grid-template-rows: 56px minmax(0, 1fr) 72px; }
+  /* Phones: laid out like the music app's phone version. Tab bar at the bottom, a mini player above it, rows that slide to the screen's edge. */
+  .shell { grid-template-rows: 52px minmax(0, 1fr) auto auto; background: #121316; }
+  .app { padding: 0; }
+  main.page { border-radius: 0 !important; }
+  .player { height: 58px; margin: 0 8px 6px; padding: 0 4px; border-radius: 8px; background: #23403A; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4); }
+  .player .now img, .player .now > span:first-child { width: 42px !important; height: 42px !important; }
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); height: calc(60px + env(safe-area-inset-bottom, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px); background: linear-gradient(rgba(0, 0, 0, 0.6), #000000 40%); }
+  .chips { flex-wrap: nowrap !important; overflow-x: auto; margin: 0 -16px; padding: 0 16px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chips > * { flex: 0 0 auto; min-height: 34px !important; border-radius: 17px !important; padding: 0 15px !important; }
+  .hero { min-height: 230px; margin-top: 14px !important; border-radius: 12px !important; }
+  .hero-shade { background: linear-gradient(0deg, rgba(8, 9, 11, 0.92) 8%, rgba(8, 9, 11, 0.2) 70%) !important; }
+  .hero-in { padding: 14px !important; gap: 10px 12px !important; }
+  .hero-photo { width: 56px !important; height: 56px !important; border-radius: 28px !important; }
+  .hero-name { font-size: 28px !important; margin: 0 0 6px !important; }
+  .hero-line { font-size: 13px !important; line-height: 1.45 !important; }
+  .home-secs { gap: 30px !important; margin-top: 28px !important; }
+  .home-secs h2 { font-size: 22px !important; line-height: 28px !important; }
+  .o1 { order: 1; } .o2 { order: 2; } .o3 { order: 3; } .o4 { order: 4; }
+  .scrollx { margin: 6px -16px 0; padding: 0 10px 6px; scroll-padding: 0 10px; scrollbar-width: none; }
+  .scrollx::-webkit-scrollbar { display: none; }
+  .scrollx > .card { flex: 0 0 164px !important; width: 164px !important; min-width: 164px !important; max-width: 164px !important; padding: 6px !important; }
+  .scrollx > .card.tool { flex-basis: 122px !important; width: 122px !important; min-width: 122px !important; max-width: 122px !important; }
+  .scrollx > .card.edu { flex-basis: 152px !important; width: 152px !important; min-width: 152px !important; max-width: 152px !important; }
+  .edu-logo { width: 140px !important; height: 140px !important; }
+  .scrollx > .card .one { font-size: 14px !important; }
+  .scrollx > .card .clamp2 { font-size: 13px !important; }
+  .playbtn { display: none; }
+  .band { padding: 24px 16px 20px; background-image: linear-gradient(rgba(18, 19, 22, 0) 45%, #121316) !important; }
   .app, .app.nochat { grid-template-columns: minmax(0, 1fr); }
   .side-left, .hide-sm { display: none !important; }
   .player { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
