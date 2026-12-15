@@ -32,7 +32,10 @@ function S(css) {
 
 const byId = (id) => PROJECTS.find((p) => p.id === id)
 const ids = PROJECTS.map((p) => p.id)
-const coverOf = (p) => (p.shots ? p.shots[0].src : p.img || '')
+const coverOf = (p) => (p.shots ? p.shots[0].src : p.img || p.cover || '')
+// An illustration made for a private project (no real screens): shown full-bleed, not framed like a screenshot.
+const isArt = (p) => !p.shots && !p.img && !!p.cover
+const FULL = 'position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block'
 const H2 = "font-family: 'Space Grotesk', sans-serif; font-size: 24px; line-height: 32px; margin: 0"
 
 // Left sidebar: the sections it jumps to, the projects under "Recently played", and what he's building now.
@@ -122,7 +125,7 @@ function Cover({ p, size, font }) {
   return (
     <span style={S('flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; width: ' + size + 'px; height: ' + size + 'px; border-radius: ' + (size > 100 ? 8 : 4) + 'px; background: ' + CATS[p.cat].color + "; color: #FFFFFF; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: " + font + 'px' + (size > 100 ? '; box-shadow: 0 4px 60px #00000080' : ''))}>
       {img ? (size > 100
-        ? <span style={S('position: relative; display: block; width: 100%; height: 100%; overflow: hidden')}><ScreenArt src={img} pad="8%" radius={size > 200 ? 8 : 6} /></span>
+        ? <span style={S('position: relative; display: block; width: 100%; height: 100%; overflow: hidden')}>{isArt(p) ? <img src={img} alt="" style={S(FULL)} /> : <ScreenArt src={img} pad="8%" radius={size > 200 ? 8 : 6} />}</span>
         : <img src={img} alt="" style={S('width: 100%; height: 100%; object-fit: cover; object-position: top left; display: block')} />) : <span>{p.ini}</span>}
     </span>
   )
@@ -222,7 +225,7 @@ function ProjectCard({ p, grid, onOpen }) {
   return (
     <button onClick={onOpen} className="card glow" style={S(grid ? GRIDCARD : CARD)}>
       <span style={S('position: relative; display: block; flex: 0 0 auto; width: 100%; aspect-ratio: 1 / 1; border-radius: 8px; overflow: hidden; background: ' + CATS[p.cat].color)}>
-        {img && <ScreenArt src={img} />}
+        {img && (isArt(p) ? <img src={img} alt="" loading="lazy" style={S(FULL)} /> : <ScreenArt src={img} />)}
         <span style={S('position: absolute; top: 10px; right: 10px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #FFFFFF; background: #0008; border-radius: 6px; padding: 3px 7px')}>{p.pub ? 'PUBLIC' : 'PRIVATE'}</span>
         <span className="playbtn" aria-hidden="true"><PlayIcon size={22} /></span>
         {!img && <span className="clamp3" style={S("position: absolute; left: 12px; right: 12px; bottom: 10px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: " + (grid ? 22 : 24) + 'px; line-height: 1.05; color: #FFFFFF')}>{p.title}</span>}
