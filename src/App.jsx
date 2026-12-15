@@ -867,7 +867,7 @@ export default function App() {
                 <section id="sec-projects" className="o1" aria-label="Featured projects">
                   <div style={S('display: flex; align-items: baseline; justify-content: space-between; gap: 12px')}>
                     <h2 style={S(H2)}>Featured projects</h2>
-                    <button className="glow" onClick={() => go({ view: 'all', cat: '', q: '' })} style={S('border: 0; background: transparent; color: #A9AAAF; font-size: 14px; font-weight: 700; min-height: 32px')}>Show all</button>
+                    <button className="dl-resume" onClick={() => go({ view: 'all', cat: '', q: '' })}>Show all</button>
                   </div>
                   <div className="scrollx">
                     {FEATURED.map(byId).map((p) => <ProjectCard key={p.id} p={p} onOpen={() => open(p.id)} />)}
@@ -941,7 +941,7 @@ export default function App() {
                   <section key={g.key} aria-label={g.title}>
                     <div style={S('display: flex; align-items: baseline; justify-content: space-between; gap: 12px')}>
                       <h2 style={S(H2)}>{g.title}</h2>
-                      <button className="glow" data-o={'all:' + g.key} onClick={() => go({ view: 'tools', cat: g.key, q: '' })} style={S('border: 0; background: transparent; color: #A9AAAF; font-size: 14px; font-weight: 700; min-height: 32px; white-space: nowrap')}>Show all</button>
+                      <button className="dl-resume" data-o={'all:' + g.key} onClick={() => go({ view: 'tools', cat: g.key, q: '' })}>Show all</button>
                     </div>
                     <div className="scrollx snap">
                       {g.tools.map((x) => <ToolCard key={x.name} x={x} onFind={search} />)}
@@ -1142,9 +1142,6 @@ export default function App() {
             <button onClick={(e) => { e.stopPropagation(); toggleChat() }} aria-label="Open Ask my AI" title="Open Ask my AI" className="chat-handle glow">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
             </button>
-            <svg className="rail-beam" aria-hidden="true">
-              {BEAM.map((b, i) => <rect key={i} x="0" y="0" width="100%" height="100%" rx="8" ry="8" pathLength="100" style={{ strokeOpacity: b.a, strokeDasharray: `${BEAM_SEG + 0.2}px ${100 - BEAM_SEG - 0.2}px`, animationDelay: `${((b.o / 100) - 1) * BEAM_LAP}s` }} />)}
-            </svg>
             <span className="rail-label" aria-hidden="true">Ask my AI</span>
             <button onClick={(e) => { e.stopPropagation(); toggleChat() }} aria-label="Open Ask my AI" title="Open Ask my AI" className="rail-star">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="#08090B" aria-hidden="true"><path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z" /><path d="M18.5 14l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" /></svg>

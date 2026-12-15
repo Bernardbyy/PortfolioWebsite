@@ -200,19 +200,25 @@ main.page { view-transition-name: page; }
 .rail-beam rect, .rail-beam circle { fill: none; stroke: #1ED760; stroke-width: 1.5px; stroke-linecap: butt; stroke-dashoffset: 0px; animation: rail-comet 10s linear infinite; }
 @keyframes rail-comet { from { stroke-dashoffset: 0px; } to { stroke-dashoffset: -100px; } }
 @media (prefers-reduced-motion: reduce) { .rail-beam { display: none; } }
-/* Drawer nudge: every 7s the folded chat rail gives a small springy left-right-left shake to invite a click */
-.chat-rail { animation: rail-nudge 7s infinite; }
+/* Drawer nudge: every 5s the folded chat rail gives a small springy left-right-left shake with an even green glow, to invite a click */
+.chat-rail { animation: rail-nudge 5s infinite; }
+.chat-rail.glow::before { display: none; }
+.chat-rail::after { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: 0;
+  background: rgba(30, 215, 96, 0.10); box-shadow: inset 0 0 0 1px rgba(30, 215, 96, 0.5), 0 0 20px rgba(30, 215, 96, 0.18);
+  animation: rail-nudge-glow 5s infinite; transition: opacity 0.25s ease; }
 .chat-rail:hover, .chat-rail:focus-within { animation: none; }
+.chat-rail:hover::after, .chat-rail:focus-within::after { animation: none; opacity: 1; }
 @keyframes rail-nudge {
-  0%, 86% { transform: translateX(0); animation-timing-function: cubic-bezier(0.33, 0, 0.67, 1); }
-  88.5% { transform: translateX(-7px); animation-timing-function: cubic-bezier(0.33, 0, 0.67, 1); }
-  91% { transform: translateX(5px); animation-timing-function: cubic-bezier(0.33, 0, 0.67, 1); }
-  93.5% { transform: translateX(-4px); animation-timing-function: cubic-bezier(0.33, 0, 0.67, 1); }
-  95.5% { transform: translateX(2px); animation-timing-function: cubic-bezier(0.33, 0, 0.67, 1); }
+  0%, 81% { transform: translateX(0); animation-timing-function: cubic-bezier(0.33, 0, 0.67, 1); }
+  84.5% { transform: translateX(-7px); animation-timing-function: cubic-bezier(0.33, 0, 0.67, 1); }
+  88% { transform: translateX(5px); animation-timing-function: cubic-bezier(0.33, 0, 0.67, 1); }
+  91.5% { transform: translateX(-4px); animation-timing-function: cubic-bezier(0.33, 0, 0.67, 1); }
+  94.5% { transform: translateX(2px); animation-timing-function: cubic-bezier(0.33, 0, 0.67, 1); }
   97.5% { transform: translateX(-0.8px); animation-timing-function: cubic-bezier(0.33, 0, 0.67, 1); }
   100% { transform: translateX(0); }
 }
-@media (prefers-reduced-motion: reduce) { .chat-rail { animation: none; } }
+@keyframes rail-nudge-glow { 0%, 79% { opacity: 0; } 84% { opacity: 1; } 95% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .chat-rail, .chat-rail::after { animation: none; } }
 
 /* Phones and tablets: floating Ask my AI star and its full-screen sheet */
 .ai-fab, .ai-sheet { display: none; }
@@ -263,3 +269,4 @@ main.page { view-transition-name: page; }
 .dl-resume:hover, .dl-resume:focus-visible { background: #1DB954; color: #08090B; }
 @media (hover: hover) { .dl-resume:hover { transform: scale(1.04); } }
 .dl-resume:active { transform: scale(0.97); }
+button.dl-resume { border: 0; background: transparent; cursor: pointer; font-family: inherit; white-space: nowrap; }
