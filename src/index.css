@@ -33,7 +33,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .chat-handle { position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 20px; height: 64px; padding: 0; border: 0; border-radius: 0 10px 10px 0; background: #24252A; color: #C9CACE; display: flex; align-items: center; justify-content: center; z-index: 2; transition: background 0.15s ease, color 0.15s ease, width 0.15s ease; }
 .chat-handle:hover { background: #2F3036; color: #FFFFFF; width: 24px; }
 /* The chat panel folds down to a slim strip on the right; one click opens it again. */
-.chat-rail { position: relative; overflow: visible; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 18px 0 14px; background: #121316; border-radius: 8px; min-height: 0; cursor: pointer; }
+.chat-rail { position: relative; overflow: visible; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 12px; padding: 18px 0 14px; background: #121316; border-radius: 8px; min-height: 0; cursor: pointer; }
 .rail-label { writing-mode: vertical-rl; transform: rotate(180deg); color: #A9AAAF; font-size: 13px; font-weight: 600; letter-spacing: 0.02em; white-space: nowrap; transition: color 0.2s ease; }
 .chat-rail:hover .rail-label { color: #F3F3F1; }
 .rail-star { width: 36px; height: 36px; border-radius: 50%; border: 0; padding: 0; background: #1DB954; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,0.45); transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease, background 0.2s ease; }
@@ -197,6 +197,6 @@ main.page { view-transition-name: page; }
 
 /* Comet beam: runs clockwise round the folded rail's edge */
 .rail-beam { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 1; filter: drop-shadow(0 0 3px rgba(30, 215, 96, 0.55)); }
-.rail-beam rect { fill: none; stroke: #1ED760; stroke-width: 1.5px; stroke-linecap: butt; stroke-dashoffset: 0px; animation: rail-comet 3.5s linear infinite; }
+.rail-beam rect { fill: none; stroke: #1ED760; stroke-width: 1.5px; stroke-linecap: butt; stroke-dashoffset: 0px; animation: rail-comet 4.5s linear infinite; }
 @keyframes rail-comet { from { stroke-dashoffset: 0px; } to { stroke-dashoffset: -100px; } }
 @media (prefers-reduced-motion: reduce) { .rail-beam { display: none; } }
