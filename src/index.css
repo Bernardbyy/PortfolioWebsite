@@ -195,14 +195,12 @@ main.page { view-transition-name: page; }
   .glowi:hover { box-shadow: none; }
 }
 
-/* Border beam: a short green light that runs round the folded rail's edge */
-.rail-beam { display: none; }
-@supports (offset-path: rect(0 auto auto 0 round 8px)) {
-  .rail-beam { display: block; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; z-index: 1;
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
-    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
-  .rail-beam::after { content: ''; position: absolute; width: 56px; aspect-ratio: 1; offset-path: rect(0 auto auto 0 round 8px); offset-anchor: 90% 50%; offset-distance: 0%;
-    background: linear-gradient(to left, #1ED760, rgba(30, 215, 96, 0.45), transparent); animation: rail-beam 7s linear infinite; }
-}
-@keyframes rail-beam { to { offset-distance: 100%; } }
-@media (prefers-reduced-motion: reduce) { .rail-beam { display: none !important; } }
+/* Star pulse: a soft ring every 6s until the visitor opens the chat */
+.rail-star { position: relative; }
+.rail-star::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(30, 215, 96, 0.75); opacity: 0; pointer-events: none; }
+.chat-rail.pulse .rail-star::after { animation: star-ring 6s cubic-bezier(0.22, 1, 0.36, 1) 1.5s infinite; }
+.chat-rail.pulse .rail-star svg { animation: star-twinkle 6s cubic-bezier(0.34, 1.56, 0.64, 1) 1.5s infinite; transform-origin: 50% 50%; }
+.chat-rail.pulse:hover .rail-star::after, .chat-rail.pulse:hover .rail-star svg { animation-play-state: paused; }
+@keyframes star-ring { 0% { transform: scale(1); opacity: 0.7; } 20% { transform: scale(1.6); opacity: 0; } 100% { transform: scale(1.6); opacity: 0; } }
+@keyframes star-twinkle { 0% { transform: rotate(0) scale(1); } 5% { transform: rotate(24deg) scale(1.18); } 11% { transform: rotate(0) scale(1); } 100% { transform: rotate(0) scale(1); } }
+@media (prefers-reduced-motion: reduce) { .chat-rail.pulse .rail-star::after, .chat-rail.pulse .rail-star svg { animation: none; } }
