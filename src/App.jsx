@@ -445,6 +445,78 @@ export default function App() {
     if (chatOpen && chatFrom.current) { slidePanel(chatRef.current); chatFrom.current = null }
   }, [chatOpen])
 
+  // Phones and tablets: Ask my AI opens as a full-screen sheet from a floating star button.
+  const [sheet, setSheet] = useState(false)
+  const sheetRef = useRef(null)
+  const fabRef = useRef(null)
+  const fabRect = useRef(null)
+  const sheetBusy = useRef(false)
+  const sheetFrames = (r, el) => {
+    const b = el.getBoundingClientRect()
+    const o = `${r.left + r.width / 2 - b.left}px ${r.top + r.height / 2 - b.top}px`
+    return {
+      closed: { transform: 'translateY(0px) scale(0.08)', opacity: 0, borderRadius: '50%', transformOrigin: o },
+      over: { transform: 'translateY(0px) scale(1.012)', opacity: 1, borderRadius: '18px', transformOrigin: o, offset: 0.72 },
+      shown: { transform: 'translateY(0px) scale(1)', opacity: 1, borderRadius: '0px', transformOrigin: o },
+    }
+  }
+  const openSheet = () => {
+    if (sheetBusy.current) return
+    fabRect.current = fabRef.current ? fabRef.current.getBoundingClientRect() : null
+    setSheet(true)
+  }
+  useLayoutEffect(() => {
+    const el = sheetRef.current
+    if (!sheet || !el) return
+    const r = fabRect.current
+    if (r && !reduced() && el.animate) {
+      const f = sheetFrames(r, el)
+      el.animate([f.closed, f.over, f.shown], { duration: 620, easing: 'cubic-bezier(0.17, 1.35, 0.4, 1)' })
+    }
+  }, [sheet])
+  const closeSheet = (from = 0) => {
+    const el = sheetRef.current
+    if (!el || sheetBusy.current) return Promise.resolve()
+    sheetBusy.current = true
+    const r = fabRef.current ? fabRef.current.getBoundingClientRect() : fabRect.current
+    const done = () => { sheetBusy.current = false; setSheet(false) }
+    if (!r || reduced() || !el.animate) { done(); return Promise.resolve() }
+    const f = sheetFrames(r, el)
+    const start = { ...f.shown, transform: `translateY(${from}px) scale(1)` }
+    const a = el.animate([start, f.closed], { duration: 420, easing: 'cubic-bezier(0.32, 0.72, 0, 1)', fill: 'forwards' })
+    return a.finished.catch(() => {}).then(done)
+  }
+  useEffect(() => {
+    if (!sheet) return undefined
+    const onKey = (e) => { if (e.key === 'Escape') closeSheet() }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [sheet])
+  // Drag the sheet's top bar down to close it; a short drag springs back.
+  const drag = useRef(null)
+  const dragStart = (e) => {
+    if (sheetBusy.current || (e.button !== undefined && e.button !== 0)) return
+    drag.current = { y: e.clientY, dy: 0, t: performance.now() }
+    e.currentTarget.setPointerCapture?.(e.pointerId)
+  }
+  const dragMove = (e) => {
+    const d = drag.current
+    const el = sheetRef.current
+    if (!d || !el) return
+    d.dy = Math.max(0, e.clientY - d.y)
+    el.style.transform = `translateY(${d.dy}px)`
+  }
+  const dragEnd = () => {
+    const d = drag.current
+    const el = sheetRef.current
+    drag.current = null
+    if (!d || !el) return
+    const fast = d.dy / Math.max(1, performance.now() - d.t) > 0.6
+    if (d.dy > 120 || (fast && d.dy > 40)) { const dy = d.dy; el.style.transform = ''; closeSheet(dy); return }
+    el.style.transform = ''
+    if (d.dy > 0 && el.animate && !reduced()) el.animate([{ transform: `translateY(${d.dy}px)` }, { transform: 'translateY(0px)' }], { duration: 520, easing: 'cubic-bezier(0.17, 1.35, 0.4, 1)' })
+  }
+
   // A screenshot picked from the strip grows out of its thumbnail; the arrows slide it in.
   const shotFx = useRef(null)
   const mainShot = useRef(null)
@@ -503,6 +575,30 @@ export default function App() {
     { label: 'Which projects are public?', go: () => search('public') },
     { label: 'Show the computer vision work', go: () => go({ view: 'all', cat: 'vision', q: '' }) },
   ]
+
+
+  // The Ask my AI panel's contents, shared by the desktop panel and the phone sheet.
+  const chatBody = (pick) => (
+    <>
+      <div style={S('display: flex; align-items: center; justify-content: space-between; gap: 8px')}>
+        <div style={S('font-weight: 700; font-size: 16px')}>Ask my AI</div>
+        <span style={S('font-size: 12px; font-weight: 700; color: #08090B; background: #F2A541; border-radius: 10px; padding: 3px 8px')}>Coming soon</span>
+      </div>
+      <div style={S('flex: 1 1 auto')} />
+      <div style={S('font-weight: 700; font-size: 24px; line-height: 1.2; text-align: center; margin-top: 12px')}>Ask me anything about Bernard</div>
+      <p style={S('text-align: center; color: #A9AAAF; font-size: 13px; line-height: 1.5; margin: 6px 0 0')}>For now, pick a question and I'll take you there.</p>
+      <div style={S('display: flex; flex-direction: column; gap: 8px; margin-top: 14px')}>
+        {chips.map((ch) => (
+          <button key={ch.label} onClick={() => pick(ch.go)} className="hov glow" style={S('min-height: 44px; text-align: left; padding: 8px 14px; border-radius: 22px; border: 1px solid #3A3B40; background: transparent; color: #F3F3F1; font-size: 14px')}>{ch.label}</button>
+        ))}
+      </div>
+      <div style={S('flex: 1 1 auto')} />
+      <label style={S('display: flex; flex-direction: column; gap: 6px; margin-top: 14px')}>
+        <span style={S('font-size: 12px; color: #A9AAAF')}>Message</span>
+        <input disabled placeholder="Chat is coming soon" style={S('height: 44px; border-radius: 22px; border: 1px solid #3A3B40; background: #0D0E10; color: #8E8F94; padding: 0 14px; font-size: 14px; font-family: inherit')} />
+      </label>
+    </>
+  )
 
   return (
     <div className="shell">
@@ -942,23 +1038,7 @@ export default function App() {
             <button onClick={toggleChat} aria-label="Collapse Ask my AI" title="Collapse" className="chat-handle glow">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
             </button>
-            <div style={S('display: flex; align-items: center; justify-content: space-between; gap: 8px')}>
-              <div style={S('font-weight: 700; font-size: 16px')}>Ask my AI</div>
-              <span style={S('font-size: 12px; font-weight: 700; color: #08090B; background: #F2A541; border-radius: 10px; padding: 3px 8px')}>Coming soon</span>
-            </div>
-            <div style={S('flex: 1 1 auto')} />
-            <div style={S('font-weight: 700; font-size: 24px; line-height: 1.2; text-align: center; margin-top: 12px')}>Ask me anything about Bernard</div>
-            <p style={S('text-align: center; color: #A9AAAF; font-size: 13px; line-height: 1.5; margin: 6px 0 0')}>For now, pick a question and I'll take you there.</p>
-            <div style={S('display: flex; flex-direction: column; gap: 8px; margin-top: 14px')}>
-              {chips.map((ch) => (
-                <button key={ch.label} onClick={ch.go} className="hov glow" style={S('min-height: 44px; text-align: left; padding: 8px 14px; border-radius: 22px; border: 1px solid #3A3B40; background: transparent; color: #F3F3F1; font-size: 14px')}>{ch.label}</button>
-              ))}
-            </div>
-            <div style={S('flex: 1 1 auto')} />
-            <label style={S('display: flex; flex-direction: column; gap: 6px; margin-top: 14px')}>
-              <span style={S('font-size: 12px; color: #A9AAAF')}>Message</span>
-              <input disabled placeholder="Chat is coming soon" style={S('height: 44px; border-radius: 22px; border: 1px solid #3A3B40; background: #0D0E10; color: #8E8F94; padding: 0 14px; font-size: 14px; font-family: inherit')} />
-            </label>
+            {chatBody((fn) => fn())}
           </aside>
         )}
       </div>
@@ -1014,6 +1094,29 @@ export default function App() {
           <Icon d={ICON.whatsapp} size={24} />WhatsApp
         </a>
       </nav>
+
+      {/* Phones and tablets: a floating star opens Ask my AI as a sheet */}
+      {!sheet && (
+        <button ref={fabRef} onClick={openSheet} aria-label="Open Ask my AI" title="Ask my AI" className="ai-fab">
+          <svg className="rail-beam fab-beam" aria-hidden="true">
+            {BEAM.map((b, i) => <circle key={i} cx="50%" cy="50%" r="50%" pathLength="100" style={{ strokeOpacity: b.a, strokeDasharray: `${BEAM_SEG + 0.2}px ${100 - BEAM_SEG - 0.2}px`, animationDelay: `${((b.o / 100) - 1) * BEAM_LAP}s` }} />)}
+          </svg>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="#08090B" aria-hidden="true"><path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z" /><path d="M18.5 14l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" /></svg>
+        </button>
+      )}
+      {sheet && (
+        <div ref={sheetRef} role="dialog" aria-modal="true" aria-label="Ask my AI" className="ai-sheet">
+          <div className="ai-sheet-top" onPointerDown={dragStart} onPointerMove={dragMove} onPointerUp={dragEnd} onPointerCancel={dragEnd}>
+            <span className="ai-grab" aria-hidden="true" />
+            <button className="glow" onClick={() => closeSheet()} onPointerDown={(e) => e.stopPropagation()} aria-label="Close Ask my AI" autoFocus style={S('position: absolute; top: 10px; right: 12px; width: 40px; height: 40px; border: 0; border-radius: 20px; background: #1F2023; color: #F3F3F1; display: flex; align-items: center; justify-content: center')}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+            </button>
+          </div>
+          <div className="ai-sheet-body">
+            {chatBody((fn) => { closeSheet().then(fn) })}
+          </div>
+        </div>
+      )}
 
       {zoom && (
         <div ref={zoomBack} role="dialog" aria-modal="true" aria-label={zoom.label} onClick={closeZoom} className="zoom-back" style={S('position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(0,0,0,0.86); cursor: zoom-out')}>
