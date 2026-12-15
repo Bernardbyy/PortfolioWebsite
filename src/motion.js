@@ -248,3 +248,24 @@ export function slidePanel(el, { back = false } = {}) {
   const a = el.animate(frames, { duration: back ? 460 : 700, fill: back ? 'forwards' : 'none' })
   return a.finished.catch(() => {})
 }
+
+// A list opens to its full height with a small springy overshoot, and folds shut with a slight lift first.
+export function foldHeight(el, { back = false } = {}) {
+  if (!el || reduced() || !el.animate) return Promise.resolve()
+  const h = el.scrollHeight
+  const px = (k) => Math.max(0, Math.round(h * k)) + 'px'
+  const frames = back
+    ? [
+        { height: px(1), opacity: 1, easing: 'cubic-bezier(0.3, 0, 0.6, 1)' },
+        { height: px(1.04), opacity: 1, offset: 0.2, easing: 'cubic-bezier(0.5, 0, 0.85, 0.6)' },
+        { height: '0px', opacity: 0 },
+      ]
+    : [
+        { height: '0px', opacity: 0, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' },
+        { height: px(1.06), opacity: 1, offset: 0.6, easing: 'cubic-bezier(0.4, 0, 0.6, 1)' },
+        { height: px(0.985), offset: 0.82, easing: 'cubic-bezier(0.4, 0, 0.6, 1)' },
+        { height: px(1), opacity: 1 },
+      ]
+  const a = el.animate(frames, { duration: back ? 420 : 620, fill: back ? 'forwards' : 'none' })
+  return a.finished.catch(() => {})
+}

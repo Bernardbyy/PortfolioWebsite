@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { trackOrigins, recentOrigin, keyOf, findByKey, flipFrom, growFrom, pageTransition, rubberBand, reduced, slidePanel } from './motion.js'
+import { trackOrigins, recentOrigin, keyOf, findByKey, flipFrom, growFrom, pageTransition, rubberBand, reduced, slidePanel, foldHeight } from './motion.js'
 import headshot from './assets/site/headshot.jpg'
 import banner from './assets/site/banner-kinabalu-peak-wide.jpg'
 import bannerFull from './assets/site/kinabalu-full.jpg'
@@ -391,6 +391,20 @@ export default function App() {
   // The "Ask my AI" panel grows out of the button that opens it.
   const chatRef = useRef(null)
   const chatFrom = useRef(null)
+  // "Recently played" folds away with a springy close and opens with a small overshoot.
+  const [recentOpen, setRecentOpen] = useState(() => { try { return localStorage.getItem('recent') !== 'closed' } catch { return true } })
+  useEffect(() => { try { localStorage.setItem('recent', recentOpen ? 'open' : 'closed') } catch { /* private mode */ } }, [recentOpen])
+  const recentRef = useRef(null)
+  const recentAnim = useRef(false)
+  const toggleRecent = () => {
+    const el = recentRef.current
+    if (recentOpen && el) { foldHeight(el, { back: true }).then(() => setRecentOpen(false)); return }
+    recentAnim.current = true
+    setRecentOpen(true)
+  }
+  useLayoutEffect(() => {
+    if (recentOpen && recentAnim.current && recentRef.current) { foldHeight(recentRef.current); recentAnim.current = false }
+  }, [recentOpen])
   const toggleChat = () => {
     if (chatOpen) { slidePanel(chatRef.current, { back: true }).then(() => setChatOpen(false)); return }
     chatFrom.current = true
@@ -528,7 +542,12 @@ export default function App() {
           <div style={S('height: 1px; background: #24252A; margin: 0 8px')} />
 
           <div style={S('padding: 12px 0')}>
-            <div style={S('display: flex; align-items: center; gap: 8px; padding: 0 12px 8px; font-size: 14px; font-weight: 700; color: #A9AAAF')}><Icon d={ICON.clock} size={16} color="#A9AAAF" />Recently played</div>
+            <button onClick={toggleRecent} aria-expanded={recentOpen} aria-controls="recent-list" className="row glow" style={S('display: flex; align-items: center; gap: 8px; width: 100%; min-height: 32px; padding: 0 12px; margin-bottom: 4px; border: 0; border-radius: 6px; background: transparent; font-size: 14px; font-weight: 700; color: #A9AAAF; text-align: left')}>
+              <Icon d={ICON.clock} size={16} color="#A9AAAF" />
+              <span style={S('flex: 1 1 auto')}>Recently played</span>
+              <svg className="recent-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A9AAAF" strokeWidth="2.2" aria-hidden="true" style={S('transform: rotate(' + (recentOpen ? 0 : -90) + 'deg)')}><path d="M6 9l6 6 6-6" /></svg>
+            </button>
+            {recentOpen && <div id="recent-list" ref={recentRef} style={S('overflow: hidden')}>
             {RECENT.map(byId).map((p) => {
               const sel = p.id === nav.cur && isDetail
               const img = coverOf(p)
@@ -544,6 +563,7 @@ export default function App() {
                 </button>
               )
             })}
+            </div>}
           </div>
 
           <div style={S('flex: 1 1 auto; min-height: 8px')} />
