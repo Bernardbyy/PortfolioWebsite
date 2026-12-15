@@ -27,13 +27,18 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 
 .shell { height: 100vh; height: 100dvh; display: grid; grid-template-rows: 56px minmax(0, 1fr) 88px; background: #08090B; }
 .app { display: grid; grid-template-columns: minmax(280px, 16%) minmax(0, 1fr) minmax(280px, 17%); gap: 8px; padding: 0 8px; min-height: 0; overflow-x: clip; transition: grid-template-columns 0.6s cubic-bezier(0.34, 1.32, 0.5, 1); }
-.app.nochat { grid-template-columns: minmax(280px, 16%) minmax(0, 1fr) minmax(64px, 64px); }
+.app.nochat { grid-template-columns: minmax(280px, 16%) minmax(0, 1fr) minmax(48px, 48px); }
 @media (prefers-reduced-motion: reduce) { .app { transition: none; } }
 /* Collapse handle on the chat panel's left edge, halfway down. */
 .chat-handle { position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 20px; height: 64px; padding: 0; border: 0; border-radius: 0 10px 10px 0; background: #24252A; color: #C9CACE; display: flex; align-items: center; justify-content: center; z-index: 2; transition: background 0.15s ease, color 0.15s ease, width 0.15s ease; }
 .chat-handle:hover { background: #2F3036; color: #FFFFFF; width: 24px; }
 /* The chat panel folds down to a slim strip on the right; one click opens it again. */
-.chat-rail { position: relative; overflow: visible; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 12px 0; background: #121316; border-radius: 8px; min-height: 0; }
+.chat-rail { position: relative; overflow: visible; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 18px 0 14px; background: #121316; border-radius: 8px; min-height: 0; cursor: pointer; }
+.rail-label { writing-mode: vertical-rl; transform: rotate(180deg); color: #A9AAAF; font-size: 13px; font-weight: 600; letter-spacing: 0.02em; white-space: nowrap; transition: color 0.2s ease; }
+.chat-rail:hover .rail-label { color: #F3F3F1; }
+.rail-star { width: 36px; height: 36px; border-radius: 50%; border: 0; padding: 0; background: #1DB954; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,0.45); transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease, background 0.2s ease; }
+.rail-star:hover, .rail-star:focus-visible, .chat-rail:hover .rail-star { background: #1ED760; transform: scale(1.08); box-shadow: 0 4px 14px rgba(0,0,0,0.45), 0 0 18px rgba(30, 215, 96, 0.35); }
+@media (hover: none) { .chat-rail:hover .rail-star { transform: none; box-shadow: 0 4px 14px rgba(0,0,0,0.45); } }
 .player { display: grid; grid-template-columns: minmax(0, 30%) minmax(0, 40%) minmax(0, 30%); align-items: center; padding: 0 8px; }
 .pad { padding: 16px 40px 40px; }
 .band { padding: 64px 40px 24px; }

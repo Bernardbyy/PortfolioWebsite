@@ -919,14 +919,14 @@ export default function App() {
 
         {/* RIGHT: the chatbot comes in phase 2 */}
         {!chatOpen && (
-          <aside className="chat-rail" aria-label="Ask my AI, collapsed">
-            <button onClick={toggleChat} aria-label="Open Ask my AI" title="Open Ask my AI" className="chat-handle glow">
+          <aside className="chat-rail glow" aria-label="Ask my AI, collapsed" onClick={toggleChat}>
+            <button onClick={(e) => { e.stopPropagation(); toggleChat() }} aria-label="Open Ask my AI" title="Open Ask my AI" className="chat-handle glow">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
             </button>
-            <button onClick={toggleChat} aria-label="Open Ask my AI" title="Open Ask my AI" className="hov glow" style={S('width: 44px; height: 44px; border-radius: 22px; border: 0; background: #1F2023; display: flex; align-items: center; justify-content: center')}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3FD0B0" strokeWidth="2" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" /></svg>
+            <span className="rail-label" aria-hidden="true">Ask my AI</span>
+            <button onClick={(e) => { e.stopPropagation(); toggleChat() }} aria-label="Open Ask my AI" title="Open Ask my AI" className="rail-star">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="#08090B" aria-hidden="true"><path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z" /><path d="M18.5 14l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" /></svg>
             </button>
-            <button onClick={toggleChat} aria-hidden="true" tabIndex={-1} className="glow" style={S('border: 0; background: transparent; color: #A9AAAF; font-size: 13px; font-weight: 600; writing-mode: vertical-rl; padding: 4px 0')}>Ask my AI</button>
           </aside>
         )}
         {chatOpen && (
