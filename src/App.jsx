@@ -167,6 +167,19 @@ export default function App() {
   useEffect(() => { try { localStorage.setItem('chat', chatOpen ? 'open' : 'closed') } catch { /* private mode */ } }, [chatOpen])
   const [resumeNote, setResumeNote] = useState(false)
   const [openJob, setOpenJob] = useState('')
+  // A job's details on phones open and fold with the same spring as Recently played.
+  const jobRefs = useRef({})
+  const jobAnim = useRef('')
+  const toggleJob = (org) => {
+    const el = jobRefs.current[openJob]
+    if (openJob === org) { foldHeight(el, { back: true }).then(() => setOpenJob('')); return }
+    jobAnim.current = org
+    setOpenJob(org)
+  }
+  useLayoutEffect(() => {
+    if (jobAnim.current && jobRefs.current[jobAnim.current]) foldHeight(jobRefs.current[jobAnim.current])
+    jobAnim.current = ''
+  }, [openJob])
   const [shot, setShot] = useState(0)
   const [playing, setPlaying] = useState(false)
   const [time, setTime] = useState({ t: 0, d: 0 })
@@ -652,7 +665,7 @@ export default function App() {
                     {EXPERIENCE.map((x) => {
                       const on = openJob === x.org
                       return (
-                        <button className="glow" key={x.org} onClick={() => setOpenJob(on ? '' : x.org)} aria-expanded={on} style={S('display: block; width: 100%; padding: 6px 0; border: 0; background: transparent; color: #F3F3F1; text-align: left')}>
+                        <button className="glow" key={x.org} onClick={() => toggleJob(x.org)} aria-expanded={on} style={S('display: block; width: 100%; padding: 6px 0; border: 0; background: transparent; color: #F3F3F1; text-align: left')}>
                           <span style={S('display: flex; align-items: center; gap: 12px')}>
                             <span style={S("flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 4px; overflow: hidden; font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: #3FD0B0; background: " + (x.logo ? x.bg : '#1A2A27'))}>
                               {x.logo ? <img src={x.logo} alt={x.org + ' logo'} loading="lazy" style={S('width: 78%; height: 78%; object-fit: contain; display: block')} /> : x.ini}
@@ -661,9 +674,9 @@ export default function App() {
                               <span className="one" style={S('display: block; font-size: 15px; font-weight: 500')}>{x.role}</span>
                               <span className="one" style={S('display: block; font-size: 13px; color: #A9AAAF; margin-top: 2px')}>{x.org + ' · ' + x.when}</span>
                             </span>
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A9AAAF" strokeWidth="2" aria-hidden="true" style={S('flex: 0 0 auto; transition: transform 0.2s ease; transform: rotate(' + (on ? 180 : 0) + 'deg)')}><path d="M6 9l6 6 6-6" /></svg>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A9AAAF" strokeWidth="2" aria-hidden="true" className="chev" style={S('flex: 0 0 auto; transform: rotate(' + (on ? 180 : 0) + 'deg)')}><path d="M6 9l6 6 6-6" /></svg>
                           </span>
-                          {on && <span style={S('display: block; margin: 8px 0 4px 64px; font-size: 13px; line-height: 1.45; color: #C9CACE')}>{x.what}</span>}
+                          {on && <span ref={(el) => { jobRefs.current[x.org] = el }} style={S('display: block; overflow: hidden; margin: 8px 0 4px 64px; font-size: 13px; line-height: 1.45; color: #C9CACE')}>{x.what}</span>}
                         </button>
                       )
                     })}
@@ -872,7 +885,7 @@ export default function App() {
                         {shots.length > 1 && (
                           <div style={S('display: flex; align-items: center; gap: 8px; margin-top: 10px; max-width: 1000px')}>
                             <button onClick={() => pickShot((si - 1 + shots.length) % shots.length, { dir: -1 })} className="hov glow" aria-label="Previous screenshot" style={S('flex: 0 0 44px; height: 44px; border-radius: 22px; border: 0; background: #1E1F23; color: #F3F3F1; font-size: 18px')}>‹</button>
-                            <div style={S('display: flex; gap: 8px; overflow-x: auto; flex: 1 1 auto; padding-bottom: 4px')}>
+                            <div className="strip" style={S('display: flex; gap: 8px; overflow-x: auto; flex: 1 1 auto; padding-bottom: 4px')}>
                               {shots.map((x, k) => (
                                 <button className="glowi" key={x.label} onClick={(e) => pickShot(k, { rect: e.currentTarget.getBoundingClientRect() })} aria-label={x.label} title={x.label} style={S('flex: 0 0 120px; padding: 0; border-radius: 8px; overflow: hidden; background: #0B0F1C; border: 2px solid ' + (k === si ? '#3FD0B0' : 'transparent'))}>
                                   <img src={x.src} alt="" loading="lazy" style={S('width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: top left; display: block')} />
@@ -913,7 +926,7 @@ export default function App() {
             <button onClick={toggleChat} aria-label="Open Ask my AI" title="Open Ask my AI" className="hov glow" style={S('width: 44px; height: 44px; border-radius: 22px; border: 0; background: #1F2023; display: flex; align-items: center; justify-content: center')}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3FD0B0" strokeWidth="2" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" /></svg>
             </button>
-            <button onClick={toggleChat} aria-hidden="true" tabIndex={-1} style={S('border: 0; background: transparent; color: #A9AAAF; font-size: 13px; font-weight: 600; writing-mode: vertical-rl; padding: 4px 0')}>Ask my AI</button>
+            <button onClick={toggleChat} aria-hidden="true" tabIndex={-1} className="glow" style={S('border: 0; background: transparent; color: #A9AAAF; font-size: 13px; font-weight: 600; writing-mode: vertical-rl; padding: 4px 0')}>Ask my AI</button>
           </aside>
         )}
         {chatOpen && (

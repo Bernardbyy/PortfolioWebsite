@@ -55,7 +55,8 @@ export function flipFrom(el, from, { back = false, duration = back ? 440 : 560 }
   const dy = from.top + from.height / 2 - (to.top + to.height / 2)
   const small = { transform: `translate(${dx}px, ${dy}px) scale(${s})`, opacity: 0.25 }
   const full = { transform: 'translate(0px, 0px) scale(1)', opacity: 1 }
-  const a = el.animate(back ? [full, small] : [small, full], {
+  const over = { transform: 'translate(0px, 0px) scale(1.015)', opacity: 1, offset: 0.72 }
+  const a = el.animate(back ? [full, small] : [small, over, full], {
     duration, easing: back ? EASE_IN : EASE_OUT, fill: back ? 'forwards' : 'none',
   })
   return a.finished.catch(() => {})
@@ -68,7 +69,8 @@ export function growFrom(el, from, { back = false, duration = back ? 400 : 500 }
   const o = `${from.left + from.width / 2 - r.left}px ${from.top + from.height / 2 - r.top}px`
   const closed = { transform: 'scale(0.86)', opacity: 0, transformOrigin: o }
   const shown = { transform: 'scale(1)', opacity: 1, transformOrigin: o }
-  const a = el.animate(back ? [shown, closed] : [closed, shown], {
+  const over = { transform: 'scale(1.015)', opacity: 1, transformOrigin: o, offset: 0.72 }
+  const a = el.animate(back ? [shown, closed] : [closed, over, shown], {
     duration, easing: back ? EASE_IN : EASE_OUT, fill: back ? 'forwards' : 'none',
   })
   return a.finished.catch(() => {})
@@ -163,7 +165,7 @@ export function rubberBand() {
   }
   const edgeY = (m, d) => (d < 0 ? m.scrollTop <= 0 : m.scrollTop + m.clientHeight >= m.scrollHeight - 1)
   const edgeX = (r, d) => (d < 0 ? r.scrollLeft <= 0 : r.scrollLeft + r.clientWidth >= r.scrollWidth - 1)
-  const ROWS = '.scrollx, .chips'
+  const ROWS = '.scrollx, .chips, .strip'
   const PANELS = 'main, .side-left, .side-right'
   const tryBand = (target, axis, d) => {
     if (!d || !target || !target.closest) return
