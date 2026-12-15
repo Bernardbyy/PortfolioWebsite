@@ -59,7 +59,7 @@ const SIDELINK = 'display: flex; align-items: center; gap: 14px; min-height: 40p
 // One fixed size for every card in a row, so a long name or a missing picture can't change it.
 // Comet beam round the folded chat rail: a bright head and a tail that fades out, about 30% of the edge long.
 const BEAM_SEG = 1.5
-const BEAM_LAP = 4.5
+const BEAM_LAP = 10
 const BEAM = Array.from({ length: 20 }, (_, i) => ({ o: i * BEAM_SEG, a: +Math.pow(1 - i / 20, 1.7).toFixed(3) }))
 
 const CARD = 'flex: 0 0 196px; width: 196px; min-width: 196px; max-width: 196px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-start; align-self: flex-start; padding: 12px; border: 0; border-radius: 8px; background: transparent; color: #F3F3F1; text-align: left'
