@@ -59,6 +59,7 @@ const SIDELINK = 'display: flex; align-items: center; gap: 14px; min-height: 40p
 // One fixed size for every card in a row, so a long name or a missing picture can't change it.
 // Comet beam round the folded chat rail: a bright head and a tail that fades out, about 30% of the edge long.
 const BEAM_SEG = 1.5
+const BEAM_LAP = 3.5
 const BEAM = Array.from({ length: 20 }, (_, i) => ({ o: i * BEAM_SEG, a: +Math.pow(1 - i / 20, 1.7).toFixed(3) }))
 
 const CARD = 'flex: 0 0 196px; width: 196px; min-width: 196px; max-width: 196px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-start; align-self: flex-start; padding: 12px; border: 0; border-radius: 8px; background: transparent; color: #F3F3F1; text-align: left'
@@ -928,7 +929,7 @@ export default function App() {
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
             </button>
             <svg className="rail-beam" aria-hidden="true">
-              {BEAM.map((b, i) => <rect key={i} x="0" y="0" width="100%" height="100%" rx="8" ry="8" pathLength="100" style={{ '--o': b.o, strokeOpacity: b.a, strokeDasharray: `${BEAM_SEG + 0.2} ${100 - BEAM_SEG - 0.2}` }} />)}
+              {BEAM.map((b, i) => <rect key={i} x="0" y="0" width="100%" height="100%" rx="8" ry="8" pathLength="100" style={{ strokeOpacity: b.a, strokeDasharray: `${BEAM_SEG + 0.2}px ${100 - BEAM_SEG - 0.2}px`, animationDelay: `${((b.o / 100) - 1) * BEAM_LAP}s` }} />)}
             </svg>
             <span className="rail-label" aria-hidden="true">Ask my AI</span>
             <button onClick={(e) => { e.stopPropagation(); toggleChat() }} aria-label="Open Ask my AI" title="Open Ask my AI" className="rail-star">

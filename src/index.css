@@ -197,6 +197,6 @@ main.page { view-transition-name: page; }
 
 /* Comet beam: runs clockwise round the folded rail's edge */
 .rail-beam { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 1; filter: drop-shadow(0 0 3px rgba(30, 215, 96, 0.55)); }
-.rail-beam rect { fill: none; stroke: #1ED760; stroke-width: 1.5px; stroke-linecap: butt; stroke-dashoffset: var(--o); animation: rail-comet 3.5s linear infinite; }
-@keyframes rail-comet { from { stroke-dashoffset: var(--o); } to { stroke-dashoffset: calc(var(--o) - 100); } }
+.rail-beam rect { fill: none; stroke: #1ED760; stroke-width: 1.5px; stroke-linecap: butt; stroke-dashoffset: 0px; animation: rail-comet 3.5s linear infinite; }
+@keyframes rail-comet { from { stroke-dashoffset: 0px; } to { stroke-dashoffset: -100px; } }
 @media (prefers-reduced-motion: reduce) { .rail-beam { display: none; } }
