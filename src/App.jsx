@@ -871,15 +871,13 @@ export default function App() {
           </aside>
         )}
         {chatOpen && (
-          <aside ref={chatRef} className="side-right" aria-label="Ask my AI, coming soon" style={S('background: #121316; border-radius: 8px; padding: 16px; overflow-y: auto; min-height: 0; flex-direction: column; display: flex')}>
+          <aside ref={chatRef} className="side-right" aria-label="Ask my AI, coming soon" style={S('position: relative; background: #121316; border-radius: 8px; padding: 16px 16px 16px 30px; overflow-y: auto; min-height: 0; flex-direction: column; display: flex')}>
+            <button onClick={toggleChat} aria-label="Collapse Ask my AI" title="Collapse" className="chat-handle">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+            </button>
             <div style={S('display: flex; align-items: center; justify-content: space-between; gap: 8px')}>
               <div style={S('font-weight: 700; font-size: 16px')}>Ask my AI</div>
-              <span style={S('display: flex; align-items: center; gap: 6px')}>
-                <span style={S('font-size: 12px; font-weight: 700; color: #08090B; background: #F2A541; border-radius: 10px; padding: 3px 8px')}>Coming soon</span>
-                <button onClick={toggleChat} aria-label="Collapse Ask my AI" title="Collapse" className="hov" style={S(ICONBTN)}>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9CACE" strokeWidth="2" aria-hidden="true"><path d="M13 6l6 6-6 6M5 6l6 6-6 6" /></svg>
-                </button>
-              </span>
+              <span style={S('font-size: 12px; font-weight: 700; color: #08090B; background: #F2A541; border-radius: 10px; padding: 3px 8px')}>Coming soon</span>
             </div>
             <div style={S('flex: 1 1 auto')} />
             <div style={S('font-weight: 700; font-size: 24px; line-height: 1.2; text-align: center; margin-top: 12px')}>Ask me anything about Bernard</div>
