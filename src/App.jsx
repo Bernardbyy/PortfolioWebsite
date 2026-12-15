@@ -125,6 +125,95 @@ function Cover({ p, size, font }) {
   )
 }
 
+// A card row that a mouse can drag, with round arrows over its edges (shown on hover) to step through the cards.
+function Scroller({ className, children }) {
+  const row = useRef(null)
+  const [can, setCan] = useState({ l: false, r: false })
+  const [top, setTop] = useState(null)
+  useEffect(() => {
+    const el = row.current
+    if (!el) return
+    const check = () => setCan((c) => {
+      const l = el.scrollLeft > 2, r = el.scrollLeft + el.clientWidth < el.scrollWidth - 2
+      return c.l === l && c.r === r ? c : { l, r }
+    })
+    check()
+    el.addEventListener('scroll', check, { passive: true })
+    const ro = new ResizeObserver(check)
+    ro.observe(el)
+    // Mouse drag: hold and pull the row sideways, then it glides on and settles on a card.
+    let st = null, moved = false
+    const down = (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return
+      st = { x: e.clientX, sl: el.scrollLeft, lx: e.clientX, lt: e.timeStamp, v: 0 }
+      moved = false
+      window.addEventListener('pointermove', move)
+      window.addEventListener('pointerup', up)
+      window.addEventListener('pointercancel', up)
+    }
+    const move = (e) => {
+      if (!st) return
+      const dx = (e.clientX - st.x) / zf()
+      if (!moved && Math.abs(dx) < 5) return
+      if (!moved) { moved = true; el.classList.add('dragging') }
+      el.scrollLeft = st.sl - dx
+      const dt = e.timeStamp - st.lt
+      if (dt > 0) st.v = 0.7 * (((e.clientX - st.lx) / zf()) / dt) + 0.3 * st.v
+      st.lx = e.clientX; st.lt = e.timeStamp
+      e.preventDefault()
+    }
+    const up = () => {
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', up)
+      window.removeEventListener('pointercancel', up)
+      if (st && moved) {
+        const goal = el.scrollLeft - Math.max(-3, Math.min(3, st.v)) * 220
+        el.classList.remove('dragging')
+        el.scrollTo({ left: goal, behavior: reduced() ? 'auto' : 'smooth' })
+      }
+      st = null
+    }
+    // A drag is not a click on the card it started on.
+    const click = (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false } }
+    const nodrag = (e) => e.preventDefault()
+    el.addEventListener('pointerdown', down)
+    el.addEventListener('click', click, true)
+    el.addEventListener('dragstart', nodrag)
+    return () => {
+      ro.disconnect()
+      el.removeEventListener('scroll', check)
+      el.removeEventListener('pointerdown', down)
+      el.removeEventListener('click', click, true)
+      el.removeEventListener('dragstart', nodrag)
+      up()
+    }
+  }, [])
+  // The arrows sit level with the middle of the first card's picture, like Spotify's.
+  const place = () => {
+    const el = row.current
+    const art = el && el.firstElementChild && el.firstElementChild.firstElementChild
+    if (!art) return
+    const t = (art.getBoundingClientRect().top + art.getBoundingClientRect().height / 2 - el.parentElement.getBoundingClientRect().top) / zf()
+    if (Number.isFinite(t)) setTop(t)
+  }
+  const step = (dir) => {
+    const el = row.current
+    if (!el) return
+    const kids = el.children
+    const stride = kids.length > 1 ? kids[1].offsetLeft - kids[0].offsetLeft : el.clientWidth
+    const fit = Math.max(1, Math.floor(el.clientWidth / stride) - (Math.floor(el.clientWidth / stride) > 2 ? 1 : 0))
+    el.scrollBy({ left: dir * fit * stride, behavior: reduced() ? 'auto' : 'smooth' })
+  }
+  const style = top == null ? undefined : { top: top + 'px' }
+  return (
+    <div className="carousel" onMouseEnter={place}>
+      <div ref={row} className={className}>{children}</div>
+      {can.l && <button type="button" className="car-arrow l" style={style} aria-label="Scroll back" onClick={() => step(-1)}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>}
+      {can.r && <button type="button" className="car-arrow r" style={style} aria-label="Scroll forward" onClick={() => step(1)}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>}
+    </div>
+  )
+}
+
 function ProjectCard({ p, grid, onOpen }) {
   const img = coverOf(p)
   return (
@@ -819,9 +908,9 @@ export default function App() {
               <span style={S("font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 700")}>{BUILDING}</span>
             </div>
           </div>
-          <div style={S('margin: 0 4px 8px; padding: 16px; border-radius: 10px; background: #1E4D43')}>
+          <div className="touch-card" style={S('margin: 0 4px 8px; padding: 16px; border-radius: 10px')}>
             <div style={S('font-weight: 700; font-size: 14px')}>Open to AI engineering roles</div>
-            <div style={S('font-size: 13px; color: #DDF7EF; margin-top: 4px; line-height: 1.4')}>Agents, guardrails and private AI, based in Malaysia.</div>
+            <div style={S('font-size: 13px; color: #E7E1FA; margin-top: 4px; line-height: 1.4')}>Agents, guardrails and private AI, based in Malaysia.</div>
             <a className="glow" href={WHATSAPP} target="_blank" rel="noopener noreferrer" style={S('display: inline-flex; align-items: center; height: 34px; padding: 0 14px; margin-top: 10px; border-radius: 17px; background: #F3F3F1; color: #08090B; font-weight: 700; font-size: 13px; text-decoration: none')}>Get in touch</a>
           </div>
           <div style={S('padding: 0 0 4px')}>
@@ -869,9 +958,9 @@ export default function App() {
                     <h2 style={S(H2)}>Featured projects</h2>
                     <button className="dl-resume" onClick={() => go({ view: 'all', cat: '', q: '' })}>Show all</button>
                   </div>
-                  <div className="scrollx">
+                  <Scroller className="scrollx">
                     {FEATURED.map(byId).map((p) => <ProjectCard key={p.id} p={p} onOpen={() => open(p.id)} />)}
-                  </div>
+                  </Scroller>
                 </section>
 
                 <section id="sec-experience" className="o2" aria-label="Experience">
@@ -900,7 +989,7 @@ export default function App() {
                       )
                     })}
                   </div>
-                  <div className="scrollx hide-sm">
+                  <Scroller className="scrollx hide-sm">
                     {EXPERIENCE.map((x) => (
                       <div key={x.org} className="card glow" style={S('flex: 0 0 196px; width: 196px; padding: 12px; box-sizing: border-box; border-radius: 8px')}>
                         {x.logo
@@ -915,12 +1004,12 @@ export default function App() {
                         <div className="clamp4" title={x.what} style={S('font-size: 13px; color: #A9AAAF; margin-top: 6px; line-height: 1.4; height: 5.6em')}>{x.what}</div>
                       </div>
                     ))}
-                  </div>
+                  </Scroller>
                 </section>
 
                 <section id="sec-education" className="o4" aria-label="Education">
                   <h2 style={S(H2)}>Education</h2>
-                  <div className="scrollx">
+                  <Scroller className="scrollx">
                     {EDUCATION.map((b) => (
                       <div key={b.title} className="card glow edu" style={S('flex: 0 0 196px; width: 196px; padding: 12px; box-sizing: border-box; border-radius: 8px')}>
                         <div className="edu-logo" style={S("position: relative; display: flex; align-items: center; justify-content: center; width: 172px; height: 172px; overflow: hidden; border-radius: 8px; box-sizing: border-box; color: #FFFFFF; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 40px; background: " + (b.bg || '#2A2340'))}>
@@ -933,7 +1022,7 @@ export default function App() {
                         <div className="clamp2" style={S('font-size: 14px; color: #A9AAAF; margin-top: 4px')}>{b.sub}</div>
                       </div>
                     ))}
-                  </div>
+                  </Scroller>
                 </section>
 
                 <div id="sec-toolkit" className="o3" style={S('display: flex; flex-direction: column; gap: 40px')}>
@@ -943,9 +1032,9 @@ export default function App() {
                       <h2 style={S(H2)}>{g.title}</h2>
                       <button className="dl-resume" data-o={'all:' + g.key} onClick={() => go({ view: 'tools', cat: g.key, q: '' })}>Show all</button>
                     </div>
-                    <div className="scrollx snap">
+                    <Scroller className="scrollx snap">
                       {g.tools.map((x) => <ToolCard key={x.name} x={x} onFind={search} />)}
-                    </div>
+                    </Scroller>
                   </section>
                 ))}
                 </div>
@@ -1127,9 +1216,9 @@ export default function App() {
                   </div>
                 )}
                 <h2 style={S('font-size: 16px; margin: 24px 0 10px')}>Built with</h2>
-                <div className="scrollx snap">
+                <Scroller className="scrollx snap">
                   {cp.stack.map((x) => <ToolCard key={x} x={stackTool(x)} onFind={search} />)}
-                </div>
+                </Scroller>
               </div>
             </div>
           )}
