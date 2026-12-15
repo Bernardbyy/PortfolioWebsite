@@ -194,3 +194,15 @@ main.page { view-transition-name: page; }
   .glowi:hover img, .card:hover .disc img { transform: none; }
   .glowi:hover { box-shadow: none; }
 }
+
+/* Border beam: a short green light that runs round the folded rail's edge */
+.rail-beam { display: none; }
+@supports (offset-path: rect(0 auto auto 0 round 8px)) {
+  .rail-beam { display: block; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; z-index: 1;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+  .rail-beam::after { content: ''; position: absolute; width: 56px; aspect-ratio: 1; offset-path: rect(0 auto auto 0 round 8px); offset-anchor: 90% 50%; offset-distance: 0%;
+    background: linear-gradient(to left, #1ED760, rgba(30, 215, 96, 0.45), transparent); animation: rail-beam 7s linear infinite; }
+}
+@keyframes rail-beam { to { offset-distance: 100%; } }
+@media (prefers-reduced-motion: reduce) { .rail-beam { display: none !important; } }
