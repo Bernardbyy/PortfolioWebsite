@@ -32,7 +32,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .chat-handle { position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 20px; height: 64px; padding: 0; border: 0; border-radius: 0 10px 10px 0; background: #24252A; color: #C9CACE; display: flex; align-items: center; justify-content: center; z-index: 2; transition: background 0.15s ease, color 0.15s ease, width 0.15s ease; }
 .chat-handle:hover { background: #2F3036; color: #FFFFFF; width: 24px; }
 /* The chat panel folds down to a slim strip on the right; one click opens it again. */
-.chat-rail { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 12px 0; background: #121316; border-radius: 8px; min-height: 0; }
+.chat-rail { position: relative; overflow: visible; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 12px 0; background: #121316; border-radius: 8px; min-height: 0; }
 .player { display: grid; grid-template-columns: minmax(0, 30%) minmax(0, 40%) minmax(0, 30%); align-items: center; padding: 0 8px; }
 .pad { padding: 16px 40px 40px; }
 .band { padding: 64px 40px 24px; }

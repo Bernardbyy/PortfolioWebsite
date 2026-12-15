@@ -864,6 +864,9 @@ export default function App() {
         {/* RIGHT: the chatbot comes in phase 2 */}
         {!chatOpen && (
           <aside className="chat-rail" aria-label="Ask my AI, collapsed">
+            <button onClick={toggleChat} aria-label="Open Ask my AI" title="Open Ask my AI" className="chat-handle">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+            </button>
             <button onClick={toggleChat} aria-label="Open Ask my AI" title="Open Ask my AI" className="hov" style={S('width: 44px; height: 44px; border-radius: 22px; border: 0; background: #1F2023; display: flex; align-items: center; justify-content: center')}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3FD0B0" strokeWidth="2" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" /></svg>
             </button>
