@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { trackOrigins, recentOrigin, keyOf, findByKey, flipFrom, growFrom, pageTransition, rubberBand, reduced } from './motion.js'
+import { trackOrigins, recentOrigin, keyOf, findByKey, flipFrom, growFrom, pageTransition, rubberBand, reduced, slidePanel } from './motion.js'
 import headshot from './assets/site/headshot.jpg'
 import banner from './assets/site/banner-kinabalu-peak-wide.jpg'
 import trailFull from './assets/site/trail-full.jpg'
@@ -390,13 +390,12 @@ export default function App() {
   const chatRef = useRef(null)
   const chatFrom = useRef(null)
   const toggleChat = () => {
-    const o = recentOrigin()
-    if (chatOpen) { growFrom(chatRef.current, o ? o.rect : null, { back: true }).then(() => setChatOpen(false)); return }
-    chatFrom.current = o ? o.rect : null
+    if (chatOpen) { slidePanel(chatRef.current, { back: true }).then(() => setChatOpen(false)); return }
+    chatFrom.current = true
     setChatOpen(true)
   }
   useLayoutEffect(() => {
-    if (chatOpen && chatFrom.current) { growFrom(chatRef.current, chatFrom.current); chatFrom.current = null }
+    if (chatOpen && chatFrom.current) { slidePanel(chatRef.current); chatFrom.current = null }
   }, [chatOpen])
 
   // A screenshot picked from the strip grows out of its thumbnail; the arrows slide it in.

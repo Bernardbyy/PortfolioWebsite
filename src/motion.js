@@ -218,3 +218,23 @@ export function rubberBand() {
     window.removeEventListener('touchcancel', onEnd, opts)
   }
 }
+
+// The Ask my AI panel slides in from the right edge with a small springy overshoot,
+// and slides back out to the right (a little pull left first) when folded.
+export function slidePanel(el, { back = false } = {}) {
+  if (!el || reduced() || !el.animate) return Promise.resolve()
+  const frames = back
+    ? [
+        { transform: 'translateX(0)', opacity: 1, easing: 'cubic-bezier(0.3, 0, 0.6, 1)' },
+        { transform: 'translateX(-4%)', opacity: 1, offset: 0.22, easing: 'cubic-bezier(0.5, 0, 0.9, 0.6)' },
+        { transform: 'translateX(112%)', opacity: 0 },
+      ]
+    : [
+        { transform: 'translateX(112%)', opacity: 0, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' },
+        { transform: 'translateX(-5%)', opacity: 1, offset: 0.58, easing: 'cubic-bezier(0.4, 0, 0.6, 1)' },
+        { transform: 'translateX(2%)', offset: 0.8, easing: 'cubic-bezier(0.4, 0, 0.6, 1)' },
+        { transform: 'translateX(0)', opacity: 1 },
+      ]
+  const a = el.animate(frames, { duration: back ? 460 : 700, fill: back ? 'forwards' : 'none' })
+  return a.finished.catch(() => {})
+}
