@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { CHAT_FALLBACK, matchRules } from './data/chatRules.js'
 import { trackOrigins, recentOrigin, keyOf, findByKey, flipFrom, growFrom, pageTransition, rubberBand, reduced, slidePanel, foldHeight } from './motion.js'
 import headshot from './assets/site/headshot.jpg'
 import banner from './assets/site/banner-kinabalu-peak-wide.jpg'
@@ -445,6 +446,23 @@ export default function App() {
     if (chatOpen && chatFrom.current) { slidePanel(chatRef.current); chatFrom.current = null }
   }, [chatOpen])
 
+  // Ask my AI, keyword mode: replies come from the rules in data/chatRules.js.
+  const [chatLog, setChatLog] = useState([])
+  const [chatText, setChatText] = useState('')
+  const sendChat = (raw) => {
+    const text = String(raw || '').trim().slice(0, 300)
+    if (!text) return
+    const hits = matchRules(text)
+    const replies = hits.length
+      ? hits.map((h) => ({ text: h.rule.reply.replace('{kw}', h.key), links: h.rule.links }))
+      : [{ text: CHAT_FALLBACK, starters: true }]
+    setChatLog((log) => [...log, { me: true, text }, ...replies].slice(-40))
+    setChatText('')
+  }
+  useEffect(() => {
+    document.querySelectorAll('.chat-log').forEach((el) => { el.scrollTo({ top: el.scrollHeight, behavior: reduced() ? 'auto' : 'smooth' }) })
+  }, [chatLog])
+
   // Phones and tablets: Ask my AI opens as a full-screen sheet from a floating star button.
   const [sheet, setSheet] = useState(false)
   const sheetRef = useRef(null)
@@ -578,25 +596,69 @@ export default function App() {
 
 
   // The Ask my AI panel's contents, shared by the desktop panel and the phone sheet.
+  const chatHref = { whatsapp: WHATSAPP, linkedin: LINKEDIN, github: GITHUB, email: 'mailto:' + EMAIL }
+  const runLink = (to) => {
+    if (to.p) open(to.p)
+    else if (to.cat) go({ view: 'all', cat: to.cat, q: '' })
+    else if (to.q) search(to.q)
+    else if (to.all) go({ view: 'all', cat: '', q: '' })
+    else if (to.tools) go({ view: 'tools', cat: to.tools, q: '' })
+    else if (to.jump) jump(to.jump)
+  }
+  const bold = (txt) => txt.split(/(\*\*[^*]+\*\*)/).map((part, i) => (part.startsWith('**') ? <strong key={i} style={S('color: #FFFFFF')}>{part.slice(2, -2)}</strong> : <span key={i}>{part}</span>))
+
+  // The Ask my AI panel's contents, shared by the desktop panel and the phone sheet.
   const chatBody = (pick) => (
     <>
       <div style={S('display: flex; align-items: center; justify-content: space-between; gap: 8px')}>
         <div style={S('font-weight: 700; font-size: 16px')}>Ask my AI</div>
-        <span style={S('font-size: 12px; font-weight: 700; color: #08090B; background: #F2A541; border-radius: 10px; padding: 3px 8px')}>Coming soon</span>
+        <span style={S('font-size: 12px; font-weight: 700; color: #08090B; background: #F2A541; border-radius: 10px; padding: 3px 8px')}>Keyword mode</span>
       </div>
-      <div style={S('flex: 1 1 auto')} />
-      <div style={S('font-weight: 700; font-size: 24px; line-height: 1.2; text-align: center; margin-top: 12px')}>Ask me anything about Bernard</div>
-      <p style={S('text-align: center; color: #A9AAAF; font-size: 13px; line-height: 1.5; margin: 6px 0 0')}>For now, pick a question and I'll take you there.</p>
-      <div style={S('display: flex; flex-direction: column; gap: 8px; margin-top: 14px')}>
-        {chips.map((ch) => (
-          <button key={ch.label} onClick={() => pick(ch.go)} className="hov glow" style={S('min-height: 44px; text-align: left; padding: 8px 14px; border-radius: 22px; border: 1px solid #3A3B40; background: transparent; color: #F3F3F1; font-size: 14px')}>{ch.label}</button>
+      <div className="chat-note">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="#1ED760" aria-hidden="true" style={S('flex: 0 0 auto; margin-top: 1px')}><path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z" /><path d="M18.5 14l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" /></svg>
+        <span><strong style={S('color: #F3F3F1')}>Generative AI chat is coming soon.</strong> For now, chat with me by keyword: try a project name, a skill or “contact”, and I’ll point you to the right spot.</span>
+      </div>
+      <div className="chat-log" aria-live="polite">
+        {chatLog.length === 0 && (
+          <div style={S('margin: auto 0')}>
+            <div style={S('font-weight: 700; font-size: 22px; line-height: 1.2; text-align: center')}>Ask me anything about Bernard</div>
+            <p style={S('text-align: center; color: #A9AAAF; font-size: 13px; line-height: 1.5; margin: 6px 0 0')}>Pick a question or type your own.</p>
+          </div>
+        )}
+        {chatLog.map((m, i) => (
+          <div key={i} className={m.me ? 'bub me' : 'bub'}>
+            <div>{m.me ? m.text : bold(m.text)}</div>
+            {m.links && m.links.length > 0 && (
+              <div style={S('display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px')}>
+                {m.links.map((l) => (l.to.href
+                  ? <a key={l.label} href={chatHref[l.to.href]} target="_blank" rel="noopener noreferrer" className="chat-go glow">{l.label}</a>
+                  : <button key={l.label} onClick={() => pick(() => runLink(l.to))} className="chat-go glow">{l.label}</button>))}
+              </div>
+            )}
+            {m.starters && (
+              <div style={S('display: flex; flex-direction: column; gap: 6px; margin-top: 8px')}>
+                {chips.map((ch) => <button key={ch.label} onClick={() => sendChat(ch.label)} className="chat-chip hov glow">{ch.label}</button>)}
+              </div>
+            )}
+          </div>
         ))}
       </div>
-      <div style={S('flex: 1 1 auto')} />
-      <label style={S('display: flex; flex-direction: column; gap: 6px; margin-top: 14px')}>
-        <span style={S('font-size: 12px; color: #A9AAAF')}>Message</span>
-        <input disabled placeholder="Chat is coming soon" style={S('height: 44px; border-radius: 22px; border: 1px solid #3A3B40; background: #0D0E10; color: #8E8F94; padding: 0 14px; font-size: 14px; font-family: inherit')} />
-      </label>
+      {chatLog.length === 0 && (
+        <div style={S('display: flex; flex-direction: column; gap: 8px; margin-top: 10px')}>
+          {chips.map((ch) => (
+            <button key={ch.label} onClick={() => sendChat(ch.label)} className="chat-chip hov glow">{ch.label}</button>
+          ))}
+        </div>
+      )}
+      <form onSubmit={(e) => { e.preventDefault(); sendChat(chatText) }} style={S('display: flex; gap: 8px; align-items: center; margin-top: 12px')}>
+        <label style={S('flex: 1 1 auto; min-width: 0')}>
+          <span className="sr-only">Message</span>
+          <input value={chatText} onChange={(e) => setChatText(e.target.value)} maxLength={300} placeholder="Ask about a project, skill or job" autoComplete="off" style={S('width: 100%; box-sizing: border-box; height: 44px; border-radius: 22px; border: 1px solid #3A3B40; background: #0D0E10; color: #F3F3F1; padding: 0 16px; font-size: 16px; font-family: inherit')} />
+        </label>
+        <button type="submit" aria-label="Send" disabled={!chatText.trim()} className="chat-send">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        </button>
+      </form>
     </>
   )
 
