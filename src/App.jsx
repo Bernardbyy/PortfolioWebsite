@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { trackOrigins, recentOrigin, keyOf, findByKey, flipFrom, growFrom, pageTransition, rubberBand, reduced } from './motion.js'
 import headshot from './assets/site/headshot.jpg'
-import banner from './assets/site/banner-kinabalu-tall.jpg'
+import banner from './assets/site/banner-kinabalu-peak-wide.jpg'
 import trailFull from './assets/site/trail-full.jpg'
 import {
   CATS, PROJECTS, FEATURED, TOOLKIT, EXPERIENCE, EDUCATION,
@@ -574,7 +574,7 @@ export default function App() {
             <div className="pad">
               {catChips}
               <div id="sec-home" className="hero" style={S('position: relative; margin-top: 24px; border-radius: 8px; overflow: hidden; display: flex; align-items: flex-end; background: #1A2A27')}>
-                <img src={banner} alt="" style={S('position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 52%')} />
+                <img src={banner} alt="" style={S('position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 22%')} />
                 <div aria-hidden="true" className="hero-shade" style={S('position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8,9,11,0.88) 0%, rgba(8,9,11,0.55) 45%, rgba(8,9,11,0) 75%)')} />
                 <div className="hero-in" style={S('position: relative; display: flex; align-items: center; gap: 20px; padding: 24px; flex-wrap: wrap')}>
                   <button onClick={openPhoto} aria-label="Open the full photo of Bernard on a mountain trail" title="See the full photo" className="hero-photo" style={S('flex: 0 0 auto; width: 96px; height: 96px; padding: 0; border: 0; border-radius: 48px; overflow: hidden; background: transparent; box-shadow: 0 4px 24px rgba(0,0,0,0.5); cursor: zoom-in')}>
