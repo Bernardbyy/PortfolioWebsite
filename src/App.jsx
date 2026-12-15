@@ -605,6 +605,47 @@ export default function App() {
     else if (to.tools) go({ view: 'tools', cat: to.tools, q: '' })
     else if (to.jump) jump(to.jump)
   }
+  // A small card for where a chat reply points: a project, a section or a contact.
+  // Private projects keep their initials, as everywhere else on the site.
+  const thumbBox = (style, child) => <span className="chat-thumb" style={S(style)}>{child}</span>
+  const previewOf = (to) => {
+    const sq = 'width: 52px; height: 52px; border-radius: 6px'
+    const round = 'width: 52px; height: 52px; border-radius: 50%'
+    if (to.p) {
+      const p = byId(to.p)
+      return { thumb: <Cover p={p} size={52} font={15} />, title: p.title, sub: (p.pub ? 'Public project' : 'Private project') + ' · ' + CATS[p.cat].name, line: p.line }
+    }
+    if (to.cat) {
+      const n = PROJECTS.filter((x) => x.cat === to.cat).length
+      const img = to.cat === 'extra' ? coverOf(byId('boondly')) : firstCover(to.cat)
+      const ini = PROJECTS.find((x) => x.cat === to.cat).ini
+      return { thumb: thumbBox(sq + '; background: ' + CATS[to.cat].color, img ? <img src={img} alt="" /> : <b>{ini}</b>), title: CATS[to.cat].name, sub: n + (n === 1 ? ' project' : ' projects') }
+    }
+    if (to.q) {
+      const pubs = PROJECTS.filter((x) => x.pub)
+      return { thumb: thumbBox(sq + '; background: #2F7D5B', <img src={coverOf(pubs[0])} alt="" />), title: 'Public projects', sub: pubs.map((x) => x.title).join(', ') }
+    }
+    if (to.all) return { thumb: thumbBox(sq + '; background: #2E6F8E', <img src={coverOf(byId('boondly'))} alt="" />), title: 'All projects', sub: PROJECTS.length + ' projects in ' + Object.keys(CATS).length + ' groups' }
+    if (to.tools) {
+      const g = TOOLKIT.find((x) => x.key === to.tools)
+      const t = g.tools.find((x) => x.icon) || {}
+      return { thumb: thumbBox(round + '; background: ' + (t.bg || '#2A2B30'), t.icon ? <img src={t.icon} alt="" className="fit" /> : null), title: g.title, sub: g.tools.length + ' tools · Toolkit' }
+    }
+    if (to.jump === 'experience') return { thumb: thumbBox(sq + '; background: ' + EXPERIENCE[0].bg, <img src={EXPERIENCE[0].logo} alt="" className="fit" />), title: 'Experience', sub: EXPERIENCE.length + ' roles · now ' + EXPERIENCE[0].role }
+    if (to.jump === 'education') return { thumb: thumbBox(sq + '; background: ' + EDUCATION[0].bg, <img src={EDUCATION[0].logo} alt="" className="fit" />), title: 'Education', sub: EDUCATION[0].title }
+    if (to.jump === 'toolkit') {
+      const t = TOOLKIT[0].tools.find((x) => x.icon) || {}
+      return { thumb: thumbBox(round + '; background: ' + (t.bg || '#2A2B30'), t.icon ? <img src={t.icon} alt="" className="fit" /> : null), title: 'Toolkit', sub: TOOLKIT.length + ' groups of tools' }
+    }
+    if (to.jump) return { thumb: thumbBox(round, <img src={headshot} alt="" />), title: 'Bernard Boon', sub: 'AI Engineer in Malaysia' }
+    const C = {
+      whatsapp: ['#25D366', ICON.whatsapp, 'WhatsApp', 'Chat with Bernard'],
+      linkedin: ['#0A66C2', ICON.linkedin, 'LinkedIn', 'Bernard Boon'],
+      github: ['#24292F', ICON.github, 'GitHub', '@Bernardbyy'],
+      email: ['#3A3B40', ICON.mail, 'Email', 'Send Bernard a message'],
+    }[to.href] || ['#3A3B40', ICON.mail, 'Open', '']
+    return { thumb: thumbBox(round + '; background: ' + C[0] + '; color: #FFFFFF', <Icon d={C[1]} size={24} />), title: C[2], sub: C[3] }
+  }
   const bold = (txt) => txt.split(/(\*\*[^*]+\*\*)/).map((part, i) => (part.startsWith('**') ? <strong key={i} style={S('color: #FFFFFF')}>{part.slice(2, -2)}</strong> : <span key={i}>{part}</span>))
 
   // The Ask my AI panel's contents, shared by the desktop panel and the phone sheet.
@@ -629,10 +670,24 @@ export default function App() {
           <div key={i} className={m.me ? 'bub me' : 'bub'}>
             <div>{m.me ? m.text : bold(m.text)}</div>
             {m.links && m.links.length > 0 && (
-              <div style={S('display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px')}>
-                {m.links.map((l) => (l.to.href
-                  ? <a key={l.label} href={chatHref[l.to.href]} target="_blank" rel="noopener noreferrer" className="chat-go glow">{l.label}</a>
-                  : <button key={l.label} onClick={() => pick(() => runLink(l.to))} className="chat-go glow">{l.label}</button>))}
+              <div style={S('display: flex; flex-direction: column; gap: 6px; margin-top: 10px')}>
+                {m.links.map((l) => {
+                  const pv = previewOf(l.to)
+                  const inner = (
+                    <>
+                      {pv.thumb}
+                      <span style={S('flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px')}>
+                        <span className="one" style={S('font-weight: 700; font-size: 14px; color: #F3F3F1')}>{pv.title}</span>
+                        <span className="one" style={S('font-size: 12px; color: #A9AAAF')}>{pv.sub}</span>
+                        {pv.line && <span className="clamp2" style={S('font-size: 12px; line-height: 1.4; color: #C9CACE; margin-top: 2px')}>{pv.line}</span>}
+                      </span>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1ED760" strokeWidth="2.4" aria-hidden="true" style={S('flex: 0 0 auto')}><path d={l.to.href ? 'M7 17L17 7M9 7h8v8' : 'M9 5l7 7-7 7'} /></svg>
+                    </>
+                  )
+                  return l.to.href
+                    ? <a key={l.label} href={chatHref[l.to.href]} target="_blank" rel="noopener noreferrer" aria-label={l.label} className="chat-card glow">{inner}</a>
+                    : <button key={l.label} onClick={() => pick(() => runLink(l.to))} aria-label={l.label} className="chat-card glow">{inner}</button>
+                })}
               </div>
             )}
             {m.starters && (
