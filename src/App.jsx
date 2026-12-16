@@ -846,10 +846,7 @@ export default function App() {
         <a href={LINKEDIN} target="_blank" rel="noreferrer" aria-label="LinkedIn" className="hov hide-sm glow" style={S('display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 22px; flex: 0 0 auto')}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F3F3F1" strokeWidth="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" /><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7" /></svg>
         </a>
-        <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="hov hide-sm glow" style={S('display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 22px; flex: 0 0 auto')}>
-          <Icon d={ICON.whatsapp} size={22} color="#F3F3F1" />
-        </a>
-        <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className="hide-sm glow" style={S('display: inline-flex; align-items: center; height: 40px; padding: 0 18px; border-radius: 20px; background: #F3F3F1; color: #08090B; font-weight: 700; font-size: 14px; text-decoration: none; flex: 0 0 auto')}>Say hello</a>
+        <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" aria-label="Say hello on WhatsApp" className="hide-sm glow" style={S('display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 18px 0 14px; border-radius: 20px; background: #F3F3F1; color: #08090B; font-weight: 700; font-size: 14px; text-decoration: none; flex: 0 0 auto; margin-left: 4px')}><Icon d={ICON.whatsapp} size={18} color="#08090B" />Say hello</a>
       </header>
 
       <div className={chatOpen ? 'app' : 'app nochat'}>
