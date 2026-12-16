@@ -133,7 +133,7 @@ const toolIcons = import.meta.glob('../assets/site/tools/*.svg', { eager: true, 
 const icon = (f) => toolIcons['../assets/site/tools/' + f + '.svg']
 // Circle colour behind each logo: the brand colour where the logo is white, a pale tint where it is in colour.
 const BG = {
-  langgraph: '#1C3C3C', langsmith: '#2F6F6A', langfuse: '#EAF2FF', crewai: '#FFE4E1', n8n: '#FDE7EE', rag: '#EFE9FF',
+  langgraph: '#1C3C3C', langchain: '#1C3C3C', langsmith: '#2F6F6A', langfuse: '#EAF2FF', crewai: '#FFE4E1', n8n: '#FDE7EE', rag: '#EFE9FF',
   openai: '#10A37F', claude: '#F5EFE6', gemini: '#E8F0FE', ollama: '#4B5563', openrouter: '#25272D', typesafe: '#7C3AED',
   pytorch: '#FDE9E4', huggingface: '#FFF4CC', ultralytics: '#0B1F5C', opencv: '#E8F3FF', scikitlearn: '#FDF0E3', whisper: '#10A37F', pyannote: '#25272D',
   python: '#E8F1FA', fastapi: '#E0F4F2', docker: '#E3F4FB', azure: '#E5F1FB', googlecloud: '#F1F3F4', cloudflare: '#FEF0E3',
@@ -148,6 +148,7 @@ export const TOOLKIT = [
     key: 'genai', title: 'Generative AI & Agents',
     tools: [
       t('LangGraph', 'langgraph', 'Agent framework'),
+      t('LangChain', 'langchain', 'LLM framework', ''),
       t('LangSmith', 'langsmith', 'Tracing and evals'),
       t('Langfuse', 'langfuse', 'Tracing and evals', ''),
       t('CrewAI', 'crewai', 'Agent framework', ''),
