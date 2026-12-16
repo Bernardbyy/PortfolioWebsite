@@ -25,6 +25,7 @@ import inariLogo from '../assets/site/work/inari-amertron.png'
 import robotsLogo from '../assets/site/work/robots2u.jpg'
 import dsCover from '../assets/site/docsanitizer-cover.jpg'
 import raCover from '../assets/site/reporting-cover.jpg'
+import hdCover from '../assets/site/helpdesk-cover.jpg'
 
 const base = import.meta.env.BASE_URL
 
@@ -46,7 +47,7 @@ export const FEATURED = ['meetingai', 'boondly', 'jev', 'reporting', 'helpdesk',
 
 export const PROJECTS = [
   { id: 'reporting', title: 'AI Reporting Agents', ini: 'RA', cat: 'agents', pub: false, cover: raCover, coverAlt: 'A look-alike of the reporting chat with made-up figures: asked how each branch performed, the agent queries the database, calls the visualization agent and answers with a bar chart comparing two shops. Not a screenshot of the real tool', line: 'A team of agents that answers business questions in chat with tables and charts, behind input and output guardrails.', stack: ['Python', 'FastAPI', 'LangGraph', 'OpenAI'] },
-  { id: 'helpdesk', title: 'Manual HelpDesk', ini: 'HD', cat: 'agents', pub: false, line: 'A support assistant that answers only from the product manual and cites every section it used: 98 to 100% retrieval hit rate on a 50-question test.', stack: ['Python', 'FastAPI', 'Claude', 'Next.js', 'LangGraph', 'RAG'] },
+  { id: 'helpdesk', title: 'Manual HelpDesk', ini: 'HD', cat: 'agents', pub: false, cover: hdCover, coverAlt: 'A look-alike of the guidebook assistant with a made-up manual: asked how to set a reorder point, the agent browses the stock settings chapter and answers with the formula, steps, a worked example and the section it cited. Not a screenshot of the real tool', line: 'A support assistant that answers only from the product manual and cites every section it used: 98 to 100% retrieval hit rate on a 50-question test.', stack: ['Python', 'FastAPI', 'Claude', 'Next.js', 'LangGraph', 'RAG'] },
   { id: 'propertylead', title: 'Property Lead Agent', ini: 'PL', cat: 'agents', pub: false, line: 'Replies to property leads in seconds, takes their details and books a showroom visit with a human agent.', stack: ['LangGraph', 'LangSmith', 'Gemini', 'ChatGPT'] },
   {
     id: 'meetingai', title: 'MeetingAI', ini: 'MA', cat: 'agents', pub: true, dur: '0:32',
