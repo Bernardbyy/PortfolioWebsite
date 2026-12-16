@@ -167,11 +167,10 @@ export const TOOLKIT = [
     key: 'dl', title: 'Deep Learning & Computer Vision',
     tools: [
       t('PyTorch', 'pytorch', 'Deep learning'),
-      t('Hugging Face', 'huggingface', 'Models', ''),
-      t('YOLOv11', 'ultralytics', 'Object detection'),
       t('OpenCV', 'opencv', 'Computer vision'),
       t('Scikit-learn', 'scikitlearn', 'Machine learning', ''),
-      t('Whisper', 'openai', 'Speech to text'),
+      t('Hugging Face', 'huggingface', 'Models', ''),
+      t('YOLOv11', 'ultralytics', 'Object detection'),
     ],
   },
   {
@@ -193,9 +192,11 @@ export const TOOLKIT = [
     key: 'data', title: 'Data & Others',
     tools: [
       t('Pandas', 'pandas', 'Data analysis', ''),
-      t('MySQL', 'mysql', 'Database', ''),
-      t('Kafka', 'kafka', 'Data streaming', ''),
+      t('NumPy', 'numpy', 'Numerical computing', ''),
       t('Microsoft Presidio', 'presidio', 'PII masking', 'Presidio'),
+      t('Whisper', 'openai', 'Speech to text'),
+      t('Kafka', 'kafka', 'Data streaming', ''),
+      t('MySQL', 'mysql', 'Database', ''),
     ],
   },
 ]
