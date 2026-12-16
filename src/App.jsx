@@ -60,7 +60,7 @@ const WHATSAPP = 'https://wa.me/60183759772'
 const SECTIONS = [
   ['home', 'Home'], ['projects', 'Projects'], ['experience', 'Experience'], ['education', 'Education'], ['toolkit', 'Toolkit'],
 ]
-const RECENT = ['meetingai', 'boondly', 'jev', 'reporting', 'helpdesk']
+const RECENT = ['boondly', 'meetingai', 'docsanitizer', 'reporting', 'helpdesk']
 const BUILDING = 'AI Solutions @ E-Genting Sdn. Bhd.'
 const SIDELINK = 'display: flex; align-items: center; gap: 14px; min-height: 40px; padding: 0 12px; border-radius: 6px; color: #C9CACE; font-size: 15px; font-weight: 500; text-decoration: none; border: 0; background: transparent; width: 100%; text-align: left'
 // One fixed size for every card in a row, so a long name or a missing picture can't change it.
@@ -260,7 +260,7 @@ function PlayIcon({ playing, size }) {
 }
 
 export default function App() {
-  const [nav, setNav] = useState(() => ({ cur: 'meetingai', ...parseHash(window.location.hash), i: 0 }))
+  const [nav, setNav] = useState(() => ({ cur: 'boondly', ...parseHash(window.location.hash), i: 0 }))
   const [maxI, setMaxI] = useState(0)
   const [zoom, setZoom] = useState(null)
   const [active, setActive] = useState('home')
@@ -407,7 +407,7 @@ export default function App() {
   const hits = useMemo(() => {
     const tagHit = q && PROJECTS.filter((p) => (p.tags || []).some((x) => x.toLowerCase() === q || x.toLowerCase().replace(/-/g, ' ') === q))
     if (tagHit && tagHit.length) return tagHit
-    if (q) return PROJECTS.filter((p) => ((p.pub ? 'public ' : 'private ') + p.title + ' ' + p.line + ' ' + p.stack.join(' ') + ' ' + (p.tags || []).join(' ') + ' ' + CATS[p.cat].name).toLowerCase().includes(q))
+    if (q) return PROJECTS.filter((p) => ((p.pub ? 'public ' : 'private ') + p.title + ' ' + (p.aka || '') + ' ' + p.line + ' ' + p.stack.join(' ') + ' ' + (p.tags || []).join(' ') + ' ' + CATS[p.cat].name).toLowerCase().includes(q))
     if (nav.cat) return PROJECTS.filter((p) => p.cat === nav.cat)
     return PROJECTS
   }, [q, nav.cat])
@@ -687,7 +687,7 @@ export default function App() {
   ]
 
   const chips = [
-    { label: 'Tell me about MeetingAI', go: () => open('meetingai') },
+    { label: 'Tell me about the AI Meeting Notetaker', go: () => open('meetingai') },
     { label: 'What has he built with agents?', go: () => go({ view: 'all', cat: 'agents', q: '' }) },
     { label: 'Which projects are public?', go: () => search('public') },
     { label: 'Show the computer vision work', go: () => go({ view: 'all', cat: 'vision', q: '' }) },

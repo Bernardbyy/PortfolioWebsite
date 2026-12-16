@@ -43,48 +43,9 @@ export const CATS = {
 }
 
 // The projects that lead the Featured row.
-export const FEATURED = ['meetingai', 'boondly', 'jev', 'reporting', 'helpdesk', 'docsanitizer', 'landmark']
+export const FEATURED = ['boondly', 'meetingai', 'docsanitizer', 'reporting', 'helpdesk', 'jev', 'landmark']
 
 export const PROJECTS = [
-  { id: 'reporting', tags: ['Insights', 'Efficiency', 'Governance', 'Agents'], title: 'AI Reporting Agents', ini: 'RA', cat: 'agents', pub: false, cover: raCover, coverAlt: 'A look-alike of the reporting chat with made-up figures: asked how each branch performed, the agent queries the database, calls the visualization agent and answers with a bar chart comparing two shops. Not a screenshot of the real tool', line: 'A team of agents that answers business questions in chat with tables and charts, behind input and output guardrails.', stack: ['Python', 'FastAPI', 'LangGraph', 'OpenAI'] },
-  { id: 'helpdesk', tags: ['Efficiency', 'Productivity', 'Agents', 'RAG'], title: 'Manual HelpDesk', ini: 'HD', cat: 'agents', pub: false, cover: hdCover, coverAlt: 'A look-alike of the guidebook assistant with a made-up manual: asked how to set a reorder point, the agent browses the stock settings chapter and answers with the formula, steps, a worked example and the section it cited. Not a screenshot of the real tool', line: 'A support assistant that answers only from the product manual and cites every section it used: 98 to 100% retrieval hit rate on a 50-question test.', stack: ['Python', 'FastAPI', 'Claude', 'Next.js', 'LangGraph', 'RAG'] },
-  { id: 'propertylead', tags: ['Automation', 'Agents', 'Human-in-the-loop'], title: 'Property Lead Agent', ini: 'PL', cat: 'agents', pub: false, line: 'Replies to property leads in seconds, takes their details and books a showroom visit with a human agent.', stack: ['LangGraph', 'LangSmith', 'Gemini', 'ChatGPT'] },
-  {
-    id: 'meetingai', tags: ['Privacy', 'Productivity', 'Speech'], title: 'MeetingAI', ini: 'MA', cat: 'agents', pub: true, dur: '0:32',
-    video: base + 'videos/meetingai-promo.mp4', repo: 'https://github.com/Bernardbyy/MeetingAI',
-    img: meetingaiImg, imgAlt: 'The MeetingAI window: a record button, a five-step pipeline from Recording to Minutes ready, and a Stays on this machine badge', imgCaption: 'The real app, run on sample data',
-    line: 'Meeting minutes, written on your own laptop.',
-    problem: 'Nobody wants to take the minutes, and cloud note-takers send meeting audio to someone else’s servers.',
-    solution: 'A Windows app that records both sides of a call, transcribes it live and writes the minutes with three local AI models. Nothing leaves the laptop.',
-    stack: ['Python', 'Whisper', 'Ollama', 'pyannote'],
-  },
-  { id: 'docsanitizer', tags: ['Privacy', 'Governance'], title: 'DocSanitizer', ini: 'DS', cat: 'privacy', pub: false, cover: dsCover, coverAlt: 'An illustration of the masking step with made-up sample text: personal details in the input are replaced by tags such as PERSON and CREDIT_CARD in the output, with a findings table below. Not a screenshot of the real tool', line: 'Finds and masks personal data in documents before they reach public AI tools, keeping the original file format.', stack: ['Python', 'Microsoft Presidio'] },
-  { id: 'platform', tags: ['Governance', 'Privacy', 'Efficiency', 'RAG'], title: 'Enterprise AI Platform', ini: 'AP', cat: 'privacy', pub: false, line: 'Architecture for a governed AI platform on Azure, with Entra ID sign-in, API Management metering, Key Vault secrets and full tracing.', stack: ['Azure', 'Azure OpenAI', 'API Management', 'Azure AI Search'] },
-  {
-    id: 'landmark', tags: ['Efficiency', 'Automation', 'Vision'], title: 'Document Landmark Detection', ini: 'LD', cat: 'vision', pub: true, dur: '4 shots',
-    shots: [
-      { src: ld1, label: 'Landmarks on an ID card', alt: 'A sample MyKad with its landmarks labelled: IC number, chip, name, address, flag, MSC logo, ghost image, photo and hibiscus. Faces blurred' },
-      { src: ld2, label: 'A thumb over the card', alt: 'A MyKad held with a thumb covering part of the card, the kind of occlusion the model had to catch. Personal details blurred' },
-      { src: ld3, label: 'Card layout with fields blanked', alt: 'A MyKad with its personal fields blanked out, leaving the fixed design the landmarks come from' },
-      { src: ld4, label: 'Results', alt: 'Before and after bars: inference 808 ms to 99 ms, false rejection rate 0.226 to 0.125, false acceptance rate 0.0166 to 0.0123, F1 0.790 to 0.869, mAP 0.220 to 0.660' },
-    ],
-    line: 'Spot the key parts of an ID card in a tenth of a second, and fail fast when a thumb covers them.',
-    problem: 'An eKYC system checked ID documents with template matching, which was slow and heavy on compute. It also had to reject a card quickly when a landmark was blocked, with little training data to learn from.',
-    solution: 'A YOLOv11-Nano detector, tuned and partly frozen, trained on images with synthetic stripe occlusions, then checked by box size and position after detection. It runs as a Falcon REST API in Docker, across 7 document types from 6 countries.',
-    result: 'Inference went from 808 ms to 99 ms, false rejections fell 45% (0.226 to 0.125), false acceptances fell 26%, F1 rose from 0.790 to 0.869 and mAP from 0.220 to 0.660.',
-    stack: ['Python', 'PyTorch', 'YOLOv11', 'Docker', 'Falcon'],
-  },
-  { id: 'floorplan', tags: ['Efficiency', 'Automation', 'Vision', 'Human-in-the-loop'], title: 'Floor-plan Editor', ini: 'FP', cat: 'vision', pub: false, line: 'Turns a CAD floor plan into labelled slot banks and tables, with auto-drafting from templates.', stack: ['Python', 'OpenCV', 'PyMuPDF', 'NumPy', 'JavaScript'] },
-  {
-    id: 'jev', tags: ['Governance', 'Efficiency'], title: 'JevExperiment', ini: 'JE', cat: 'extra', pub: true, dur: '0:23',
-    video: base + 'videos/jevexperiment-promo.mp4', repo: 'https://github.com/Bernardbyy/JevExperiment',
-    img: jevImg, imgAlt: 'Findings slide on speed: decision models answer in 0.10 to 0.44 seconds against 1.0 to 1.4 seconds for the LLMs, with a bar chart of latency per model', imgCaption: 'From the findings deck in the public repo',
-    line: 'Are small LLMs the right tool for a chatbot guardrail?',
-    problem: 'A support chatbot needs an input guardrail that is accurate, fast and cheap, and most teams reach for a small LLM by default.',
-    solution: 'A benchmark of three decision models against three small LLMs on 100 hand-labelled messages in Malaysian English.',
-    result: 'The decision models answered in 0.10 to 0.44 seconds, against 1.0 to 1.4 seconds for the LLMs.',
-    stack: ['Python', 'TypeSafe', 'Cloudflare', 'Claude', 'Gemini', 'OpenAI', 'OpenRouter'],
-  },
   {
     id: 'boondly', tags: ['Automation', 'Productivity', 'Agents'], title: 'Boondly CRM', ini: 'BC', cat: 'extra', pub: true, dur: '9 shots',
     shots: [
@@ -103,6 +64,45 @@ export const PROJECTS = [
     solution: 'A CRM that finds businesses through the Places API, pulls their emails and runs Gmail campaigns, with an AI assistant you can ask about the data.',
     stack: ['FastAPI', 'React', 'LangGraph', 'Places API', 'Gmail API'],
   },
+  {
+    id: 'meetingai', tags: ['Privacy', 'Productivity', 'Speech'], title: 'AI Meeting Notetaker', aka: 'MeetingAI', ini: 'MN', cat: 'agents', pub: true, dur: '0:32',
+    video: base + 'videos/meetingai-promo.mp4', repo: 'https://github.com/Bernardbyy/MeetingAI',
+    img: meetingaiImg, imgAlt: 'The app window: a record button, a five-step pipeline from Recording to Minutes ready, and a Stays on this machine badge', imgCaption: 'The real app, run on sample data',
+    line: 'Meeting minutes, written on your own laptop.',
+    problem: 'Nobody wants to take the minutes, and cloud note-takers send meeting audio to someone else’s servers.',
+    solution: 'A Windows app that records both sides of a call, transcribes it live and writes the minutes with three local AI models. Nothing leaves the laptop.',
+    stack: ['Python', 'Whisper', 'Ollama', 'pyannote'],
+  },
+  { id: 'docsanitizer', tags: ['Privacy', 'Governance'], title: 'PII Redaction Sanitizer', aka: 'DocSanitizer', ini: 'PR', cat: 'privacy', pub: false, cover: dsCover, coverAlt: 'An illustration of the masking step with made-up sample text: personal details in the input are replaced by tags such as PERSON and CREDIT_CARD in the output, with a findings table below. Not a screenshot of the real tool', line: 'Finds and masks personal data in documents before they reach public AI tools, keeping the original file format.', stack: ['Python', 'Microsoft Presidio'] },
+  { id: 'reporting', tags: ['Insights', 'Efficiency', 'Governance', 'Agents'], title: 'AI Data Analyst', aka: 'AI Reporting Agents', ini: 'DA', cat: 'agents', pub: false, cover: raCover, coverAlt: 'A look-alike of the reporting chat with made-up figures: asked how each branch performed, the agent queries the database, calls the visualization agent and answers with a bar chart comparing two shops. Not a screenshot of the real tool', line: 'A team of agents that answers business questions in chat with tables and charts, behind input and output guardrails.', stack: ['Python', 'FastAPI', 'LangGraph', 'OpenAI'] },
+  { id: 'helpdesk', tags: ['Efficiency', 'Productivity', 'Agents', 'RAG'], title: 'AI HelpDesk Support', aka: 'Manual HelpDesk', ini: 'HS', cat: 'agents', pub: false, cover: hdCover, coverAlt: 'A look-alike of the guidebook assistant with a made-up manual: asked how to set a reorder point, the agent browses the stock settings chapter and answers with the formula, steps, a worked example and the section it cited. Not a screenshot of the real tool', line: 'A support assistant that answers only from the product manual and cites every section it used: 98 to 100% retrieval hit rate on a 50-question test.', stack: ['Python', 'FastAPI', 'Claude', 'Next.js', 'LangGraph', 'RAG'] },
+  {
+    id: 'jev', tags: ['Governance', 'Efficiency'], title: 'Decision Models Experiment', aka: 'JevExperiment', ini: 'DM', cat: 'extra', pub: true, dur: '0:23',
+    video: base + 'videos/jevexperiment-promo.mp4', repo: 'https://github.com/Bernardbyy/JevExperiment',
+    img: jevImg, imgAlt: 'Findings slide on speed: decision models answer in 0.10 to 0.44 seconds against 1.0 to 1.4 seconds for the LLMs, with a bar chart of latency per model', imgCaption: 'From the findings deck in the public repo',
+    line: 'Are small LLMs the right tool for a chatbot guardrail?',
+    problem: 'A support chatbot needs an input guardrail that is accurate, fast and cheap, and most teams reach for a small LLM by default.',
+    solution: 'A benchmark of three decision models against three small LLMs on 100 hand-labelled messages in Malaysian English.',
+    result: 'The decision models answered in 0.10 to 0.44 seconds, against 1.0 to 1.4 seconds for the LLMs.',
+    stack: ['Python', 'TypeSafe', 'Cloudflare', 'Claude', 'Gemini', 'OpenAI', 'OpenRouter'],
+  },
+  {
+    id: 'landmark', tags: ['Efficiency', 'Automation', 'Vision'], title: 'eKYC Document Detector', aka: 'Document Landmark Detection YOLOv11', ini: 'ED', cat: 'vision', pub: true, dur: '4 shots',
+    shots: [
+      { src: ld1, label: 'Landmarks on an ID card', alt: 'A sample MyKad with its landmarks labelled: IC number, chip, name, address, flag, MSC logo, ghost image, photo and hibiscus. Faces blurred' },
+      { src: ld2, label: 'A thumb over the card', alt: 'A MyKad held with a thumb covering part of the card, the kind of occlusion the model had to catch. Personal details blurred' },
+      { src: ld3, label: 'Card layout with fields blanked', alt: 'A MyKad with its personal fields blanked out, leaving the fixed design the landmarks come from' },
+      { src: ld4, label: 'Results', alt: 'Before and after bars: inference 808 ms to 99 ms, false rejection rate 0.226 to 0.125, false acceptance rate 0.0166 to 0.0123, F1 0.790 to 0.869, mAP 0.220 to 0.660' },
+    ],
+    line: 'Spot the key parts of an ID card in a tenth of a second, and fail fast when a thumb covers them.',
+    problem: 'An eKYC system checked ID documents with template matching, which was slow and heavy on compute. It also had to reject a card quickly when a landmark was blocked, with little training data to learn from.',
+    solution: 'A YOLOv11-Nano detector, tuned and partly frozen, trained on images with synthetic stripe occlusions, then checked by box size and position after detection. It runs as a Falcon REST API in Docker, across 7 document types from 6 countries.',
+    result: 'Inference went from 808 ms to 99 ms, false rejections fell 45% (0.226 to 0.125), false acceptances fell 26%, F1 rose from 0.790 to 0.869 and mAP from 0.220 to 0.660.',
+    stack: ['Python', 'PyTorch', 'YOLOv11', 'Docker', 'Falcon'],
+  },
+  { id: 'propertylead', tags: ['Automation', 'Agents', 'Human-in-the-loop'], title: 'Property Lead Agent', ini: 'PL', cat: 'agents', pub: false, line: 'Replies to property leads in seconds, takes their details and books a showroom visit with a human agent.', stack: ['LangGraph', 'LangSmith', 'Gemini', 'ChatGPT'] },
+  { id: 'platform', tags: ['Governance', 'Privacy', 'Efficiency', 'RAG'], title: 'Enterprise AI Platform', ini: 'AP', cat: 'privacy', pub: false, line: 'Architecture for a governed AI platform on Azure, with Entra ID sign-in, API Management metering, Key Vault secrets and full tracing.', stack: ['Azure', 'Azure OpenAI', 'API Management', 'Azure AI Search'] },
+  { id: 'floorplan', tags: ['Efficiency', 'Automation', 'Vision', 'Human-in-the-loop'], title: 'Floor-plan Editor', ini: 'FP', cat: 'vision', pub: false, line: 'Turns a CAD floor plan into labelled slot banks and tables, with auto-drafting from templates.', stack: ['Python', 'OpenCV', 'PyMuPDF', 'NumPy', 'JavaScript'] },
 ]
 
 export const NUMBERS = [

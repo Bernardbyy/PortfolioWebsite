@@ -13,15 +13,15 @@ export const CHAT_RULES = [
   // ---- Projects ----
   {
     id: 'meetingai',
-    keys: ['meetingai', 'meeting ai', 'meeting minutes', 'meeting notes', 'transcription', 'transcribe', 'whisper', 'pyannote', 'diarization', 'speaker diarization'],
-    reply: 'Good pick! **{kw}** brings us to MeetingAI, a Windows app that writes meeting minutes right on your laptop, so nothing leaves the machine.',
-    links: [{ label: 'Open MeetingAI', to: { p: 'meetingai' } }],
+    keys: ['ai meeting notetaker', 'meeting notetaker', 'notetaker', 'note taker', 'meetingai', 'meeting ai', 'meeting minutes', 'meeting notes', 'transcription', 'transcribe', 'whisper', 'pyannote', 'diarization', 'speaker diarization'],
+    reply: 'Good pick! **{kw}** brings us to the AI Meeting Notetaker, a Windows app that writes meeting minutes right on your laptop, so nothing leaves the machine.',
+    links: [{ label: 'Open AI Meeting Notetaker', to: { p: 'meetingai' } }],
   },
   {
     id: 'jev',
-    keys: ['jevexperiment', 'jev experiment', 'jev', 'guardrail', 'guardrails', 'small llm', 'small llms'],
-    reply: 'Ah, **{kw}**! That’s JevExperiment, where Bernard tested whether small LLMs make good chatbot guardrails.',
-    links: [{ label: 'Open JevExperiment', to: { p: 'jev' } }],
+    keys: ['decision models experiment', 'decision models', 'decision model', 'jevexperiment', 'jev experiment', 'jev', 'guardrail', 'guardrails', 'small llm', 'small llms'],
+    reply: 'Ah, **{kw}**! That’s the Decision Models Experiment, where Bernard tested whether small LLMs make good chatbot guardrails.',
+    links: [{ label: 'Open Decision Models Experiment', to: { p: 'jev' } }],
   },
   {
     id: 'boondly',
@@ -31,21 +31,21 @@ export const CHAT_RULES = [
   },
   {
     id: 'reporting',
-    keys: ['reporting agent', 'reporting agents', 'ai reporting', 'business questions'],
-    reply: '**{kw}** sounds like the AI Reporting Agents: a team of agents that answers business questions in chat with tables and charts. ' + PRIVATE,
-    links: [{ label: 'Open AI Reporting Agents', to: { p: 'reporting' } }],
+    keys: ['ai data analyst', 'data analyst', 'reporting agent', 'reporting agents', 'ai reporting', 'business questions'],
+    reply: '**{kw}** sounds like the AI Data Analyst: a team of agents that answers business questions in chat with tables and charts. ' + PRIVATE,
+    links: [{ label: 'Open AI Data Analyst', to: { p: 'reporting' } }],
   },
   {
     id: 'helpdesk',
-    keys: ['helpdesk', 'help desk', 'manual helpdesk', 'product manual', 'support assistant'],
-    reply: 'Nice, **{kw}**! Manual HelpDesk is a support assistant that answers only from the product manual and cites every section it used. ' + PRIVATE,
-    links: [{ label: 'Open Manual HelpDesk', to: { p: 'helpdesk' } }],
+    keys: ['ai helpdesk support', 'ai helpdesk', 'helpdesk support', 'helpdesk', 'help desk', 'manual helpdesk', 'product manual', 'support assistant'],
+    reply: 'Nice, **{kw}**! AI HelpDesk Support is a support assistant that answers only from the product manual and cites every section it used. ' + PRIVATE,
+    links: [{ label: 'Open AI HelpDesk Support', to: { p: 'helpdesk' } }],
   },
   {
     id: 'docsanitizer',
-    keys: ['docsanitizer', 'doc sanitizer', 'pii', 'data masking', 'personal data', 'presidio'],
-    reply: 'A privacy fan! **{kw}** leads to DocSanitizer, which finds and masks personal data in documents before they reach public AI tools. ' + PRIVATE,
-    links: [{ label: 'Open DocSanitizer', to: { p: 'docsanitizer' } }],
+    keys: ['pii redaction sanitizer', 'pii redaction', 'redaction', 'sanitizer', 'docsanitizer', 'doc sanitizer', 'pii', 'data masking', 'personal data', 'presidio'],
+    reply: 'A privacy fan! **{kw}** leads to the PII Redaction Sanitizer, which finds and masks personal data in documents before they reach public AI tools. ' + PRIVATE,
+    links: [{ label: 'Open PII Redaction Sanitizer', to: { p: 'docsanitizer' } }],
   },
   {
     id: 'platform',
@@ -55,9 +55,9 @@ export const CHAT_RULES = [
   },
   {
     id: 'landmark',
-    keys: ['yolo', 'yolov11', 'yolo v11', 'landmark detection', 'document landmark', 'document detection', 'id documents'],
-    reply: 'Oh, **{kw}**! Document Landmark Detection cut inference from 808 ms to 99 ms across 7 document types. It’s public, with the results chart and sample cards.',
-    links: [{ label: 'Open Landmark Detection', to: { p: 'landmark' } }],
+    keys: ['ekyc document detector', 'ekyc', 'e kyc', 'document detector', 'yolo', 'yolov11', 'yolo v11', 'landmark detection', 'document landmark', 'document detection', 'id documents'],
+    reply: 'Oh, **{kw}**! The eKYC Document Detector cut inference from 808 ms to 99 ms across 7 document types. It’s public, with the results chart and sample cards.',
+    links: [{ label: 'Open eKYC Document Detector', to: { p: 'landmark' } }],
   },
   {
     id: 'floorplan',
@@ -143,7 +143,7 @@ export const CHAT_RULES = [
   {
     id: 'public',
     keys: ['public', 'public projects', 'open source', 'live demo'],
-    reply: 'Happy to help with **{kw}**! MeetingAI, JevExperiment, Boondly CRM and Document Landmark Detection are the public ones, with screenshots and videos.',
+    reply: 'Happy to help with **{kw}**! Boondly CRM, the AI Meeting Notetaker, the Decision Models Experiment and the eKYC Document Detector are the public ones, with screenshots and videos.',
     links: [{ label: 'See the public projects', to: { q: 'public' } }],
   },
   {
