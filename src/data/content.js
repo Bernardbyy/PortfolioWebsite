@@ -153,6 +153,7 @@ export const TOOLKIT = [
       t('LangSmith', 'langsmith', 'Tracing and evals'),
       t('OpenAI', 'openai', 'LLM provider'),
       t('Claude', 'claude', 'LLM provider'),
+      t('Gemini', 'gemini', 'LLM provider'),
       t('Ollama', 'ollama', 'Local LLMs'),
       t('TypeSafe', 'typesafe', 'Guardrail models'),
       t('CrewAI', 'crewai', 'Agent framework', ''),
@@ -160,7 +161,6 @@ export const TOOLKIT = [
       t('Langfuse', 'langfuse', 'Tracing and evals', ''),
       t('OpenRouter', 'openrouter', 'LLM gateway'),
       t('RAG', 'rag', 'Technique'),
-      t('Gemini', 'gemini', 'LLM provider'),
     ],
   },
   {
