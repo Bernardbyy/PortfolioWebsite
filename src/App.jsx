@@ -228,9 +228,9 @@ function ProjectCard({ p, grid, onOpen }) {
         {img && (isArt(p) ? <img src={img} alt="" loading="lazy" style={S(FULL)} /> : <ScreenArt src={img} />)}
         <span style={S('position: absolute; top: 10px; right: 10px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #FFFFFF; background: #0008; border-radius: 6px; padding: 3px 7px')}>{p.pub ? 'PUBLIC' : 'PRIVATE'}</span>
         <span className="playbtn" aria-hidden="true"><PlayIcon size={22} /></span>
-        {!img && <span className="clamp3" style={S("position: absolute; left: 12px; right: 12px; bottom: 10px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: " + (grid ? 22 : 24) + 'px; line-height: 1.05; color: #FFFFFF')}>{p.title}</span>}
+        {!img && <span className="wrapname" style={S("position: absolute; left: 12px; right: 12px; bottom: 10px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: " + (grid ? 22 : 24) + 'px; line-height: 1.05; color: #FFFFFF')}>{p.title}</span>}
       </span>
-      <span className="one" style={S('display: block; font-size: 16px; font-weight: 500; margin-top: 8px')}>{p.title}</span>
+      <span className="wrapname" style={S('display: block; font-size: 16px; font-weight: 500; margin-top: 8px; line-height: 1.3')}>{p.title}</span>
       <span className="one" style={S('display: block; font-size: 14px; color: #A9AAAF; margin-top: 4px; line-height: 1.4')}>{(p.pub ? 'Public · ' : 'Private · ') + CATS[p.cat].name}</span>
       {p.tags && <span className="tagrow" aria-label={'Tags: ' + p.tags.join(', ')}>{p.tags.map((x) => <span key={x} className="tag">{x}</span>)}</span>}
     </button>
@@ -776,7 +776,7 @@ export default function App() {
                     <>
                       {pv.thumb}
                       <span style={S('flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px')}>
-                        <span className="one" style={S('font-weight: 700; font-size: 14px; color: #F3F3F1')}>{pv.title}</span>
+                        <span className="wrapname" style={S('font-weight: 700; font-size: 14px; color: #F3F3F1')}>{pv.title}</span>
                         <span className="one" style={S('font-size: 12px; color: #A9AAAF')}>{pv.sub}</span>
                         {pv.line && <span className="clamp2" style={S('font-size: 12px; line-height: 1.4; color: #C9CACE; margin-top: 2px')}>{pv.line}</span>}
                       </span>
@@ -897,7 +897,7 @@ export default function App() {
                     {img ? <img src={img} alt="" loading="lazy" style={S('width: 100%; height: 100%; object-fit: cover; object-position: top left; display: block')} /> : p.ini}
                   </span>
                   <span style={S('flex: 1 1 auto; min-width: 0')}>
-                    <span className="one" style={S('display: block; font-size: 15px; font-weight: 500; color: ' + (sel ? '#3FD0B0' : '#F3F3F1'))}>{p.title}</span>
+                    <span className="wrapname" style={S('display: block; font-size: 15px; font-weight: 500; line-height: 1.3; color: ' + (sel ? '#3FD0B0' : '#F3F3F1'))}>{p.title}</span>
                     <span className="one" style={S('display: block; font-size: 13px; color: #A9AAAF; margin-top: 2px')}>{(p.pub ? 'Public · ' : 'Private · ') + CATS[p.cat].short}</span>
                   </span>
                 </button>
@@ -1097,7 +1097,7 @@ export default function App() {
                     <button key={p.id} onClick={() => open(p.id)} className="row glow" style={S('display: flex; align-items: center; gap: 12px; width: 100%; padding: 6px 0; border: 0; border-radius: 6px; background: transparent; color: #F3F3F1; text-align: left')}>
                       <Cover p={p} size={52} font={16} />
                       <span style={S('min-width: 0')}>
-                        <span className="one" style={S('display: block; font-size: 15px; font-weight: 500')}>{p.title}</span>
+                        <span className="wrapname" style={S('display: block; font-size: 15px; font-weight: 500; line-height: 1.3')}>{p.title}</span>
                         <span className="one" style={S('display: block; font-size: 13px; color: #A9AAAF; margin-top: 2px')}>{(p.pub ? 'Public · ' : 'Private · ') + CATS[p.cat].name}</span>
                       </span>
                     </button>
@@ -1261,7 +1261,7 @@ export default function App() {
         <button onClick={() => open(nav.cur)} className="hov now glow" style={S('display: flex; align-items: center; gap: 12px; min-width: 0; padding: 6px; border: 0; border-radius: 8px; background: transparent; color: #F3F3F1; text-align: left')}>
           <Cover p={cp} size={56} font={16} />
           <span style={S('min-width: 0')}>
-            <span className="one" style={S('display: block; font-weight: 600; font-size: 14px')}>{cp.title}</span>
+            <span className="wrapname" style={S('display: block; font-weight: 600; font-size: 14px; line-height: 1.3')}>{cp.title}</span>
             <span className="one" style={S('display: block; font-size: 12px; color: #A9AAAF')}>{cc.name}</span>
           </span>
         </button>

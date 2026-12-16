@@ -112,6 +112,7 @@ main.page { view-transition-name: page; }
 .card:hover .disc img { transform: scale(1.06); }
 .one { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .clamp2 { display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.wrapname { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; overflow-wrap: anywhere; word-break: normal; }
 .clamp3 { display: -webkit-box !important; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .clamp4 { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 
@@ -148,7 +149,7 @@ main.page { view-transition-name: page; }
   .scrollx > .card.tool { flex-basis: 122px !important; width: 122px !important; min-width: 122px !important; max-width: 122px !important; }
   .scrollx > .card.edu { flex-basis: 152px !important; width: 152px !important; min-width: 152px !important; max-width: 152px !important; }
   .edu-logo { width: 140px !important; height: 140px !important; }
-  .scrollx > .card .one { font-size: 14px !important; }
+  .scrollx > .card .one, .scrollx > .card .wrapname { font-size: 14px !important; }
   .scrollx > .card .clamp2 { font-size: 13px !important; }
   .playbtn { display: none; }
   .band { padding: 24px 16px 20px; background-image: linear-gradient(rgba(18, 19, 22, 0) 45%, #121316) !important; }
