@@ -231,7 +231,8 @@ function ProjectCard({ p, grid, onOpen }) {
         {!img && <span className="clamp3" style={S("position: absolute; left: 12px; right: 12px; bottom: 10px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: " + (grid ? 22 : 24) + 'px; line-height: 1.05; color: #FFFFFF')}>{p.title}</span>}
       </span>
       <span className="one" style={S('display: block; font-size: 16px; font-weight: 500; margin-top: 8px')}>{p.title}</span>
-      <span className="clamp2" style={S('display: block; font-size: 14px; color: #A9AAAF; margin-top: 4px; line-height: 1.4; height: 2.8em')}>{(p.pub ? 'Public · ' : 'Private · ') + CATS[p.cat].name}</span>
+      <span className="one" style={S('display: block; font-size: 14px; color: #A9AAAF; margin-top: 4px; line-height: 1.4')}>{(p.pub ? 'Public · ' : 'Private · ') + CATS[p.cat].name}</span>
+      {p.tags && <span className="tagrow" aria-label={'Tags: ' + p.tags.join(', ')}>{p.tags.map((x) => <span key={x} className="tag">{x}</span>)}</span>}
     </button>
   )
 }
@@ -404,7 +405,9 @@ export default function App() {
 
   const q = (nav.q || '').trim().toLowerCase()
   const hits = useMemo(() => {
-    if (q) return PROJECTS.filter((p) => ((p.pub ? 'public ' : 'private ') + p.title + ' ' + p.line + ' ' + p.stack.join(' ') + ' ' + CATS[p.cat].name).toLowerCase().includes(q))
+    const tagHit = q && PROJECTS.filter((p) => (p.tags || []).some((x) => x.toLowerCase() === q || x.toLowerCase().replace(/-/g, ' ') === q))
+    if (tagHit && tagHit.length) return tagHit
+    if (q) return PROJECTS.filter((p) => ((p.pub ? 'public ' : 'private ') + p.title + ' ' + p.line + ' ' + p.stack.join(' ') + ' ' + (p.tags || []).join(' ') + ' ' + CATS[p.cat].name).toLowerCase().includes(q))
     if (nav.cat) return PROJECTS.filter((p) => p.cat === nav.cat)
     return PROJECTS
   }, [q, nav.cat])
@@ -1142,6 +1145,7 @@ export default function App() {
                   <h1 className="big" style={S("font-family: 'Space Grotesk', sans-serif; font-weight: 700; line-height: 1; letter-spacing: -0.02em; margin: 10px 0 14px; text-shadow: 0 2px 24px rgba(0,0,0,0.45)")}>{cp.title}</h1>
                   <p style={S('margin: 0; font-size: 16px; color: #F0F0EE; line-height: 1.5; max-width: 680px; text-shadow: 0 1px 12px rgba(0,0,0,0.5)')}>{cp.line}</p>
                   <p style={S('margin: 8px 0 0; font-size: 14px; color: #D8D9DC')}>{cc.name + ' · ' + cp.stack.length + ' tools'}</p>
+                  {cp.tags && <div className="tagrow big-tags">{cp.tags.map((x) => <button key={x} type="button" className="tag glow" onClick={() => search(x)} aria-label={'Search projects tagged ' + x}>{x}</button>)}</div>}
                 </div>
               </div>
               <div className="pad" style={S('padding-top: 24px')}>

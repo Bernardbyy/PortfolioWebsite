@@ -46,11 +46,11 @@ export const CATS = {
 export const FEATURED = ['meetingai', 'boondly', 'jev', 'reporting', 'helpdesk', 'docsanitizer', 'landmark']
 
 export const PROJECTS = [
-  { id: 'reporting', title: 'AI Reporting Agents', ini: 'RA', cat: 'agents', pub: false, cover: raCover, coverAlt: 'A look-alike of the reporting chat with made-up figures: asked how each branch performed, the agent queries the database, calls the visualization agent and answers with a bar chart comparing two shops. Not a screenshot of the real tool', line: 'A team of agents that answers business questions in chat with tables and charts, behind input and output guardrails.', stack: ['Python', 'FastAPI', 'LangGraph', 'OpenAI'] },
-  { id: 'helpdesk', title: 'Manual HelpDesk', ini: 'HD', cat: 'agents', pub: false, cover: hdCover, coverAlt: 'A look-alike of the guidebook assistant with a made-up manual: asked how to set a reorder point, the agent browses the stock settings chapter and answers with the formula, steps, a worked example and the section it cited. Not a screenshot of the real tool', line: 'A support assistant that answers only from the product manual and cites every section it used: 98 to 100% retrieval hit rate on a 50-question test.', stack: ['Python', 'FastAPI', 'Claude', 'Next.js', 'LangGraph', 'RAG'] },
-  { id: 'propertylead', title: 'Property Lead Agent', ini: 'PL', cat: 'agents', pub: false, line: 'Replies to property leads in seconds, takes their details and books a showroom visit with a human agent.', stack: ['LangGraph', 'LangSmith', 'Gemini', 'ChatGPT'] },
+  { id: 'reporting', tags: ['Insights', 'Efficiency', 'Governance', 'Agents'], title: 'AI Reporting Agents', ini: 'RA', cat: 'agents', pub: false, cover: raCover, coverAlt: 'A look-alike of the reporting chat with made-up figures: asked how each branch performed, the agent queries the database, calls the visualization agent and answers with a bar chart comparing two shops. Not a screenshot of the real tool', line: 'A team of agents that answers business questions in chat with tables and charts, behind input and output guardrails.', stack: ['Python', 'FastAPI', 'LangGraph', 'OpenAI'] },
+  { id: 'helpdesk', tags: ['Efficiency', 'Productivity', 'Agents', 'RAG'], title: 'Manual HelpDesk', ini: 'HD', cat: 'agents', pub: false, cover: hdCover, coverAlt: 'A look-alike of the guidebook assistant with a made-up manual: asked how to set a reorder point, the agent browses the stock settings chapter and answers with the formula, steps, a worked example and the section it cited. Not a screenshot of the real tool', line: 'A support assistant that answers only from the product manual and cites every section it used: 98 to 100% retrieval hit rate on a 50-question test.', stack: ['Python', 'FastAPI', 'Claude', 'Next.js', 'LangGraph', 'RAG'] },
+  { id: 'propertylead', tags: ['Automation', 'Agents', 'Human-in-the-loop'], title: 'Property Lead Agent', ini: 'PL', cat: 'agents', pub: false, line: 'Replies to property leads in seconds, takes their details and books a showroom visit with a human agent.', stack: ['LangGraph', 'LangSmith', 'Gemini', 'ChatGPT'] },
   {
-    id: 'meetingai', title: 'MeetingAI', ini: 'MA', cat: 'agents', pub: true, dur: '0:32',
+    id: 'meetingai', tags: ['Privacy', 'Productivity', 'Speech'], title: 'MeetingAI', ini: 'MA', cat: 'agents', pub: true, dur: '0:32',
     video: base + 'videos/meetingai-promo.mp4', repo: 'https://github.com/Bernardbyy/MeetingAI',
     img: meetingaiImg, imgAlt: 'The MeetingAI window: a record button, a five-step pipeline from Recording to Minutes ready, and a Stays on this machine badge', imgCaption: 'The real app, run on sample data',
     line: 'Meeting minutes, written on your own laptop.',
@@ -58,10 +58,10 @@ export const PROJECTS = [
     solution: 'A Windows app that records both sides of a call, transcribes it live and writes the minutes with three local AI models. Nothing leaves the laptop.',
     stack: ['Python', 'Whisper', 'Ollama', 'pyannote'],
   },
-  { id: 'docsanitizer', title: 'DocSanitizer', ini: 'DS', cat: 'privacy', pub: false, cover: dsCover, coverAlt: 'An illustration of the masking step with made-up sample text: personal details in the input are replaced by tags such as PERSON and CREDIT_CARD in the output, with a findings table below. Not a screenshot of the real tool', line: 'Finds and masks personal data in documents before they reach public AI tools, keeping the original file format.', stack: ['Python', 'Microsoft Presidio'] },
-  { id: 'platform', title: 'Enterprise AI Platform', ini: 'AP', cat: 'privacy', pub: false, line: 'Architecture for a governed AI platform on Azure, with Entra ID sign-in, API Management metering, Key Vault secrets and full tracing.', stack: ['Azure', 'Azure OpenAI', 'API Management', 'Azure AI Search'] },
+  { id: 'docsanitizer', tags: ['Privacy', 'Governance'], title: 'DocSanitizer', ini: 'DS', cat: 'privacy', pub: false, cover: dsCover, coverAlt: 'An illustration of the masking step with made-up sample text: personal details in the input are replaced by tags such as PERSON and CREDIT_CARD in the output, with a findings table below. Not a screenshot of the real tool', line: 'Finds and masks personal data in documents before they reach public AI tools, keeping the original file format.', stack: ['Python', 'Microsoft Presidio'] },
+  { id: 'platform', tags: ['Governance', 'Privacy', 'Efficiency', 'RAG'], title: 'Enterprise AI Platform', ini: 'AP', cat: 'privacy', pub: false, line: 'Architecture for a governed AI platform on Azure, with Entra ID sign-in, API Management metering, Key Vault secrets and full tracing.', stack: ['Azure', 'Azure OpenAI', 'API Management', 'Azure AI Search'] },
   {
-    id: 'landmark', title: 'Document Landmark Detection', ini: 'LD', cat: 'vision', pub: true, dur: '4 shots',
+    id: 'landmark', tags: ['Efficiency', 'Automation', 'Vision'], title: 'Document Landmark Detection', ini: 'LD', cat: 'vision', pub: true, dur: '4 shots',
     shots: [
       { src: ld1, label: 'Landmarks on an ID card', alt: 'A sample MyKad with its landmarks labelled: IC number, chip, name, address, flag, MSC logo, ghost image, photo and hibiscus. Faces blurred' },
       { src: ld2, label: 'A thumb over the card', alt: 'A MyKad held with a thumb covering part of the card, the kind of occlusion the model had to catch. Personal details blurred' },
@@ -74,9 +74,9 @@ export const PROJECTS = [
     result: 'Inference went from 808 ms to 99 ms, false rejections fell 45% (0.226 to 0.125), false acceptances fell 26%, F1 rose from 0.790 to 0.869 and mAP from 0.220 to 0.660.',
     stack: ['Python', 'PyTorch', 'YOLOv11', 'Docker', 'Falcon'],
   },
-  { id: 'floorplan', title: 'Floor-plan Editor', ini: 'FP', cat: 'vision', pub: false, line: 'Turns a CAD floor plan into labelled slot banks and tables, with auto-drafting from templates.', stack: ['Python', 'OpenCV', 'PyMuPDF', 'NumPy', 'JavaScript'] },
+  { id: 'floorplan', tags: ['Efficiency', 'Automation', 'Vision', 'Human-in-the-loop'], title: 'Floor-plan Editor', ini: 'FP', cat: 'vision', pub: false, line: 'Turns a CAD floor plan into labelled slot banks and tables, with auto-drafting from templates.', stack: ['Python', 'OpenCV', 'PyMuPDF', 'NumPy', 'JavaScript'] },
   {
-    id: 'jev', title: 'JevExperiment', ini: 'JE', cat: 'extra', pub: true, dur: '0:23',
+    id: 'jev', tags: ['Governance', 'Efficiency'], title: 'JevExperiment', ini: 'JE', cat: 'extra', pub: true, dur: '0:23',
     video: base + 'videos/jevexperiment-promo.mp4', repo: 'https://github.com/Bernardbyy/JevExperiment',
     img: jevImg, imgAlt: 'Findings slide on speed: decision models answer in 0.10 to 0.44 seconds against 1.0 to 1.4 seconds for the LLMs, with a bar chart of latency per model', imgCaption: 'From the findings deck in the public repo',
     line: 'Are small LLMs the right tool for a chatbot guardrail?',
@@ -86,7 +86,7 @@ export const PROJECTS = [
     stack: ['Python', 'TypeSafe', 'Cloudflare', 'Claude', 'Gemini', 'OpenAI', 'OpenRouter'],
   },
   {
-    id: 'boondly', title: 'Boondly CRM', ini: 'BC', cat: 'extra', pub: true, dur: '9 shots',
+    id: 'boondly', tags: ['Automation', 'Productivity', 'Agents'], title: 'Boondly CRM', ini: 'BC', cat: 'extra', pub: true, dur: '9 shots',
     shots: [
       { src: b1, label: 'Analytics dashboard', alt: 'The dashboard: lead counts, reply rates and pipeline by group' },
       { src: b2, label: 'Contacts import', alt: 'Contacts imported from a CSV, with company, contact person and email' },
