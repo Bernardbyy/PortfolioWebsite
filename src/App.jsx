@@ -907,14 +907,14 @@ export default function App() {
           </div>
 
           <div style={S('flex: 1 1 auto; min-height: 8px')} />
-          <div style={S('margin: 4px 4px 8px; padding: 12px 14px; border-radius: 10px; border: 1px solid #2A2B30; background: #17181B')}>
+          <div style={S('flex: 0 0 auto; margin: 4px 4px 8px; padding: 12px 14px; border-radius: 10px; border: 1px solid #2A2B30; background: #17181B')}>
             <div style={S('font-size: 12px; font-weight: 700; color: #3FD0B0; letter-spacing: 0.02em')}>Currently building</div>
             <div style={S('display: flex; align-items: center; gap: 10px; margin-top: 6px')}>
               <span aria-hidden="true" style={S('flex: 0 0 auto; width: 8px; height: 8px; border-radius: 4px; background: #3FD0B0; box-shadow: 0 0 0 4px rgba(63,208,176,0.15)')} />
               <span style={S("min-width: 0; font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 700; line-height: 1.25")}>{BUILDING}</span>
             </div>
           </div>
-          <div className="touch-card" style={S('margin: 0 4px 8px; padding: 16px; border-radius: 10px')}>
+          <div className="touch-card" style={S('flex: 0 0 auto; margin: 0 4px 8px; padding: 16px; border-radius: 10px')}>
             <div style={S('font-weight: 700; font-size: 14px')}>Open to AI engineering roles</div>
             <div style={S('font-size: 13px; color: #E7E1FA; margin-top: 4px; line-height: 1.4')}>Agents, guardrails and private AI, based in Malaysia.</div>
             <a className="glow" href={WHATSAPP} target="_blank" rel="noopener noreferrer" style={S('display: inline-flex; align-items: center; height: 34px; padding: 0 14px; margin-top: 10px; border-radius: 17px; background: #F3F3F1; color: #08090B; font-weight: 700; font-size: 13px; text-decoration: none')}>Get in touch</a>

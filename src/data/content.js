@@ -139,7 +139,7 @@ const BG = {
   pytorch: '#FDE9E4', huggingface: '#FFF4CC', ultralytics: '#0B1F5C', opencv: '#E8F3FF', scikitlearn: '#FDF0E3', whisper: '#10A37F', pyannote: '#25272D',
   python: '#E8F1FA', fastapi: '#E0F4F2', docker: '#E3F4FB', azure: '#E5F1FB', googlecloud: '#F1F3F4', cloudflare: '#FEF0E3',
   git: '#FDE8E3', nextjs: '#EDEDED', react: '#20232A', javascript: '#FFF7CC',
-  pandas: '#150458', mysql: '#00546B', kafka: '#E9E7F2', presidio: '#ECE6F7',
+  pandas: '#150458', duckdb: '#FFF000', mysql: '#00546B', kafka: '#E9E7F2', presidio: '#ECE6F7',
   numpy: '#E6EEF3', falcon: '#FFF4E0', gmail: '#FFFFFF', googlemaps: '#FFFFFF',
 }
 const t = (name, file, kind, find) => ({ name, icon: icon(file), bg: BG[file] || '#2A2B30', kind, find: find === undefined ? name : find })
@@ -197,6 +197,7 @@ export const TOOLKIT = [
       t('Whisper', 'openai', 'Speech to text'),
       t('Kafka', 'kafka', 'Data streaming', ''),
       t('MySQL', 'mysql', 'Database', ''),
+      t('DuckDB', 'duckdb', 'Analytics database', ''),
     ],
   },
 ]
