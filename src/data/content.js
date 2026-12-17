@@ -44,7 +44,7 @@ export const CATS = {
 }
 
 // The projects that lead the Featured row.
-export const FEATURED = ['boondly', 'meetingai', 'docsanitizer', 'reporting', 'helpdesk', 'jev', 'landmark']
+export const FEATURED = ['boondly', 'meetingai', 'docsanitizer', 'reporting', 'helpdesk', 'jev', 'landmark', 'propertylead']
 
 export const PROJECTS = [
   {

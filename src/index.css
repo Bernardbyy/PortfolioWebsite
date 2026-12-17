@@ -292,6 +292,8 @@ button.dl-resume { border: 0; background: transparent; cursor: pointer; font-fam
 
 /* Card rows: mouse drag and Spotify-style arrows */
 .carousel { position: relative; }
+/* A row that shows only the cards that fit (see FitRow). Same edge as the swipe rows, so text lines up with the heading. */
+.fitrow { display: grid; margin: 4px -12px 0; padding-bottom: 8px; align-items: start; }
 @media (hover: hover) and (pointer: fine) { .scrollx { cursor: grab; } }
 .scrollx.dragging { cursor: grabbing; scroll-snap-type: none !important; scroll-behavior: auto !important; user-select: none; }
 .scrollx.dragging * { pointer-events: none; }

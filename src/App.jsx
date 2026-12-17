@@ -132,6 +132,43 @@ function Cover({ p, size, font }) {
 }
 
 // A card row that a mouse can drag, with round arrows over its edges (shown on hover) to step through the cards.
+// A home row on a laptop or desktop shows exactly as many cards as fit across the panel, at the visitor's
+// screen width and zoom, like Spotify's rows; the rest are one click away under Show all. On phones the row
+// stays a swipeable strip with every card.
+function useNarrow() {
+  const q = '(max-width: 760px)'
+  const [narrow, setNarrow] = useState(() => typeof window !== 'undefined' && window.matchMedia(q).matches)
+  useEffect(() => {
+    const m = window.matchMedia(q)
+    const on = () => setNarrow(m.matches)
+    m.addEventListener('change', on)
+    return () => m.removeEventListener('change', on)
+  }, [])
+  return narrow
+}
+function FitRow({ items, render, phoneItems, min = 196 }) {
+  const narrow = useNarrow()
+  const box = useRef(null)
+  const [n, setN] = useState(0)
+  useEffect(() => {
+    const el = box.current
+    if (!el || narrow) return undefined
+    const measure = () => {
+      const w = el.getBoundingClientRect().width / zf()
+      setN(Math.max(1, Math.floor((w + 0.5) / min)))
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [narrow, min])
+  if (narrow) return <Scroller className="scrollx">{(phoneItems || items).map((x) => render(x, false))}</Scroller>
+  return (
+    <div ref={box} className="fitrow" style={{ gridTemplateColumns: 'repeat(' + (n || 1) + ', minmax(0, 1fr))' }}>
+      {n ? items.slice(0, n).map((x) => render(x, true)) : null}
+    </div>
+  )
+}
 function Scroller({ className, children }) {
   const row = useRef(null)
   const [can, setCan] = useState({ l: false, r: false })
@@ -974,9 +1011,11 @@ export default function App() {
                     <h2 style={S(H2)}>Featured projects</h2>
                     <button className="dl-resume" onClick={() => go({ view: 'all', cat: '', q: '' })}>Show all</button>
                   </div>
-                  <Scroller className="scrollx">
-                    {FEATURED.map(byId).map((p) => <ProjectCard key={p.id} p={p} onOpen={() => open(p.id)} />)}
-                  </Scroller>
+                  <FitRow
+                    items={[...FEATURED, ...PROJECTS.map((p) => p.id).filter((id) => !FEATURED.includes(id))].map(byId)}
+                    phoneItems={FEATURED.map(byId)}
+                    render={(p, g) => <ProjectCard key={p.id} p={p} grid={g} onOpen={() => open(p.id)} />}
+                  />
                 </section>
 
                 <section id="sec-experience" className="o2" aria-label="Experience">
@@ -1048,9 +1087,7 @@ export default function App() {
                       <h2 style={S(H2)}>{g.title}</h2>
                       <button className="dl-resume" data-o={'all:' + g.key} onClick={() => go({ view: 'tools', cat: g.key, q: '' })}>Show all</button>
                     </div>
-                    <Scroller className="scrollx snap">
-                      {g.tools.map((x) => <ToolCard key={x.name} x={x} onFind={search} />)}
-                    </Scroller>
+                    <FitRow items={g.tools} render={(x, fit) => <ToolCard key={x.name} x={x} grid={fit} onFind={search} />} />
                   </section>
                 ))}
                 </div>
