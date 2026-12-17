@@ -124,9 +124,9 @@ function Cover({ p, size, font }) {
   const img = coverOf(p)
   return (
     <span style={S('flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; width: ' + size + 'px; height: ' + size + 'px; border-radius: ' + (size > 100 ? 8 : 4) + 'px; background: ' + CATS[p.cat].color + "; color: #FFFFFF; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: " + font + 'px' + (size > 100 ? '; box-shadow: 0 4px 60px #00000080' : ''))}>
-      {img ? (size > 100
-        ? <span style={S('position: relative; display: block; width: 100%; height: 100%; overflow: hidden')}>{isArt(p) ? <img src={img} alt="" style={S(FULL)} /> : <ScreenArt src={img} pad="8%" radius={size > 200 ? 8 : 6} />}</span>
-        : <img src={img} alt="" style={S('width: 100%; height: 100%; object-fit: cover; object-position: top left; display: block')} />) : <span>{p.ini}</span>}
+      {img
+        ? <span style={S('position: relative; display: block; width: 100%; height: 100%; overflow: hidden')}>{isArt(p) ? <img src={img} alt="" style={S(FULL)} /> : <ScreenArt src={img} pad={size > 100 ? '8%' : '7%'} radius={size > 200 ? 8 : size > 100 ? 6 : 2} />}</span>
+        : <span>{p.ini}</span>}
     </span>
   )
 }
@@ -890,12 +890,9 @@ export default function App() {
             {recentOpen && <div id="recent-list" ref={recentRef} style={S('overflow: hidden')}>
             {RECENT.map(byId).map((p) => {
               const sel = p.id === nav.cur && isDetail
-              const img = coverOf(p)
               return (
                 <button key={p.id} onClick={() => open(p.id)} className="row glow" style={S('display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 6px 8px; border: 0; border-radius: 6px; text-align: left; color: #F3F3F1; background: ' + (sel ? '#1F2A28' : 'transparent'))}>
-                  <span style={S("flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 4px; overflow: hidden; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 14px; color: #FFFFFF; background: " + CATS[p.cat].color)}>
-                    {img ? <img src={img} alt="" loading="lazy" style={S('width: 100%; height: 100%; object-fit: cover; object-position: top left; display: block')} /> : p.ini}
-                  </span>
+                  <Cover p={p} size={44} font={14} />
                   <span style={S('flex: 1 1 auto; min-width: 0')}>
                     <span className="wrapname" style={S('display: block; font-size: 15px; font-weight: 500; line-height: 1.3; color: ' + (sel ? '#3FD0B0' : '#F3F3F1'))}>{p.title}</span>
                     <span className="one" style={S('display: block; font-size: 13px; color: #A9AAAF; margin-top: 2px')}>{(p.pub ? 'Public · ' : 'Private · ') + CATS[p.cat].short}</span>
