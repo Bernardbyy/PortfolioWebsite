@@ -40,7 +40,7 @@ export const CATS = {
   agents: { name: 'AI Agents and Assistants', short: 'Agents', color: '#2E6F8E' },
   privacy: { name: 'Enterprise Privacy and Platform', short: 'Privacy', color: '#6B4FA0' },
   vision: { name: 'Computer Vision', short: 'Vision', color: '#A0522D' },
-  extra: { name: 'Extra', short: 'Extra', color: '#2F7D5B' },
+  extra: { name: 'Side', short: 'Side', color: '#2F7D5B' },
 }
 
 // The projects that lead the Featured row.
