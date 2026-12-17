@@ -187,6 +187,10 @@ main.page { view-transition-name: page; }
 /* Project page header, like an artist page: the screenshot fills the back, name and line sit bottom left. */
 .phero { position: relative; overflow: hidden; display: flex; align-items: flex-end; min-height: 360px; padding: 32px 40px 28px; }
 .phero-in { pointer-events: none; }
+/* Close button on every project page: top right of the cover, above the shading. */
+.pclose { position: absolute; top: 16px; right: 16px; z-index: 3; width: 40px; height: 40px; border: 0; border-radius: 20px; display: flex; align-items: center; justify-content: center; background: rgba(8, 9, 11, 0.62); color: #F3F3F1; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); cursor: pointer; transition: background 0.2s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.pclose:hover { background: rgba(8, 9, 11, 0.85); transform: scale(1.06); }
+.pclose:active { transform: scale(0.95); }
 .phero-in > * { pointer-events: auto; }
 @media (max-width: 760px) {
   .phero { min-height: 300px; padding: 24px 16px 18px; }

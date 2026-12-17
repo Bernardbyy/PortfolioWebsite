@@ -365,6 +365,14 @@ export default function App() {
   const shots = cp.shots || []
   const si = shots.length ? Math.min(shot, shots.length - 1) : 0
   const isDetail = nav.view === 'detail'
+  // The X on a project page goes back to the list or page you came from (not to another project).
+  const lastList = useRef({ view: 'home', cat: '', q: '', i: -1 })
+  if (!isDetail) lastList.current = { view: nav.view, cat: nav.cat || '', q: nav.q || '', i: nav.i || 0 }
+  const closeProject = () => {
+    const l = lastList.current
+    if (l.i >= 0 && l.i === (nav.i || 0) - 1) window.history.back()
+    else go({ view: l.view, cat: l.cat, q: l.q })
+  }
   // A public project's page opens on its own screenshot; a private one shows only an illustration made for it (no real screens), if it has one.
   const heroImg = cp.pub ? (shots.length ? shots[0].src : cp.img || '') : (cp.cover || '')
   const heroAlt = cp.pub ? (shots.length ? shots[0].alt : cp.imgAlt || '') : (cp.cover ? cp.coverAlt || '' : '')
@@ -1129,6 +1137,9 @@ export default function App() {
           {isDetail && (
             <div>
               <div className="phero" style={S('background: ' + (heroImg ? '#101114' : 'radial-gradient(120% 140% at 85% 0%, ' + cc.color + ' 0%, ' + cc.color + 'AA 30%, #16171B 78%)'))}>
+                <button onClick={closeProject} aria-label="Close this project" title="Close" className="pclose glow">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                </button>
                 {heroImg
                   ? <button onClick={() => openZoom(heroImg, heroAlt, cp.pub || cp.coverReal ? 'Enlarged screenshot' : 'Enlarged illustration')} aria-label={cp.pub || cp.coverReal ? 'Enlarge the project screenshot' : 'Enlarge the project illustration'} title="See it larger" className="phero-bg glowi" style={S('position: absolute; inset: 0; padding: 0; border: 0; background: transparent; cursor: zoom-in')}>
                       <img src={heroImg} alt="" style={S('width: 100%; height: 100%; object-fit: cover; object-position: ' + (!cp.pub && cp.coverPos ? cp.coverPos : 'center top') + '; display: block')} />
@@ -1258,7 +1269,7 @@ export default function App() {
 
       {/* BOTTOM: player bar steps through projects */}
       <footer aria-label="Now playing" className="player">
-        <button onClick={() => open(nav.cur)} className="hov now glow" style={S('display: flex; align-items: center; gap: 12px; min-width: 0; padding: 6px; border: 0; border-radius: 8px; background: transparent; color: #F3F3F1; text-align: left')}>
+        <button onClick={() => open(nav.cur)} className="hov now glow" style={S('display: flex; align-items: center; gap: 12px; min-width: 0; justify-self: start; width: fit-content; max-width: 100%; padding: 6px 14px 6px 6px; border: 0; border-radius: 8px; background: transparent; color: #F3F3F1; text-align: left')}>
           <Cover p={cp} size={56} font={16} />
           <span style={S('min-width: 0')}>
             <span className="wrapname" style={S('display: block; font-weight: 600; font-size: 14px; line-height: 1.3')}>{cp.title}</span>
