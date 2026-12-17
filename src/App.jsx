@@ -849,7 +849,7 @@ export default function App() {
         <a href={LINKEDIN} target="_blank" rel="noreferrer" aria-label="LinkedIn" className="hov hide-sm glow" style={S('display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 22px; flex: 0 0 auto')}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F3F3F1" strokeWidth="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" /><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7" /></svg>
         </a>
-        <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" aria-label="Say hello on WhatsApp" className="hide-sm glow" style={S('display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 18px 0 14px; border-radius: 20px; background: #F3F3F1; color: #08090B; font-weight: 700; font-size: 14px; text-decoration: none; flex: 0 0 auto; margin-left: 4px')}><Icon d={ICON.whatsapp} size={18} color="#08090B" />Say hello</a>
+        <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" aria-label="Say hello on WhatsApp" className="hide-sm hello-btn" style={S('display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 18px 0 14px; border-radius: 20px; background: #F3F3F1; color: #08090B; font-weight: 700; font-size: 14px; text-decoration: none; flex: 0 0 auto; margin-left: 4px')}><Icon d={ICON.whatsapp} size={18} color="#08090B" />Say hello</a>
       </header>
 
       <div className={chatOpen ? 'app' : 'app nochat'}>
@@ -954,7 +954,7 @@ export default function App() {
               </div>
 
               <div className="only-sm" style={S('display: flex; align-items: center; gap: 8px; margin-top: 14px')}>
-                <a className="glow" href={WHATSAPP} target="_blank" rel="noopener noreferrer" style={S('display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 16px; border-radius: 18px; background: #F3F3F1; color: #08090B; font-weight: 700; font-size: 14px; text-decoration: none')}><Icon d={ICON.whatsapp} size={16} color="#08090B" />Say hello</a>
+                <a className="hello-btn" href={WHATSAPP} target="_blank" rel="noopener noreferrer" style={S('display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 16px; border-radius: 18px; background: #F3F3F1; color: #08090B; font-weight: 700; font-size: 14px; text-decoration: none')}><Icon d={ICON.whatsapp} size={16} color="#08090B" />Say hello</a>
                 <a className="glow" href={GITHUB} target="_blank" rel="noreferrer" aria-label="GitHub" style={S('display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 18px; border: 1px solid #45464C; color: #F3F3F1')}><Icon d={ICON.github} size={18} /></a>
                 <a className="glow" href={LINKEDIN} target="_blank" rel="noreferrer" aria-label="LinkedIn" style={S('display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 18px; border: 1px solid #45464C; color: #F3F3F1')}><Icon d={ICON.linkedin} size={18} /></a>
                 <span style={S('margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #1ED760; white-space: nowrap')}><span aria-hidden="true" style={S('width: 7px; height: 7px; border-radius: 4px; background: #1ED760')} />Open to AI roles</span>
