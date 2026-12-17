@@ -260,7 +260,7 @@ function PlayIcon({ playing, size }) {
 }
 
 export default function App() {
-  const [nav, setNav] = useState(() => ({ cur: 'boondly', ...parseHash(window.location.hash), i: 0 }))
+  const [nav, setNav] = useState(() => ({ cur: 'meetingai', ...parseHash(window.location.hash), i: 0 }))
   const [maxI, setMaxI] = useState(0)
   const [zoom, setZoom] = useState(null)
   const [active, setActive] = useState('home')
