@@ -26,6 +26,7 @@ import robotsLogo from '../assets/site/work/robots2u.jpg'
 import dsCover from '../assets/site/docsanitizer-cover.jpg'
 import raCover from '../assets/site/reporting-cover.jpg'
 import hdCover from '../assets/site/helpdesk-cover.jpg'
+import plCover from '../assets/site/property-lead-cover.jpg'
 
 const base = import.meta.env.BASE_URL
 
@@ -100,7 +101,7 @@ export const PROJECTS = [
     result: 'Inference went from 808 ms to 99 ms, false rejections fell 45% (0.226 to 0.125), false acceptances fell 26%, F1 rose from 0.790 to 0.869 and mAP from 0.220 to 0.660.',
     stack: ['Python', 'PyTorch', 'YOLOv11', 'Docker', 'Falcon'],
   },
-  { id: 'propertylead', tags: ['Automation', 'Agents', 'Human-in-the-loop'], title: 'Property Lead Agent', ini: 'PL', cat: 'agents', pub: false, line: 'Replies to property leads in seconds, takes their details and books a showroom visit with a human agent.', stack: ['LangGraph', 'LangSmith', 'Gemini', 'ChatGPT'] },
+  { id: 'propertylead', tags: ['Automation', 'Agents', 'Human-in-the-loop'], title: 'Property Lead Agent', ini: 'PL', cat: 'agents', pub: false, cover: plCover, coverReal: true, coverPos: 'center 62%', coverAlt: 'A real chat with the agent on WhatsApp: the lead asks to meet, the agent offers visiting hours, asks for an email and confirms a Saturday 3 PM visit to the sales gallery. The developer, address, email and map link are blurred', line: 'Replies to property leads in seconds, takes their details and books a showroom visit with a human agent.', stack: ['LangGraph', 'LangSmith', 'Gemini', 'ChatGPT'] },
   { id: 'platform', tags: ['Governance', 'Privacy', 'Efficiency', 'RAG'], title: 'Enterprise AI Platform', ini: 'AP', cat: 'privacy', pub: false, line: 'Architecture for a governed AI platform on Azure, with Entra ID sign-in, API Management metering, Key Vault secrets and full tracing.', stack: ['Azure', 'Azure OpenAI', 'API Management', 'Azure AI Search'] },
   { id: 'floorplan', tags: ['Efficiency', 'Automation', 'Vision', 'Human-in-the-loop'], title: 'Floor-plan Editor', ini: 'FP', cat: 'vision', pub: false, line: 'Turns a CAD floor plan into labelled slot banks and tables, with auto-drafting from templates.', stack: ['Python', 'OpenCV', 'PyMuPDF', 'NumPy', 'JavaScript'] },
 ]

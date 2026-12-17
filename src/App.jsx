@@ -1130,8 +1130,8 @@ export default function App() {
             <div>
               <div className="phero" style={S('background: ' + (heroImg ? '#101114' : 'radial-gradient(120% 140% at 85% 0%, ' + cc.color + ' 0%, ' + cc.color + 'AA 30%, #16171B 78%)'))}>
                 {heroImg
-                  ? <button onClick={() => openZoom(heroImg, heroAlt, cp.pub ? 'Enlarged screenshot' : 'Enlarged illustration')} aria-label={cp.pub ? 'Enlarge the project screenshot' : 'Enlarge the project illustration'} title="See it larger" className="phero-bg glowi" style={S('position: absolute; inset: 0; padding: 0; border: 0; background: transparent; cursor: zoom-in')}>
-                      <img src={heroImg} alt="" style={S('width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block')} />
+                  ? <button onClick={() => openZoom(heroImg, heroAlt, cp.pub || cp.coverReal ? 'Enlarged screenshot' : 'Enlarged illustration')} aria-label={cp.pub || cp.coverReal ? 'Enlarge the project screenshot' : 'Enlarge the project illustration'} title="See it larger" className="phero-bg glowi" style={S('position: absolute; inset: 0; padding: 0; border: 0; background: transparent; cursor: zoom-in')}>
+                      <img src={heroImg} alt="" style={S('width: 100%; height: 100%; object-fit: cover; object-position: ' + (!cp.pub && cp.coverPos ? cp.coverPos : 'center top') + '; display: block')} />
                     </button>
                   : <div aria-hidden="true" className="phero-ini" style={S("position: absolute; right: 4%; top: 50%; transform: translateY(-50%); font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 220px; line-height: 1; color: rgba(255,255,255,0.07); pointer-events: none")}>{cp.ini}</div>}
                 <div aria-hidden="true" style={S('position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(8,9,11,0.05) 0%, rgba(8,9,11,0.25) 40%, rgba(8,9,11,0.85) 100%)')} />
