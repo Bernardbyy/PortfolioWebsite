@@ -318,3 +318,9 @@ button.dl-resume { border: 0; background: transparent; cursor: pointer; font-fam
 @media (hover: hover) { .hello-btn:hover { transform: scale(1.04); } }
 .hello-btn:active { transform: scale(0.97); }
 @media (prefers-reduced-motion: reduce) { .hello-btn, .hello-btn:hover, .hello-btn:active { transform: none; transition: none; } }
+
+/* Carousel rows run to the panel's right edge instead of stopping at the page padding */
+@media (min-width: 761px) {
+  .pad .carousel { margin-right: -40px; }
+  .pad .carousel > .scrollx::after { content: ''; flex: 0 0 28px; }
+}
