@@ -271,10 +271,13 @@ main.page { view-transition-name: page; }
 
 /* Wide screens: scale the whole page up, like browser zoom, so 100% looks like 125% on big monitors.
    Breakpoints are the visitor's real screen width, so their own zoom still works on top. */
-@media (min-width: 1280px) { html { zoom: 1.08; } .shell { position: fixed; inset: 0; height: auto; } }
-@media (min-width: 1440px) { html { zoom: 1.15; } }
-@media (min-width: 1680px) { html { zoom: 1.2; } }
-@media (min-width: 1920px) { html { zoom: 1.25; } }
+/* Desktop scale. His pick (Dec 17): 100% should look like the old 90% browser zoom,
+   so each step is the old one x 0.9, at the window width where 90% used to reach it. */
+@media (min-width: 1101px) { html { zoom: 0.9; } }
+@media (min-width: 1152px) { html { zoom: 0.972; } .shell { position: fixed; inset: 0; height: auto; } }
+@media (min-width: 1296px) { html { zoom: 1.035; } }
+@media (min-width: 1512px) { html { zoom: 1.08; } }
+@media (min-width: 1728px) { html { zoom: 1.125; } }
 
 /* Download resume: its own hover, a solid green fill like the Ask my AI star */
 .dl-resume { display: inline-flex; align-items: center; min-height: 32px; padding: 0 14px; margin-right: -14px; border-radius: 16px; color: #A9AAAF; font-size: 14px; font-weight: 700; text-decoration: none; transition: background 0.2s ease, color 0.2s ease, transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
