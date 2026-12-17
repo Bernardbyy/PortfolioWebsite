@@ -71,6 +71,84 @@ export function flipFrom(el, from, { back = false, duration = back ? 440 : 560 }
   return a.finished.catch(() => {})
 }
 
+// An enlarged picture morphs out of its thumbnail and back: it moves, scales and is cropped (clip-path) to the
+// thumbnail's own crop and corner shape, so open and close are one continuous shape change. It only fades at the
+// very start of opening and the very end of closing, when it sits right on top of the thumbnail, and it is fully
+// gone when the animation ends, so nothing lingers. The backdrop fades on the same clock.
+export function morphZoom(img, fromEl, { back = false, backdrop = null, extras = [] } = {}) {
+  const dur = back ? 340 : 460
+  const opts = { duration: dur, fill: back ? 'forwards' : 'none' }
+  const curve = back ? [0.4, 0, 0.2, 1] : [0.2, 0.9, 0.25, 1]
+  const runs = []
+  if (backdrop && backdrop.animate && !reduced()) {
+    const bg = [{ backgroundColor: 'rgba(0,0,0,0.86)' }, { backgroundColor: 'rgba(0,0,0,0)' }]
+    const easing = `cubic-bezier(${curve.join(', ')})`
+    runs.push(backdrop.animate(back ? bg : bg.slice().reverse(), { ...opts, easing }))
+    extras.forEach((x) => x && x.animate && runs.push(x.animate([{ opacity: back ? 1 : 0 }, { opacity: back ? 0 : 1 }], { ...opts, easing, duration: back ? 160 : dur })))
+  }
+  const done = () => Promise.all(runs.map((a) => a.finished.catch(() => {})))
+  if (!img || !img.animate || reduced() || !fromEl || !fromEl.isConnected) return done()
+  const to = img.getBoundingClientRect()
+  const nw = img.naturalWidth, nh = img.naturalHeight
+  if (!to.width || !to.height || !nw || !nh) return done()
+  const src = fromEl.tagName === 'IMG' ? fromEl : (fromEl.querySelector('img') || fromEl)
+  const R = src.getBoundingClientRect()
+  if (!R.width || !R.height) return done()
+  const cs = getComputedStyle(src)
+  const fit = src.tagName === 'IMG' ? cs.objectFit : 'cover'
+  const pos = (src.tagName === 'IMG' ? cs.objectPosition : '50% 50%').split(' ')
+  const pct = (v) => (v === 'left' || v === 'top' ? 0 : v === 'right' || v === 'bottom' ? 1 : v === 'center' ? 0.5 : v.endsWith('%') ? parseFloat(v) / 100 : 0.5)
+  const px = pct(pos[0] || '50%'), py = pct(pos[1] || pos[0] || '50%')
+  const k = to.width / nw // big picture: screen px per natural px
+  const c = fit === 'contain' ? Math.min(R.width / nw, R.height / nh) : Math.max(R.width / nw, R.height / nh)
+  // The part of the picture the thumbnail shows, inside the big picture's own (unscaled) box, in screen px,
+  // and where its centre sits on screen.
+  const ox = (nw * c - R.width) * px, oy = (nh * c - R.height) * py
+  const win = fit === 'contain'
+    ? { l: 0, t: 0, w: to.width, h: to.height, cx: R.left - ox + (nw * c) / 2, cy: R.top - oy + (nh * c) / 2 }
+    : { l: (ox * k) / c, t: (oy * k) / c, w: (R.width * k) / c, h: (R.height * k) / c, cx: R.left + R.width / 2, cy: R.top + R.height / 2 }
+  const s = c / k
+  const z = zf()
+  const dx = (win.cx - (to.left + to.width / 2) - (win.l + win.w / 2 - to.width / 2) * s) / z
+  const dy = (win.cy - (to.top + to.height / 2) - (win.t + win.h / 2 - to.height / 2) * s) / z
+  let rad = 0
+  for (const e of [src, fromEl]) {
+    const r = getComputedStyle(e).borderTopLeftRadius
+    const v = r.endsWith('%') ? (Math.min(R.width, R.height) * parseFloat(r)) / 100 : parseFloat(r) * z
+    if (v > rad) rad = v
+  }
+  const bigRad = parseFloat(getComputedStyle(img).borderTopLeftRadius) || 0
+  const endRad = rad / s / z
+  const inset = (l, t, w, h, r) => `inset(${t / z}px ${(to.width - l - w) / z}px ${(to.height - t - h) / z}px ${l / z}px round ${r}px)`
+  const at = (e) => ({
+    transform: `translate(${dx * e}px, ${dy * e}px) scale(${1 + (s - 1) * e})`,
+    clipPath: inset(win.l * e, win.t * e, to.width + (win.w - to.width) * e, to.height + (win.h - to.height) * e, bigRad + (endRad - bigRad) * e),
+  })
+  // Sample the curve into keyframes and run them linearly in time, so the picture follows exactly the same
+  // curve as the backdrop. e = 0 is the big picture, e = 1 is sitting on the thumbnail.
+  const N = 18
+  const frames = []
+  for (let i = 0; i <= N; i++) {
+    const t = i / N
+    const p = bez(...curve, t)
+    const e = back ? p : 1 - p
+    const opacity = back ? (t < 0.8 ? 1 : Math.max(0, (1 - t) / 0.2)) : Math.min(1, t / 0.12)
+    frames.push({ ...at(e), opacity, offset: t })
+  }
+  img.style.willChange = 'transform, clip-path, opacity'
+  runs.push(img.animate(frames, { ...opts, easing: 'linear' }))
+  return done().then(() => { img.style.willChange = '' })
+}
+
+// Cubic-bezier easing value at time t (0..1), for keyframes that need a point on a curve.
+function bez(x1, y1, x2, y2, t) {
+  const cx = (u) => 3 * x1 * u * (1 - u) ** 2 + 3 * x2 * u * u * (1 - u) + u ** 3
+  const cy = (u) => 3 * y1 * u * (1 - u) ** 2 + 3 * y2 * u * u * (1 - u) + u ** 3
+  let lo = 0, hi = 1
+  for (let i = 0; i < 30; i++) { const mid = (lo + hi) / 2; if (cx(mid) < t) lo = mid; else hi = mid }
+  return cy((lo + hi) / 2)
+}
+
 // A panel grows out of (or shrinks back into) the point that opened it.
 export function growFrom(el, from, { back = false, duration = back ? 400 : 500 } = {}) {
   if (!el || !from || reduced() || !el.animate) return Promise.resolve()

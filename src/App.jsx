@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { CHAT_FALLBACK, matchRules } from './data/chatRules.js'
-import { trackOrigins, recentOrigin, keyOf, findByKey, flipFrom, growFrom, pageTransition, rubberBand, reduced, slidePanel, foldHeight, zf } from './motion.js'
+import { trackOrigins, recentOrigin, keyOf, findByKey, flipFrom, growFrom, pageTransition, rubberBand, reduced, slidePanel, foldHeight, zf, morphZoom } from './motion.js'
 import headshot from './assets/site/headshot.jpg'
 import banner from './assets/site/banner-kinabalu-peak-wide.jpg'
 import bannerFull from './assets/site/kinabalu-full.jpg'
@@ -475,6 +475,7 @@ export default function App() {
   const zoomFrom = useRef(null)
   const zoomImg = useRef(null)
   const zoomBack = useRef(null)
+  const zoomX = useRef(null)
   const zoomIn = useRef(false)
   const zoomClosing = useRef(false)
   const openZoom = (src, alt, label) => {
@@ -489,8 +490,8 @@ export default function App() {
   const zoomEnter = () => {
     if (zoomIn.current || !zoomImg.current) return
     zoomIn.current = true
-    const f = zoomFrom.current
-    flipFrom(zoomImg.current, f && f.isConnected ? f.getBoundingClientRect() : null)
+    zoomImg.current.style.visibility = ''
+    morphZoom(zoomImg.current, zoomFrom.current)
   }
   useLayoutEffect(() => {
     const img = zoomImg.current
@@ -501,11 +502,10 @@ export default function App() {
     if (!zoom || zoomClosing.current) return
     zoomClosing.current = true
     const f = zoomFrom.current
-    const rect = f && f.isConnected ? f.getBoundingClientRect() : null
-    if (zoomBack.current && zoomBack.current.animate && !reduced()) {
-      zoomBack.current.animate([{ backgroundColor: 'rgba(0,0,0,0.86)' }, { backgroundColor: 'rgba(0,0,0,0)' }], { duration: 440, easing: 'cubic-bezier(0.32, 0.72, 0, 1)', fill: 'forwards' })
-    }
-    flipFrom(zoomImg.current, rect, { back: true }).then(() => {
+    const back = zoomBack.current
+    if (back) back.style.pointerEvents = 'none'
+    morphZoom(zoomImg.current, f, { back: true, backdrop: back, extras: [zoomX.current] }).then(() => {
+      // Picture, backdrop and close button are all fully faded by now and leave together.
       setZoom(null)
       if (f && f.isConnected && f.focus) f.focus({ preventScroll: true })
     })
@@ -1333,8 +1333,8 @@ export default function App() {
 
       {zoom && (
         <div ref={zoomBack} role="dialog" aria-modal="true" aria-label={zoom.label} onClick={closeZoom} className="zoom-back" style={S('position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(0,0,0,0.86); cursor: zoom-out')}>
-          <img ref={zoomImg} src={zoom.src} alt={zoom.alt} onLoad={zoomEnter} onClick={(e) => e.stopPropagation()} style={S('max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; box-shadow: 0 8px 48px rgba(0,0,0,0.6); cursor: default')} />
-          <button className="glow" onClick={(e) => { e.stopPropagation(); closeZoom() }} aria-label="Close" autoFocus style={S('position: absolute; top: 16px; right: 16px; width: 44px; height: 44px; border: 0; border-radius: 22px; background: #1F2023; color: #F3F3F1; font-size: 22px; line-height: 1')}>×</button>
+          <img ref={zoomImg} src={zoom.src} alt={zoom.alt} onLoad={zoomEnter} decoding="sync" onClick={(e) => e.stopPropagation()} style={S('max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; box-shadow: 0 8px 48px rgba(0,0,0,0.6); cursor: default; visibility: hidden')} />
+          <button ref={zoomX} className="glow" onClick={(e) => { e.stopPropagation(); closeZoom() }} aria-label="Close" autoFocus style={S('position: absolute; top: 16px; right: 16px; width: 44px; height: 44px; border: 0; border-radius: 22px; background: #1F2023; color: #F3F3F1; font-size: 22px; line-height: 1')}>×</button>
         </div>
       )}
     </div>
