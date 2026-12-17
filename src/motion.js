@@ -297,20 +297,22 @@ export function rubberBand() {
 // and slides back out to the right (a little pull left first) when folded.
 export function slidePanel(el, { back = false } = {}) {
   if (!el || reduced() || !el.animate) return Promise.resolve()
+  // Only transform and opacity move, so the browser can run it on the GPU without re-laying out the page each frame.
   const frames = back
     ? [
-        { transform: 'translateX(0)', opacity: 1, easing: 'cubic-bezier(0.3, 0, 0.6, 1)' },
-        { transform: 'translateX(-4%)', opacity: 1, offset: 0.22, easing: 'cubic-bezier(0.5, 0, 0.9, 0.6)' },
-        { transform: 'translateX(112%)', opacity: 0 },
+        { transform: 'translate3d(0, 0, 0)', opacity: 1, easing: 'cubic-bezier(0.3, 0, 0.6, 1)' },
+        { transform: 'translate3d(-2%, 0, 0)', opacity: 1, offset: 0.2, easing: 'cubic-bezier(0.55, 0, 0.85, 0.5)' },
+        { transform: 'translate3d(108%, 0, 0)', opacity: 0 },
       ]
     : [
-        { transform: 'translateX(112%)', opacity: 0, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' },
-        { transform: 'translateX(-5%)', opacity: 1, offset: 0.58, easing: 'cubic-bezier(0.4, 0, 0.6, 1)' },
-        { transform: 'translateX(2%)', offset: 0.8, easing: 'cubic-bezier(0.4, 0, 0.6, 1)' },
-        { transform: 'translateX(0)', opacity: 1 },
+        { transform: 'translate3d(108%, 0, 0)', opacity: 0, easing: 'cubic-bezier(0.22, 0.9, 0.32, 1)' },
+        { transform: 'translate3d(-3%, 0, 0)', opacity: 1, offset: 0.62, easing: 'cubic-bezier(0.45, 0, 0.55, 1)' },
+        { transform: 'translate3d(0.8%, 0, 0)', offset: 0.84, easing: 'cubic-bezier(0.45, 0, 0.55, 1)' },
+        { transform: 'translate3d(0, 0, 0)', opacity: 1 },
       ]
-  const a = el.animate(frames, { duration: back ? 460 : 700, fill: back ? 'forwards' : 'none' })
-  return a.finished.catch(() => {})
+  el.style.willChange = 'transform, opacity'
+  const a = el.animate(frames, { duration: back ? 380 : 620, fill: back ? 'forwards' : 'none' })
+  return a.finished.catch(() => {}).then(() => { el.style.willChange = '' })
 }
 
 // A list opens to its full height with a small springy overshoot, and folds shut with a slight lift first.

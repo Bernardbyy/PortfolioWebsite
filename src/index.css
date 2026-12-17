@@ -26,9 +26,8 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 }
 
 .shell { height: 100vh; height: 100dvh; display: grid; grid-template-rows: 56px minmax(0, 1fr) 88px; background: #08090B; }
-.app { display: grid; grid-template-columns: minmax(280px, 16%) minmax(0, 1fr) minmax(280px, 17%); gap: 8px; padding: 0 8px; min-height: 0; overflow-x: clip; transition: grid-template-columns 0.6s cubic-bezier(0.34, 1.32, 0.5, 1); }
+.app { display: grid; grid-template-columns: minmax(280px, 16%) minmax(0, 1fr) minmax(280px, 17%); gap: 8px; padding: 0 8px; min-height: 0; overflow-x: clip; }
 .app.nochat { grid-template-columns: minmax(280px, 16%) minmax(0, 1fr) minmax(48px, 48px); }
-@media (prefers-reduced-motion: reduce) { .app { transition: none; } }
 /* Collapse handle on the chat panel's left edge, halfway down. */
 .chat-handle { position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 20px; height: 64px; padding: 0; border: 0; border-radius: 0 10px 10px 0; background: #24252A; color: #C9CACE; display: flex; align-items: center; justify-content: center; z-index: 2; transition: background 0.15s ease, color 0.15s ease, width 0.15s ease; }
 .chat-handle:hover { background: #2F3036; color: #FFFFFF; width: 24px; }
