@@ -520,6 +520,7 @@ export default function App() {
 
   // The "Ask my AI" panel grows out of the button that opens it.
   const chatRef = useRef(null)
+  const chatDone = useRef(null)
   const chatFrom = useRef(null)
   // "Recently played" folds away with a springy close and opens with a small overshoot.
   const [recentOpen, setRecentOpen] = useState(() => { try { return localStorage.getItem('recent') !== 'closed' } catch { return true } })
@@ -536,12 +537,14 @@ export default function App() {
     if (recentOpen && recentAnim.current && recentRef.current) { foldHeight(recentRef.current); recentAnim.current = false }
   }, [recentOpen])
   const toggleChat = () => {
-    if (chatOpen) { slidePanel(chatRef.current, { back: true }).then(() => setChatOpen(false)); return }
+    if (chatOpen) { slidePanel(chatRef.current, { back: true, follow: mainRef.current }).then((done) => { chatDone.current = done; setChatOpen(false) }); return }
     chatFrom.current = true
     setChatOpen(true)
   }
   useLayoutEffect(() => {
-    if (chatOpen && chatFrom.current) { slidePanel(chatRef.current); chatFrom.current = null }
+    if (chatOpen && chatFrom.current) { slidePanel(chatRef.current, { follow: mainRef.current }); chatFrom.current = null }
+    // After closing, the grid now has the rail column; drop the held width and the forwards-filled frames together.
+    if (!chatOpen && chatDone.current) { chatDone.current(); chatDone.current = null }
   }, [chatOpen])
 
   // Ask my AI, keyword mode: replies come from the rules in data/chatRules.js.

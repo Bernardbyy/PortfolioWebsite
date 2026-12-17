@@ -295,24 +295,34 @@ export function rubberBand() {
 
 // The Ask my AI panel slides in from the right edge with a small springy overshoot,
 // and slides back out to the right (a little pull left first) when folded.
-export function slidePanel(el, { back = false } = {}) {
+export function slidePanel(el, { back = false, follow = null } = {}) {
   if (!el || reduced() || !el.animate) return Promise.resolve()
-  // Only transform and opacity move, so the browser can run it on the GPU without re-laying out the page each frame.
-  const frames = back
-    ? [
-        { transform: 'translate3d(0, 0, 0)', opacity: 1, easing: 'cubic-bezier(0.3, 0, 0.6, 1)' },
-        { transform: 'translate3d(-2%, 0, 0)', opacity: 1, offset: 0.2, easing: 'cubic-bezier(0.55, 0, 0.85, 0.5)' },
-        { transform: 'translate3d(108%, 0, 0)', opacity: 0 },
-      ]
-    : [
-        { transform: 'translate3d(108%, 0, 0)', opacity: 0, easing: 'cubic-bezier(0.22, 0.9, 0.32, 1)' },
-        { transform: 'translate3d(-3%, 0, 0)', opacity: 1, offset: 0.62, easing: 'cubic-bezier(0.45, 0, 0.55, 1)' },
-        { transform: 'translate3d(0.8%, 0, 0)', offset: 0.84, easing: 'cubic-bezier(0.45, 0, 0.55, 1)' },
-        { transform: 'translate3d(0, 0, 0)', opacity: 1 },
-      ]
-  el.style.willChange = 'transform, opacity'
-  const a = el.animate(frames, { duration: back ? 380 : 620, fill: back ? 'forwards' : 'none' })
-  return a.finished.catch(() => {}).then(() => { el.style.willChange = '' })
+  // The panel grows out of the collapsed rail (48px wide) and the middle panel's right edge rides along with it.
+  // Both move by the same pixel amounts with the same easing, so they stay stuck together the whole way.
+  // Only transform on the panel and margin on the middle box change; the middle's content is held at one width
+  // while it moves, so nothing inside re-wraps frame by frame.
+  const W = el.getBoundingClientRect().width / zf()
+  const far = Math.max(0, W - 48)
+  const steps = back
+    ? [[0, 0, 'cubic-bezier(0.3, 0, 0.6, 1)'], [-0.02 * W, 0.2, 'cubic-bezier(0.55, 0, 0.85, 0.5)'], [far, 1]]
+    : [[far, 0, 'cubic-bezier(0.22, 0.9, 0.32, 1)'], [-0.03 * W, 0.62, 'cubic-bezier(0.45, 0, 0.55, 1)'], [0.008 * W, 0.84, 'cubic-bezier(0.45, 0, 0.55, 1)'], [0, 1]]
+  const frame = (k) => ([x, offset, easing]) => ({ ...k(x), offset, ...(easing ? { easing } : {}) })
+  const opts = { duration: back ? 380 : 620, fill: back ? 'forwards' : 'none' }
+  el.style.willChange = 'transform'
+  const runs = [el.animate(steps.map(frame((x) => ({ transform: `translate3d(${x}px, 0, 0)` }))), opts)]
+  const inner = follow && follow.firstElementChild
+  if (follow && inner) {
+    const now = inner.getBoundingClientRect().width / zf()
+    // Opening: hold the content at its final (current) width. Closing: lay it out at its final, wider width now,
+    // and let the growing panel uncover it.
+    inner.style.width = (back ? now + far : now) + 'px'
+    runs.push(follow.animate(steps.map(frame((x) => ({ marginRight: `${-x}px` }))), opts))
+  }
+  return Promise.all(runs.map((a) => a.finished.catch(() => {}))).then(() => {
+    el.style.willChange = ''
+    if (inner && !back) inner.style.width = ''
+    return () => { if (inner) inner.style.width = ''; runs.forEach((a) => a.cancel()) }
+  })
 }
 
 // A list opens to its full height with a small springy overshoot, and folds shut with a slight lift first.
